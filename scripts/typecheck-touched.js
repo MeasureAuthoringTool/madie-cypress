@@ -36,7 +36,8 @@ if (configFile.error) {
 }
 
 const parsedConfig = ts.parseJsonConfigFileContent(configFile.config, ts.sys, path.dirname(configPath), {
-    strictNullChecks: true
+    strictNullChecks: true,
+    noImplicitAny: true
 })
 const program = ts.createProgram(parsedConfig.fileNames, parsedConfig.options)
 const diagnostics = ts
@@ -44,7 +45,7 @@ const diagnostics = ts
     .filter((diagnostic) => !diagnostic.file || targets.has(path.resolve(diagnostic.file.fileName)))
 
 if (!diagnostics.length) {
-    console.log(`Touched strict-null typecheck passed for ${targets.size} file(s).`)
+    console.log(`Touched strict typecheck passed for ${targets.size} file(s).`)
     process.exit(0)
 }
 

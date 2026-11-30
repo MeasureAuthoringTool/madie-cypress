@@ -162,9 +162,9 @@ npm run quality:no-focused-tests
 git diff --check
 ```
 
-For every changed TypeScript file, also run the strict-null check scoped to
-those files. This prevents new nullability and Cypress chain-subject errors
-without blocking on diagnostics in untouched legacy files:
+For every changed TypeScript file, also run the targeted strict-null and
+implicit-any check. This prevents new nullability, untyped callback, and Cypress
+chain-subject errors without blocking on diagnostics in untouched legacy files:
 
 ```bash
 npm run typecheck:touched -- cypress/path/to/changed-file.ts
