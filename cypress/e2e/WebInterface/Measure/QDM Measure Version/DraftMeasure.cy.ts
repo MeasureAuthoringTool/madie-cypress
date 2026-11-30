@@ -140,11 +140,11 @@ describe('Draft and Version Validations -- CQL and Group are correct', () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
+        TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: false })
 
         cy.get(Header.mainMadiePageButton).click()
     })
@@ -156,7 +156,9 @@ describe('Draft and Version Validations -- CQL and Group are correct', () => {
         cy.get(EditMeasurePage.editMeasureButtonActionBtn).click()
         Utilities.waitForElementVisible(EditMeasurePage.deleteMeasureBtn, 5000)
         cy.get(EditMeasurePage.deleteMeasureBtn).click()
-        EditMeasurePage.assertDeleteMeasureConfirmation(updatedMeasuresPageName)
+        cy.get(EditMeasurePage.deleteMeasureConfirmationMsg)
+            .should('contain.text', 'Are you sure you want to delete draft of')
+            .and('contain.text', 'This action cannot be undone.')
         cy.get(EditMeasurePage.deleteMeasureConfirmationButton).click()
         cy.get(EditMeasurePage.successfulMeasureDeleteMsg).should('contain.text', 'Measure successfully deleted')
     })

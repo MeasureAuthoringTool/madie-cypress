@@ -3,7 +3,6 @@ import { CreateMeasurePage, CreateMeasureOptions, SupportedModels } from '../../
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { MadieObject, PermissionActions, Utilities } from '../../../../Shared/Utilities'
-import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import {
     CVGroups,
     MeasureGroupPage,
@@ -15,6 +14,7 @@ import {
 import { Header } from '../../../../Shared/Header'
 import { QdmCql } from '../../../../Shared/QDMMeasuresCQL'
 import { QiCore6Cql } from '../../../../Shared/FHIRMeasuresCQL'
+import { TestData } from '../../../../Shared/TestData'
 
 const now = Date.now()
 const qdmMeasureName = 'LockBlockQDM' + now
@@ -84,25 +84,20 @@ describe('Measure Association is not allowed when QiCore measure is locked', () 
             '',
             'Denominator'
         )
+        TestData.saveMeasureCql(qiCoreCql).then(TestData.expectSavedMeasureCql)
+        TestData.saveMeasureCql(qdmManifestTestCQL, 2).then(TestData.expectSavedMeasureCql)
 
         // shares QiCore measure to harpUserALT - need this user to lock the measure later
         Utilities.setSharePermissions(MadieObject.Measure, PermissionActions.GRANT, harpUserALT)
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: false })
-
-        cy.get(Header.mainMadiePageButton).click()
-
         MeasuresPage.actionCenter('edit', 2)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: false })
-
         cy.get(EditMeasurePage.measureDetailsTab).click()
         cy.get(EditMeasurePage.generateCmsIdButton).click()
         cy.get(EditMeasurePage.cmsIDDialogContinue).click()
 
-        cy.get(Header.mainMadiePageButton).click()
+        return cy.get(Header.mainMadiePageButton).click()
     })
 
     afterEach('Clean up', () => {

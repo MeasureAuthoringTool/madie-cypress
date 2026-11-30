@@ -29,6 +29,16 @@ define "numeratorExclusion":
 define function "booleanFunction"():
     true`
 
+const getExtensionByUrl = (extensions: any[], url: string) => {
+    const extension = extensions.find((candidate) => candidate.url === url)
+
+    expect(extension, `extension ${url}`).to.exist
+    return extension
+}
+
+const scoringUnitUrl = 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit'
+const criteriaReferenceUrl = 'http://hl7.org/fhir/StructureDefinition/cqf-criteriaReference'
+
 describe('Measure Bundle end points', () => {
 
     beforeEach('Create Measure and login', () => {
@@ -171,9 +181,9 @@ describe('Measure Bundle end points', () => {
                     expect(response.body.resourceType).to.eql('Bundle')
                     expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('proportion')
                     expect(response.body.entry[0].resource.group[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('cohort')
-                    expect(response.body.entry[0].resource.group[1].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[1].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[1].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[1].extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                 })
             })
         })
@@ -271,9 +281,9 @@ describe('Measure bundle end point returns stratifications', () => {
                     expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
                     expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
                     expect(response.body.entry[0].resource.group[0].stratifier[1].criteria.expression).to.eql('Surgical Absence of Cervix')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                 })
             })
         })
@@ -361,9 +371,9 @@ describe('Measure bundle end point returns stratifications', () => {
                     expect(response.body.entry[0].resource.group[0].stratifier[2].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
                     expect(response.body.entry[0].resource.group[0].stratifier[2].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
                     expect(response.body.entry[0].resource.group[0].stratifier[2].criteria.expression).to.eql('numeratorExclusion')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                 })
             })
         })
@@ -461,9 +471,9 @@ describe('Measure bundle end point returns stratifications', () => {
                     expect(response.body.entry[0].resource.group[0].stratifier[2].id).to.not.be.empty
                     expect(response.body.entry[0].resource.group[0].stratifier[2].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
                     expect(response.body.entry[0].resource.group[0].stratifier[2].extension[0].valueCodeableConcept.coding[0].code).to.eql('numerator')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                     expect(response.body.entry[0].resource.group[0].stratifier[2].criteria.expression).to.eql('Surgical Absence of Cervix')
                 })
             })
@@ -556,9 +566,9 @@ describe('Verify the criteria reference for measure observations', () => {
                 }).then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
 
                 })
             })
@@ -629,15 +639,20 @@ describe('Verify the criteria reference for measure observations', () => {
                 }).then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
-                    //Compare denominator population id with denominator criteria reference
-                    expect(response.body.entry[0].resource.group[0].population[1].id).to.eql(response.body.entry[0].resource.group[0].population[5].extension[1].valueString)
-                    expect(response.body.entry[0].resource.group[0].population[1].code.coding[0].code).to.eql('denominator')
-                    //Compare numerator population id with numerator criteria reference
-                    expect(response.body.entry[0].resource.group[0].population[3].id).to.eql(response.body.entry[0].resource.group[0].population[6].extension[1].valueString)
-                    expect(response.body.entry[0].resource.group[0].population[3].code.coding[0].code).to.eql('numerator')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('mL millil')
+                    const group = response.body.entry[0].resource.group[0]
+                    const denominator = group.population[1]
+                    const numerator = group.population[3]
+                    const denominatorObservation = group.population[5]
+                    const numeratorObservation = group.population[6]
+                    expect(denominator.code.coding[0].code).to.eql('denominator')
+                    expect(numerator.code.coding[0].code).to.eql('numerator')
+                    expect(getExtensionByUrl(denominatorObservation.extension, criteriaReferenceUrl).valueString)
+                        .to.eql(denominator.id)
+                    expect(getExtensionByUrl(numeratorObservation.extension, criteriaReferenceUrl).valueString)
+                        .to.eql(numerator.id)
+                    const scoringUnit = getExtensionByUrl(group.extension, scoringUnitUrl)
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                 })
             })
         })

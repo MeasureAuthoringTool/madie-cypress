@@ -6,14 +6,23 @@ import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import { Header } from '../../../../Shared/Header'
-import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MonacoEditor } from '../../../../Shared/MonacoEditor'
 
 const measureName = 'RAValidations' + Date.now()
 const CqlLibraryName = 'RAValidationsLib' + Date.now()
-const measureCQL = MeasureCQL.zipfileExportQICore
+const measureCQL = `library RAValidationsLibrary version '0.0.000'
+using QICore version '6.0.0'
+include FHIRHelpers version '4.4.000' called FHIRHelpers
+parameter "Measurement Period" Interval<DateTime>
+context Patient
+define "ipp":
+  true
+define "num":
+  true
+define "denom":
+  true`
 
-const cqlWithoutDenomDefinition = measureCQL.replace('\ndefine "denom":\ntrue', '')
+const cqlWithoutDenomDefinition = measureCQL.replace(/\ndefine "denom":[\s\S]*$/, '')
 
 const removeDenomDefinition = (): void => {
     CQLEditorPage.openMonacoCqlEditor()
@@ -22,19 +31,18 @@ const removeDenomDefinition = (): void => {
 }
 
 const restoreDenomDefinition = (): void => {
-    MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "denom":\n true')
+    MonacoEditor.replaceDocumentAfterNativeClear(EditMeasurePage.monacoCqlEditor, measureCQL)
 }
 
 describe('Validations between Risk Adjustments with the CQL definitions', () => {
     beforeEach('Create New Measure and Login', () => {
-        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore4, {
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL
         })
         MeasureGroupPage.CreateProportionMeasureGroupAPI(0, false, 'ipp', '', '', 'num', '', 'ipp', 'boolean')
 
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
     })
 
     afterEach('Log out', () => {

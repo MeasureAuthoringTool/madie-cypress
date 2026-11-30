@@ -13,7 +13,7 @@ import { TestData } from '../../../../Shared/TestData'
 let measureName = 'QiCoreTestMeasure' + Date.now()
 let CqlLibraryName = 'QiCoreLibrary' + Date.now()
 let measureCQL = MeasureCQL.ICFCleanTest_CQL
-const unsavedCqlMarker = 'fgdfgfgdfg'
+const unsavedCqlMarker = '// unsaved include change'
 const savedCqlComment = '// saved include change'
 
 const currentMeasureCql = (): string =>
@@ -68,10 +68,14 @@ describe('Qi-Core Library Includes - Delete functionality', () => {
         // Attempt to delete, then cancel the delete confirmation.
         cy.get(CQLEditorPage.deleteSavedLibrary).scrollIntoView()
         Utilities.waitForElementVisible(CQLEditorPage.deleteSavedLibrary, 5000)
-        cy.get(CQLEditorPage.deleteSavedLibrary).click()
-        cy.get('[data-testid="delete-dialog"]', { timeout: 5000 })
+        cy.get(CQLEditorPage.deleteSavedLibrary).closest('button').click()
+        cy.get('[role="dialog"]', { timeout: 10000 })
             .should('be.visible')
-            .should('contain.text', 'Are you sure?')
+            .should('contain.text', 'Discard Changes?')
+            .and('contain.text', 'Are you sure you want to discard your changes?')
+        cy.get(Utilities.discardChangesContinue).click()
+        cy.get(CQLLibraryPage.cqlLibraryDeleteDialog, { timeout: 10000 })
+            .should('be.visible')
             .and('contain.text', 'Are you sure you want to delete this Library?')
             .and('contain.text', 'This action cannot be undone.')
         cy.get(CQLLibraryPage.cqlLibraryDeleteDialogCancelBtn).click()
@@ -108,9 +112,13 @@ describe('Qi-Core Library Includes - Delete functionality', () => {
         cy.get(CQLEditorPage.deleteSavedLibrary).scrollIntoView()
         Utilities.waitForElementVisible(CQLEditorPage.deleteSavedLibrary, 5000)
         cy.get(CQLEditorPage.deleteSavedLibrary).click()
-        cy.get('[data-testid="delete-dialog"]', { timeout: 5000 })
+        cy.get('[role="dialog"]', { timeout: 10000 })
             .should('be.visible')
-            .and('contain.text', 'Are you sure?')
+            .and('contain.text', 'Discard Changes?')
+            .and('contain.text', 'Are you sure you want to discard your changes?')
+        cy.get(Utilities.discardChangesContinue).click()
+        cy.get(CQLLibraryPage.cqlLibraryDeleteDialog, { timeout: 10000 })
+            .should('be.visible')
             .and('contain.text', 'Are you sure you want to delete this Library?')
             .and('contain.text', 'This action cannot be undone.')
 

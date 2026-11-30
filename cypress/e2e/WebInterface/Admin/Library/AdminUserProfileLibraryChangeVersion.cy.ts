@@ -6,7 +6,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 
 const libraryDisabledTooltip =
-    'Select the latest version in a library set that does not have a draft to change version #'
+    'To change the version number, select exactly one library that you own or have shared access to, is the latest version in its library set, does not have a draft version, and is not a component of a composite library.'
 
 describe('Admin user profile Change Version Library action', () => {
     let libraryName = ''

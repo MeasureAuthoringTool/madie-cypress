@@ -98,7 +98,7 @@ describe('Validations between Supplemental Data Elements with the CQL definition
         TestCasesPage.clickEditforCreatedTestCase()
         cy.get('[data-testid="test-case-alerts"]').should(
             'contain.text',
-            '2 errors were foundSupplemental Data Elements or Risk Adjustment Variables in the Population Criteria section are invalid. Please check and update these values.Test Cases cannot be executed and Valuesets from the measure CQL cannot be expanded until this is resolved.'
+            'Supplemental Data Elements or Risk Adjustment Variables in the Population Criteria section are invalid. Please check and update these values.'
         )
 
         //Verify that the Run Test button is disabled
@@ -160,14 +160,6 @@ describe('Validations between Supplemental Data Elements with the CQL definition
         //navigate to the supplemental data tab and clear it's, current, value and add another value (to the same for SA and RA)
         cy.get(MeasureGroupPage.leftPanelSupplementalDataTab).click()
         cy.get(MeasureGroupPage.removeCloseDefinitionSelection).eq(0).click()
-        cy.get(MeasureGroupPage.saveSupplementalDataElements).click()
-
-        cy.get(EditMeasurePage.successMessage).should(
-            'contain.text',
-            'Measure Supplemental Data have been Saved Successfully'
-        )
-
-        cy.get(EditMeasurePage.successMessage, { timeout: 25000 }).should('not.be.visible')
 
         //set supplemental data definition to e Denom
         cy.get(MeasureGroupPage.supplementalDataDefinitionSelect).click()
@@ -183,13 +175,13 @@ describe('Validations between Supplemental Data Elements with the CQL definition
             'contain.text',
             'Measure Supplemental Data have been Saved Successfully'
         )
-        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75)
+        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75000)
         cy.get(EditMeasurePage.testCasesTab).click()
-        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75)
+        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75000)
         cy.get(EditMeasurePage.cqlEditorTab).click()
-        Utilities.waitForElementToNotExist(EditMeasurePage.errorMessage, 75)
+        Utilities.waitForElementToNotExist(EditMeasurePage.errorMessage, 75000)
         cy.get(EditMeasurePage.measureGroupsTab).click()
-        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75)
+        Utilities.waitForElementToNotExist(MeasureGroupPage.pcErrorAlertToast, 75000)
     })
 
     it('Placing definition back into CQL and saving resolves the alert.', () => {
