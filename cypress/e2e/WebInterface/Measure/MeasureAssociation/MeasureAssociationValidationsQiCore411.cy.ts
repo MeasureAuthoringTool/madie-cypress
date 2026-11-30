@@ -254,7 +254,6 @@ describe('Measure Association: Validations using Qi Core 4.1.1', () => {
 
         OktaLogin.AltLogin()
         MeasuresPage.actionCenter('edit', 5, { altUser: true })
-        CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
 
         cy.get(Header.mainMadiePageButton).click()
 

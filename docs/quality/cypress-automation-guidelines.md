@@ -26,6 +26,7 @@ Add guidance only when it is supported by committed code, focused validation, au
 - Page objects own UI interaction. `TestData` and domain request helpers own tokens, fixture paths, IDs, and service setup.
 - Keep negative authorization, validation, and error assertions explicit when setup moves to APIs.
 - For feature-flagged contracts, keep current coverage active and add new coverage alongside it. Put persistence and payload checks in service specs first.
+- When asserting FHIR extensions, locate the extension by its `url` before checking its value. Extension array order is not a service contract and can change when a new extension is emitted.
 
 ## Reviewer Account Isolation
 
@@ -124,6 +125,7 @@ Reuse these established paths before adding request code:
 - Keep setup CQL minimal, but preserve the consuming workflow's semantic contract. For QDM Test Case demographics, use the canonical value-set-backed `SDE Ethnicity`, `SDE Payer`, `SDE Race`, and `SDE Sex` definitions; code-backed substitutes can compile but provide the wrong option shape to the UI. For episode-based groups, selected population definitions must return lists of the same non-Boolean QDM type.
 - Preserve intentional invalid-CQL UI flows when the test verifies editor error persistence or visible validation behavior.
 - For export-only missing/invalid CQL scenarios, seed the measure state through `TestData.readMeasure(...)` and `TestData.updateMeasure(...)`, assert the saved `cql` or `cqlErrors` field, then use the UI to verify export blocking. Do not make export coverage depend on Monaco editing or translator acceptance when editor validation is not the behavior under test.
+- In human-readable export assertions, validate generated measure-group and population IDs by their presence and expected format, not legacy placeholder values such as `Group_1`.
 
 ## Assertions and Error Handling
 

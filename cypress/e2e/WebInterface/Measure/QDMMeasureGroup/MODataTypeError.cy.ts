@@ -3,8 +3,8 @@ import { OktaLogin } from "../../../../Shared/OktaLogin"
 import { Utilities } from "../../../../Shared/Utilities"
 import { EditMeasurePage } from "../../../../Shared/EditMeasurePage"
 import { MeasuresPage } from "../../../../Shared/MeasuresPage"
-import { CQLEditorPage } from "../../../../Shared/CQLEditorPage"
 import { MeasureGroupPage } from "../../../../Shared/MeasureGroupPage"
+import { TestData } from "../../../../Shared/TestData"
 
 let measureName = 'MOError' + Date.now()
 let CqlLibraryName = 'MOError' + Date.now()
@@ -112,6 +112,7 @@ describe('MO datatype Error', () => {
 
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL, false, false,
             '2023-01-01', '2024-01-01')
+        TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
 
         OktaLogin.SessionLogin()
     })
@@ -125,8 +126,6 @@ describe('MO datatype Error', () => {
 
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
-
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Group Creation
 

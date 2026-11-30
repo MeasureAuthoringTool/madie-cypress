@@ -46,18 +46,14 @@ const assertAbsentCopyrightAndDisclaimer = (bodyText: string) => {
 }
 
 const assertMeasureGroupHumanReadableContent = (bodyText: string, cqlLibraryName: string) => {
-    expect(bodyText).to.include(
-        'Measure Rate (Group) (ID: Group_1)\nSummary\t\n\ntest gD\n\n\n' +
-            'Basis\tEncounter\nScoring\tProportion\nScoring Unit\tml milliLiters\nImprovement Notation\t' +
-            'Increased score indicates improvement\nType\tOutcome\nRate Aggregation\t\n\ntest rA'
+    expect(bodyText).to.match(
+        /Measure Rate \(Group\) \(ID: [0-9a-f-]+\)\nSummary\t\n\ntest gD\n\n\nBasis\tEncounter\nScoring\tProportion\nScoring Unit\tml milliLiters\nImprovement Notation\tIncreased score indicates improvement\nType\tOutcome\nRate Aggregation\t\n\ntest rA/
     )
-    expect(bodyText).to.include(
-        'Initial Population\tID: InitialPopulation_1\nDescription:\n\ntest IP P\n\nCriteria: Qualifying Encounters' +
-            '\nDenominator\tID: Denominator_1\nDescription:\n\ntest d P\n\nCriteria: Qualifying Encounters'
+    expect(bodyText).to.match(
+        /Initial Population\tID: [0-9a-f-]+\nDescription:\n\ntest IP P\n\nCriteria: Qualifying Encounters\nDenominator\tID: [0-9a-f-]+\nDescription:\n\ntest d P\n\nCriteria: Qualifying Encounters/
     )
-    expect(bodyText).to.include(
-        'Denominator Exclusion\tNone\nDenominator Exception\tNone\nNumerator\tID: Numerator_1' +
-            '\nDescription:\n\ntest n P\n\nCriteria: Qualifying Encounters\nNumerator Exclusion\tNone\nStratifier\tNone'
+    expect(bodyText).to.match(
+        /Denominator Exclusion\tNone\nDenominator Exception\tNone\nNumerator\tID: [0-9a-f-]+\nDescription:\n\ntest n P\n\nCriteria: Qualifying Encounters\nNumerator Exclusion\tNone\nStratifier\tNone/
     )
     expect(bodyText).to.include(
         'Supplemental Data Elements\nSupplemental Data Guidance\tNone\nRisk Adjustment Factor Guidance\tNone' +
@@ -277,10 +273,11 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, be
             assertMeasureGroupHumanReadableContent(bodyText, CqlLibraryNameFC)
 
             //Population Criteria
+            expect(bodyText).to.match(
+                /Population Criteria\nMeasure Rate \(Group\) \(ID: [0-9a-f-]+\)\nInitial Population\n/
+            )
             expect(bodyText).to.include(
-                'Population Criteria\n' +
-                    'Measure Rate (Group) (ID: Group_1)\n' +
-                    'Initial Population\n' +
+                'Initial Population\n' +
                     '\n' +
                     'define "Qualifying Encounters":\n' +
                     '  ( [Encounter: "Office Visit"]\n' +
@@ -531,10 +528,11 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, af
             assertMeasureGroupHumanReadableContent(bodyText, CqlLibraryNameFC)
 
             //Population Criteria
+            expect(bodyText).to.match(
+                /Population Criteria\nMeasure Rate \(Group\) \(ID: [0-9a-f-]+\)\nInitial Population\n/
+            )
             expect(bodyText).to.include(
-                'Population Criteria\n' +
-                    'Measure Rate (Group) (ID: Group_1)\n' +
-                    'Initial Population\n' +
+                'Initial Population\n' +
                     '\n' +
                     'define "Qualifying Encounters":\n' +
                     '  ( [Encounter: "Office Visit"]\n' +

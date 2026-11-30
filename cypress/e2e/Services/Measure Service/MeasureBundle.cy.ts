@@ -69,6 +69,13 @@ const PopDenex = 'num'
 const PopDenexcep = 'num'
 const PopNumex = 'numeratorExclusion'
 
+const getGroupExtension = (extensions: any[], url: string) => {
+    const extension = extensions.find((groupExtension) => groupExtension.url === url)
+
+    expect(extension, `group extension ${url}`).to.exist
+    return extension
+}
+
 describe('Proportion Measure Bundle end point returns expected data with valid Measure CQL and elmJson', () => {
 
     beforeEach('Create Measure and set access token', () => {
@@ -177,20 +184,21 @@ describe('Proportion Measure Bundle end point returns expected data with valid M
                     expect(response.body.entry[0].resource.group[0].population[4].criteria.expression).to.eql(PopNum)
                     expect(response.body.entry[0].resource.group[0].population[5].code.coding[0].code).to.eql('numerator-exclusion')
                     expect(response.body.entry[0].resource.group[0].population[5].criteria.expression).to.eql(PopNumex)
-                    expect(response.body.entry[0].resource.group[0].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoring')
-                    expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('proportion')
-                    expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].display).to.eql('Proportion')
-                    expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].system).to.eql('http://terminology.hl7.org/CodeSystem/measure-scoring')
-                    expect(response.body.entry[0].resource.group[0].extension[1].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
-                    expect(response.body.entry[0].resource.group[0].extension[1].valueCode).to.eql('boolean')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('ml')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].system).to.eql('https://clinicaltables.nlm.nih.gov/')
-                    expect(response.body.entry[0].resource.group[0].extension[3].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-type')
-                    expect(response.body.entry[0].resource.group[0].extension[3].valueCodeableConcept.coding[0].code).to.eql('outcome')
-                    expect(response.body.entry[0].resource.group[0].extension[3].valueCodeableConcept.coding[0].display).to.eql('Outcome')
-                    expect(response.body.entry[0].resource.group[0].extension[3].valueCodeableConcept.coding[0].system).to.eql('http://terminology.hl7.org/CodeSystem/measure-type')
+                    const extensions = response.body.entry[0].resource.group[0].extension
+                    const scoring = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoring')
+                    const populationBasis = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
+                    const scoringUnit = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
+                    const measureType = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-type')
+                    expect(scoring.valueCodeableConcept.coding[0].code).to.eql('proportion')
+                    expect(scoring.valueCodeableConcept.coding[0].display).to.eql('Proportion')
+                    expect(scoring.valueCodeableConcept.coding[0].system).to.eql('http://terminology.hl7.org/CodeSystem/measure-scoring')
+                    expect(populationBasis.valueCode).to.eql('boolean')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('ml')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].system).to.eql('https://clinicaltables.nlm.nih.gov/')
+                    expect(measureType.valueCodeableConcept.coding[0].code).to.eql('outcome')
+                    expect(measureType.valueCodeableConcept.coding[0].display).to.eql('Outcome')
+                    expect(measureType.valueCodeableConcept.coding[0].system).to.eql('http://terminology.hl7.org/CodeSystem/measure-type')
                     expect(response.body.entry[1].resource.resourceType).to.eql('Library')
         })
     })
@@ -468,11 +476,12 @@ describe('CV Measure Bundle end point returns expected data with valid Measure C
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('start')
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('end')
                     expect(response.body.entry[0].resource.library[0]).is.not.empty
-                    expect(response.body.entry[0].resource.group[0].extension[1].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
-                    expect(response.body.entry[0].resource.group[0].extension[1].valueCode).to.eql('boolean')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('ml')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
+                    const extensions = response.body.entry[0].resource.group[0].extension
+                    const populationBasis = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
+                    const scoringUnit = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
+                    expect(populationBasis.valueCode).to.eql('boolean')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('ml')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
                     expect(response.body.entry[0].resource.group[0].population[0].code.coding[0].code).to.eql('initial-population')
                     expect(response.body.entry[0].resource.group[0].population[0].criteria.expression).to.eql('num')
                     expect(response.body.entry[0].resource.group[0].population[1].code.coding[0].code).to.eql('measure-population')
@@ -600,11 +609,12 @@ describe('Measure Bundle end point returns nothing with Measure CQL missing FHIR
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('start')
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('end')
                     expect(response.body.entry[0].resource.library[0]).is.not.empty
-                    expect(response.body.entry[0].resource.group[0].extension[1].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
-                    expect(response.body.entry[0].resource.group[0].extension[1].valueCode).to.eql('boolean')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('ml')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
+                    const extensions = response.body.entry[0].resource.group[0].extension
+                    const populationBasis = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
+                    const scoringUnit = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
+                    expect(populationBasis.valueCode).to.eql('boolean')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('ml')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
                     expect(response.body.entry[0].resource.group[0].population[0].code.coding[0].code).to.eql('initial-population')
                     expect(response.body.entry[0].resource.group[0].population[0].criteria.expression).to.eql(PopIniPop)
                     expect(response.body.entry[0].resource.group[0].population[1].code.coding[0].code).to.eql('denominator')
@@ -708,11 +718,12 @@ describe('Non-boolean populationBasis returns the correct value and in the corre
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('start')
                     expect(response.body.entry[0].resource.effectivePeriod).to.have.property('end')
                     expect(response.body.entry[0].resource.library[0]).is.not.empty
-                    expect(response.body.entry[0].resource.group[0].extension[1].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
-                    expect(response.body.entry[0].resource.group[0].extension[1].valueCode).to.eql('Encounter')
-                    expect(response.body.entry[0].resource.group[0].extension[2].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].code).to.eql('ml')
-                    expect(response.body.entry[0].resource.group[0].extension[2].valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
+                    const extensions = response.body.entry[0].resource.group[0].extension
+                    const populationBasis = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-populationBasis')
+                    const scoringUnit = getGroupExtension(extensions, 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit')
+                    expect(populationBasis.valueCode).to.eql('Encounter')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('ml')
+                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('ml milliLiters')
         })
     })
 })
