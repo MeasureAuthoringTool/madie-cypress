@@ -127,6 +127,7 @@ export class EditMeasurePage {
     public static readonly leftPanelMClinicalGuidanceRecommendation =
         '[data-testid="leftPanelMeasureClinicalRecommendation"]'
     public static readonly leftPanelModelAndMeasurementPeriod = '[data-testid="leftPanelModelAndMeasurementPeriod"]'
+    public static readonly leftPanelReportingTime = '[data-testid="leftPanelReportingTime"]'
     public static readonly leftPanelReference = '[data-testid="leftPanelMeasureReferences"]'
     public static readonly leftPanelDefinition = '[data-testid="leftPanelQDMMeasureDefinition"]'
     public static readonly leftPanelTransmissionFormat = '[data-testid="leftPanelMeasureTransmissionFormat"]'
@@ -261,6 +262,16 @@ export class EditMeasurePage {
     //Model & Measurement Start and End date(s)
     public static readonly mpStart = '[data-testid="measurement-period-start-input"]'
     public static readonly mpEnd = '[data-testid="measurement-period-end-input"]'
+
+    // Reporting Time page
+    public static readonly reportingFrequency = '[data-testid="reporting-frequency"]'
+    public static readonly reportingPeriod = '[data-testid="reporting-period"]'
+    public static readonly reportingPeriodUnit = '#periodUnit'
+    public static readonly reportingPeriodUnitInput = '[data-testid="reporting-period-unit"]'
+    public static readonly reportingTimeOfDay = '[data-testid="reporting-time-of-day"]'
+    public static readonly reportingTimeSuccess = '[data-testid="reporting-time-success"]'
+    public static readonly reportingTimeCompletedIcon =
+        '[data-testid="measure-details-completed-icon-sideNavReportingTime"]'
 
     //Measure Steward & Developers Page
     public static readonly measureStewardDrpDwn = '[data-testid="steward"]'
