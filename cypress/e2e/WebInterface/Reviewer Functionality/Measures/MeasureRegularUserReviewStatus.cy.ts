@@ -8,7 +8,33 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10415: Complete DEV validation before enabling when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10415 Regular user clears measure review status', () => {
+describe.skip('Regular user clears measure review status', () => {
+    const markMeasureReadyAsRegularUser = (measureNumber: number): void => {
+        OktaLogin.Login()
+        MeasuresPage.selectMeasureForReview(measureNumber)
+        MeasuresPage.openReviewDialog()
+        ReviewDialogPage.markAsReady()
+        ReviewDialogPage.save()
+        ReviewDialogPage.assertSaveSuccess()
+    }
+
+    const setMeasureStatusAsReviewer = (
+        measureNumber: number,
+        status: 'In Progress' | 'Complete',
+        assignReviewer = false
+    ): void => {
+        OktaLogin.ReviewerLogin()
+        MeasuresPage.openAllReviewsTab()
+        MeasuresPage.selectMeasureForReview(measureNumber)
+        MeasuresPage.openReviewDialog()
+        if (assignReviewer) {
+            ManageReviewDialogPage.selectFirstReviewerAndStoreName('assignedReviewer')
+        }
+        ManageReviewDialogPage.selectStatus(status)
+        ManageReviewDialogPage.save()
+        cy.get(ManageReviewDialogPage.content).should('not.exist')
+    }
+
     beforeEach(() => {
         const suffix = Date.now()
         CreateMeasurePage.CreateMeasureAPI(
@@ -32,6 +58,13 @@ describe.skip('MAT-10415 Regular user clears measure review status', () => {
             undefined,
             2
         )
+        CreateMeasurePage.CreateMeasureAPI(
+            `RegularReviewAssignedInProgressFHIR${suffix}`,
+            `RegularReviewAssignedInProgressFHIRLib${suffix}`,
+            SupportedModels.qiCore6,
+            undefined,
+            3
+        )
         TestData.requestMeasureReview('READY_FOR_REVIEW', '', 0).its('status').should('eq', 201)
         TestData.requestMeasureReview('IN_PROGRESS', '', 1).its('status').should('eq', 201)
         TestData.requestMeasureReview('COMPLETE', '', 2).its('status').should('eq', 201)
@@ -53,6 +86,9 @@ describe.skip('MAT-10415 Regular user clears measure review status', () => {
             .then(() => {
                 return Utilities.deleteMeasure(undefined, undefined, false, false, 2)
             })
+            .then(() => {
+                return Utilities.deleteMeasure(undefined, undefined, false, false, 3)
+            })
     })
 
     it('removes Ready from an owned FHIR measure without confirmation', () => {
@@ -70,23 +106,47 @@ describe.skip('MAT-10415 Regular user clears measure review status', () => {
         ReviewDialogPage.assertSaveSuccess()
     })
 
-    it('keeps an In Progress owned FHIR measure unchanged when the regular user cancels or closes removal', () => {
+    it('removes an unassigned In Progress owned FHIR measure after confirmation', () => {
         OktaLogin.Login()
         MeasuresPage.selectMeasureForReview(1)
+        MeasuresPage.openReviewDialog()
+        ReviewDialogPage.assertExistingReviewState()
+        ReviewDialogPage.markAsNotReady()
+        TestData.readMeasureId(1).then((measureId) => {
+            cy.intercept('PUT', `/api/measures/${measureId}/review`).as('clearUnassignedInProgressReview')
+            ReviewDialogPage.save()
+            ReviewDialogPage.assertRemovalConfirmation('In Progress')
+            ReviewDialogPage.continueRemovalConfirmation()
+            cy.wait('@clearUnassignedInProgressReview').its('response.statusCode').should('eq', 200)
+        })
+        ReviewDialogPage.assertSaveSuccess()
+    })
+
+    it('keeps an assigned In Progress owned FHIR measure in review when the regular user cancels removal', () => {
+        markMeasureReadyAsRegularUser(3)
+        setMeasureStatusAsReviewer(3, 'In Progress', true)
+
+        OktaLogin.Login()
+        MeasuresPage.selectMeasureForReview(3)
         MeasuresPage.openReviewDialog()
         ReviewDialogPage.assertExistingReviewState()
         ReviewDialogPage.markAsNotReady()
         ReviewDialogPage.save()
         ReviewDialogPage.assertRemovalConfirmation('In Progress')
         ReviewDialogPage.cancelRemovalConfirmation()
-        ReviewDialogPage.assertExistingReviewState()
-        ReviewDialogPage.save()
-        ReviewDialogPage.assertRemovalConfirmation('In Progress')
-        ReviewDialogPage.closeRemovalConfirmationWithX()
         ReviewDialogPage.closeWithCancel()
+        TestData.readMeasureId(3).then((measureId) => {
+            TestData.requestWithAccessToken<{ status: string }>({
+                method: 'GET',
+                url: `/api/measures/${measureId}/review`
+            }).then((response) => {
+                expect(response.status).to.eq(200)
+                expect(response.body.status).to.eq('IN_PROGRESS')
+            })
+        })
     })
 
-    it('clears a Complete shared QDM measure review while retaining its reviewer assignment', () => {
+    it('clears a Complete shared QDM measure review and its reviewer assignment', () => {
         OktaLogin.ReviewerLogin()
         MeasuresPage.openAllReviewsTab()
         MeasuresPage.selectMeasureForReview(2)
@@ -118,7 +178,7 @@ describe.skip('MAT-10415 Regular user clears measure review status', () => {
             }).then((response) => {
                 expect(response.status).to.eq(200)
                 cy.get<string>('@assignedReviewer').then((assignedReviewer) => {
-                    expect(response.body.reviewers, 'persisted reviewers').to.deep.include({
+                    expect(response.body.reviewers ?? [], 'cleared reviewers').not.to.deep.include({
                         displayName: assignedReviewer
                     })
                 })

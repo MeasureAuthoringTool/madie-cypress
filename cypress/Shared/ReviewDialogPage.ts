@@ -43,11 +43,14 @@ export class ReviewDialogPage {
         cy.get(this.markReadySwitch).find('input[type="checkbox"]').should('be.checked').and('be.enabled')
     }
 
-    public static assertRemovalConfirmation(status: 'In Progress' | 'Complete'): void {
+    public static assertRemovalConfirmation(
+        status: 'In Progress' | 'Complete',
+        reviewable: 'measure' | 'library' = 'measure'
+    ): void {
         cy.contains(this.removalConfirmation, 'Are you sure?')
             .should('be.visible')
-            .and('contain.text', `You are about to remove this measure from the review process which is already ${status}.`)
-            .and('contain.text', 'Any existing comments on the measure will be retained.')
+            .and('contain.text', `You are about to remove this ${reviewable} from the review process which is already ${status}.`)
+            .and('contain.text', `Any existing comments on the ${reviewable} will be retained.`)
             .within(() => {
                 cy.contains('button', 'Cancel').should('be.enabled')
                 cy.contains('button', 'Continue').should('be.enabled')
