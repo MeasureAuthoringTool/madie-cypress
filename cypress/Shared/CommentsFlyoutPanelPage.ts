@@ -245,7 +245,7 @@ export class CommentsFlyoutPanelPage {
         cy.contains(this.mainSectionSummary, mainSection).should('have.attr', 'aria-expanded', 'true')
     }
 
-    public static assertReadyForReviewComment(entity: 'Measure' | 'Library'): void {
+    public static assertReadyForReviewComment(entity: 'Measure' | 'Library', expectedAuthor?: string): void {
         this.expandMainSection('General')
         cy.get(this.reviewSubSection)
             .should('be.visible')
@@ -258,8 +258,18 @@ export class CommentsFlyoutPanelPage {
             })
             .should('have.attr', 'aria-expanded', 'true')
         cy.get(this.readyForReviewComment).should('be.visible')
-        cy.get(this.readyForReviewAuthor).invoke('text').should('match', /\S/)
-        cy.get(this.readyForReviewDate).invoke('text').should('match', /\w{3}\s+\d{1,2},\s+\d{4}/)
+        if (expectedAuthor) {
+            cy.get(this.readyForReviewAuthor).should('have.text', expectedAuthor)
+        } else {
+            cy.get(this.readyForReviewAuthor).invoke('text').should('match', /\S/)
+        }
+        cy.get(this.readyForReviewDate)
+            .invoke('text')
+            .then((timestamp) => {
+                expect(timestamp.trim(), 'Ready for Review timestamp').to.match(
+                    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},\s+\d{4},\s+\d{1,2}:\d{2}\s+(AM|PM)$/
+                )
+            })
         cy.get(this.readyForReviewBody).should('have.text', `${entity} marked as Ready for Review`)
     }
 
