@@ -17,9 +17,11 @@ export class CommentsFlyoutPanelPage {
     private static readonly commentEntry = '[data-testid^="comment-"]'
     private static readonly commentThread = '[data-testid^="comment-thread-"]'
     private static readonly richTextContent = '[data-testid$="-rich-text-editor-content"]'
-    private static readonly deleteDialog = '[data-testid="delete-comment-dialog"]'
+    private static readonly deleteDialog = '.comments-flyout-panel-delete-dialog'
     private static readonly deleteCancelButton = '[data-testid="delete-comment-cancel"]'
     private static readonly deleteConfirmButton = '[data-testid="delete-comment-confirm"]'
+    private static readonly flyoutTotalCount = '[data-testid="comments-flyout-total-count"]'
+    private static readonly moreActions = '[data-testid^="comment-more-actions-"], [data-testid^="reply-more-actions-"]'
 
     public static open(): void {
         cy.get(this.commentsLink).should('be.visible').click()
@@ -32,6 +34,29 @@ export class CommentsFlyoutPanelPage {
 
     public static assertLinkVisible(): void {
         cy.get(this.commentsLink).should('be.visible')
+    }
+
+    public static assertTotalCommentCount(total: number): void {
+        const countLabel = `Comments (${total})`
+
+        cy.get(this.commentsLink).should('have.text', countLabel)
+        cy.get(this.flyoutTotalCount).should('have.text', countLabel)
+    }
+
+    public static assertMainSectionCommentCount(name: string, total: number): void {
+        cy.get(`[data-testid="section-comment-count-${name}"]`).should('have.text', String(total))
+    }
+
+    public static assertSubSectionCommentCount(name: string, total: number): void {
+        cy.get(`[data-testid="subsection-comment-count-${name}"]`).should('have.text', String(total))
+    }
+
+    public static assertReplyCountAbsent(comment: string): void {
+        this.commentCard(comment)
+            .closest(this.commentThread)
+            .should('exist')
+            .find('[data-testid^="comment-replies-count-"]')
+            .should('not.exist')
     }
 
     public static assertPanel(sectionNames: string[], currentSection: string): void {
@@ -114,13 +139,25 @@ export class CommentsFlyoutPanelPage {
     }
 
     public static openDeleteCommentDialog(comment: string): void {
+        let targetType: 'comment' | 'reply' = 'comment'
+
         this.commentCard(comment).within(() => {
-            cy.get('[data-testid^="comment-more-actions-"]').should('be.visible').click()
-            cy.get('[aria-label="Delete comment"]').should('be.visible').click()
+            cy.get(this.moreActions)
+                .should('be.visible')
+                .then(($moreActions) => {
+                    const isReply = $moreActions.attr('data-testid')?.startsWith('reply-more-actions-')
+                    targetType = isReply ? 'reply' : 'comment'
+                    const deleteAction = isReply
+                        ? '[data-testid^="reply-delete-"]'
+                        : '[data-testid^="comment-delete-"]'
+
+                    cy.wrap($moreActions).click()
+                    cy.get(deleteAction).should('be.visible').click()
+                })
         })
         cy.get(this.deleteDialog)
             .should('be.visible')
-            .and('contain.text', 'Delete this comment?')
+            .and(($dialog) => expect($dialog).to.contain(`Delete this ${targetType}?`))
             .and('contain.text', 'This action cannot be undone.')
     }
 
@@ -131,12 +168,42 @@ export class CommentsFlyoutPanelPage {
         this.commentCard(comment).should('contain.text', comment)
     }
 
-    public static confirmCommentDelete(comment: string): void {
+    public static confirmCommentDelete(comment: string, entity: 'comment' | 'reply' = 'comment'): void {
         this.openDeleteCommentDialog(comment)
         cy.get(this.deleteConfirmButton).should('be.enabled').click()
         cy.get(this.deleteDialog).should('not.exist')
         cy.contains(this.commentBody, comment).should('not.exist')
+        cy.contains('[role="alert"]', `${entity === 'reply' ? 'Reply' : 'Comment'} has been deleted`).should('be.visible')
+    }
+
+    public static confirmCommentDeleteWithReplies(
+        comment: string,
+        reply: string,
+        expectedAuthor: string
+    ): void {
+        this.openDeleteCommentDialog(comment)
+        cy.get(this.deleteConfirmButton).should('be.enabled').click()
+        cy.get(this.deleteDialog).should('not.exist')
         cy.contains('[role="alert"]', 'Comment has been deleted').should('be.visible')
+
+        cy.contains(this.commentBody, reply)
+            .should('be.visible')
+            .closest(this.commentThread)
+            .should('exist')
+            .within(() => {
+                cy.contains(this.commentBody, comment).should('not.exist')
+                cy.contains(this.commentBody, 'This comment has been deleted')
+                    .closest(this.commentEntry)
+                    .within(() => {
+                        cy.get('.comments-flyout-panel-comment-author').should('have.text', expectedAuthor)
+                        cy.get('.comments-flyout-panel-comment-date')
+                            .invoke('text')
+                            .should('match', /\w{3}\s+\d{1,2},\s+\d{4}/)
+                        cy.get('[data-testid^="comment-edited-"]').should('not.exist')
+                        cy.get('[data-testid^="comment-more-actions-"]').should('not.exist')
+                        cy.get('[data-testid^="comment-reply-"]').should('be.visible')
+                    })
+            })
     }
 
     public static openReplyComposer(comment: string): void {
@@ -170,7 +237,7 @@ export class CommentsFlyoutPanelPage {
             .within(() => {
                 cy.get('[data-testid^="comment-replies-count-"]')
                     .should('have.attr', 'aria-expanded', 'true')
-                    .and('contain.text', `${replies.length} Replies`)
+                    .and('contain.text', `${replies.length} ${replies.length === 1 ? 'Reply' : 'Replies'}`)
                     .click()
                     .should('have.attr', 'aria-expanded', 'false')
                 replies.forEach((reply) => cy.contains(this.commentBody, reply).should('not.exist'))
