@@ -61,27 +61,14 @@ Goal: replace unstable navigation, waits, forced interactions, and UI-heavy setu
 
 Current focus order:
 
-1. Run the Cypress 16.1.0 smoke collection in CI at the existing three-worker parallelism; retain runner artifacts for every worker.
-2. Audit custom Cypress commands and lifecycle hooks that queue login, retry, cleanup, or release work. Return the final chain before migrating more consumers.
-3. Complete the MAT-10241 Monaco follow-up by repeated behavior, not by
-   individual failure. The merged migration has no active
-   `CQLEditorPage.saveCql()` consumers, and Smoke Tests plus ordinary Test
-   Case save flows already use the shared Monaco save and JSON-replacement
-   paths. The follow-up scope is recorded in
-   `docs/quality/mat-10241-monaco-cypress-plan.md` and must complete these
-   behavior buckets before retiring legacy editor support:
-   - Replace remaining direct Measure CQL typing and Ace diagnostic assertions
-     with `MonacoEditor` and MADiE validation contracts.
-   - Rename and migrate Test Case JSON page-object members and consumers that
-     still expose Ace names, classes, or Find UI mechanics; preserve the
-     existing semantic test ids and shared JSON replacement path.
-   - Convert read-only Test Case JSON checks to a user-visible read-only
-     contract, rather than an Ace implementation class.
-   - Migrate the remaining CQL Library empty-document version-validation path
-     and then remove dead legacy CQL helper methods and selectors only after
-     direct consumers are gone.
-   - Keep `MeasureGroupPage.loadTestCaseExecutionCql()` on its proven Monaco
-     path; it is a regression consumer, not a candidate for legacy cleanup.
+1. Run the Cypress 16.4.0 smoke collection in CI at the existing three-worker parallelism; retain runner artifacts for every worker.
+2. As part of staged-CI tag inventory, define and report a compact `@smoke`
+   collection by release criticality rather than the current `Smoke Tests`
+   directory. Keep every non-smoke test in its required `@ui` or `@service`
+   regression lane. Require new user-facing feature work to record whether an
+   existing smoke workflow covers its release-critical path, a focused
+   `@smoke` addition is needed, or regression-only coverage is appropriate.
+3. Audit custom Cypress commands and lifecycle hooks that queue login, retry, cleanup, or release work. Return the final chain before migrating more consumers.
 4. Verify CI collection for specs that produce no runner output before treating them as test failures.
 5. Audit repeated full `OktaLogin.Login()` paths for `SessionLogin()` eligibility, excluding scenarios that intentionally switch users or exercise UI logout.
 6. Replace unconditional alternate-user allocation in `cypress/support/e2e.ts` with an explicit, compatible alt-user requirement contract. The support hook currently claims both a primary and alternate account for every spec run, although the audited export specs do not use an alternate account and 92 files do. This creates avoidable pool contention and makes headed reruns more likely to receive a different available account after a failed run releases its locks.
@@ -101,6 +88,7 @@ Work boundaries:
 ## Recently Completed
 
 - Removed the unused `serviceConfig` feature-flag capture from full login and retry navigation after confirming it had no active TypeScript consumer. The focused Admin Measure Change Version suite passed in under nine minutes after the change.
+- Completed the MAT-10241 Monaco follow-up. The residual direct Measure CQL typing, Ace diagnostic assertions, Ace-named Test Case JSON interfaces, and CQL Library empty-document validation path now use the shared Monaco and semantic validation contracts. A current repository audit finds no active Ace selector or instance assumptions and no consumers of retired full-document CQL helpers; `MeasureGroupPage.loadTestCaseExecutionCql()` remains on its proven Monaco path.
 
 ## Cypress 16 Conversion Scope
 

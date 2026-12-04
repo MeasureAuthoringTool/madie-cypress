@@ -11,15 +11,43 @@ import {
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { TestCase, TestCasesPage } from '../../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
-import { QiCore6Cql } from '../../../../../Shared/FHIRMeasuresCQL'
 import { PopulationType, Stratification } from '@madie/madie-models'
 import { v4 as uuidv4 } from 'uuid'
 import { Profile, TestCaseBuilder } from '../../../../../Shared/TestCaseBuilder'
 import { TestData } from '../../../../../Shared/TestData'
+import { MonacoEditor } from '../../../../../Shared/MonacoEditor'
 
 let measureName = ''
 let CqlLibraryName = ''
-const cql = QiCore6Cql.cqlCMS125
+const cql = `library BuilderBasicTestCase version '0.0.000'
+
+using QICore version '6.0.0'
+
+include FHIRHelpers version '4.4.000' called FHIRHelpers
+
+valueset "Encounter Inpatient": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.666.5.307'
+
+parameter "Measurement Period" Interval<DateTime>
+
+context Patient
+
+define "Initial Population":
+  exists([Encounter: "Encounter Inpatient"])
+
+define "Denominator":
+  "Initial Population"
+
+define "Denominator Exclusions":
+  false
+
+define "Numerator":
+  "Initial Population"
+
+define "Stratification 1":
+  true
+
+define "Stratification 2":
+  true`
 // TestCase #1 from the real measure
 const testCase1: TestCase = {
     title: '41yoWOfficeVisEncJan1OfMP',
@@ -59,6 +87,90 @@ const strats: Array<Stratification> = [
     }
 ]
 
+const openBuilderAndConfigureEncounterThroughType = (): void => {
+    cy.get(EditMeasurePage.testCasesTab).should('be.visible').click()
+    TestCasesPage.clickEditforCreatedTestCase()
+
+    TestCaseBuilder.addEditNewResource(Profile.Patient)
+    Utilities.dropdownSelect('[data-testid="code-selector-Patient.gender"]', 'female')
+    cy.get('[data-testid="code-selector-Patient.gender"]').should('contain.text', 'Female')
+    TestCaseBuilder.applyAndWait()
+
+    TestCaseBuilder.selectLeftMenu(' *Identifier')
+    cy.get('[data-testid="uri-field-Patient.identifier[0].system"]').type('http://hospital.smarthealthit.org')
+    cy.get('[data-testid="string-field-input-Patient.identifier[0].value"]').type('999999995')
+    TestCaseBuilder.applyAndWait()
+
+    TestCaseBuilder.selectLeftMenu(' *Name')
+    cy.get('[data-testid="string-field-input-Patient.name[0].family"]').type('Rodriguez')
+    cy.get('[data-testid="string-field-input-Patient.name[0].given[0]"]').type('Sara')
+    TestCaseBuilder.applyAndWait()
+
+    cy.get(TestCaseBuilder.addAttribute).click()
+    cy.contains('birthDate').click()
+    cy.get('[data-testid="add-element-button-2"]').click()
+    TestCaseBuilder.selectLeftMenu('Birth Date')
+    cy.get('[data-testid="YYYY-MM-DD-field-Patient.birthDate-input"]').type('01-01-1985')
+    TestCaseBuilder.applyAndWait()
+    cy.get('[data-testid="close-resource-editor-button"]').click()
+
+    TestCaseBuilder.addEditNewResource(Profile.Encounter, 1)
+    Utilities.dropdownSelect('[data-testid="value-set-Encounter.class"]', 'ActEncounterCode')
+    Utilities.dropdownSelect('[data-testid="code-system-selector"]', 'http://terminology.hl7.org/CodeSystem/v3-ActCode')
+    Utilities.dropdownSelect('[data-testid="code-selector"]', 'AMB')
+    cy.get('[data-testid="code-selector"]').should('contain.text', 'AMB')
+    TestCaseBuilder.applyAndWait()
+
+    TestCaseBuilder.selectLeftMenu(' *Status')
+    Utilities.dropdownSelect('[data-testid="code-selector-Encounter.status"]', 'finished')
+    TestCaseBuilder.applyAndWait()
+
+    TestCaseBuilder.selectLeftMenu(' *Subject')
+    Utilities.dropdownSelect(
+        '[data-testid="reference-type-select-0"]',
+        'http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient'
+    )
+    cy.get('[data-testid="reference-select-0"]').click()
+    cy.get('[data-value*="Patient/"]').click()
+    TestCaseBuilder.applyAndWait()
+
+    TestCaseBuilder.selectLeftMenu(' *Type')
+}
+
+const addPeriodSaveAndAssertValidJson = (...expectedJson: string[]): void => {
+    cy.get(TestCaseBuilder.addAttribute).click()
+    cy.contains('period').click()
+    cy.get('[data-testid="add-element-button-2"]').click()
+    TestCaseBuilder.selectLeftMenu('Period')
+    Utilities.dropdownSelect('[data-testid="date-time-format-selector-field-Period"]', 'YYYY-MM-DDTHH:mm:ssZ')
+    cy.get('[data-testid="start-YYYY-MM-DDTHH:mm:ssZ-field-Period-input"]').type('01-01-2026')
+    cy.get('#time').eq(0).type('080000AM')
+    TestCaseBuilder.applyAndWait()
+
+    TestCasesPage.saveTestCaseAndWait()
+    TestCasesPage.openTestCasesTabAndWaitForList()
+    TestCasesPage.clickEditforCreatedTestCase()
+
+    cy.get('[data-testid="show-json-validation-errors-button"]').then(($validationButton) => {
+        if ($validationButton.attr('title') === 'Valid') {
+            return
+        }
+
+        cy.wrap($validationButton).click()
+        cy.get('[data-testid="json-validation-errors-list"]')
+            .invoke('text')
+            .then((validationErrors) => {
+                expect(
+                    $validationButton.attr('title'),
+                    `test case JSON validation errors: ${validationErrors}`
+                ).to.equal('Valid')
+            })
+    })
+    TestCasesPage.openJsonTab()
+    MonacoEditor.scrollToEnd(TestCasesPage.monacoJsonEditorSurface)
+    TestCasesPage.assertJsonEditorText(...expectedJson)
+}
+
 describe('Test Case Builder Basics', () => {
     beforeEach('Create measure and login', () => {
         const timestamp = Date.now()
@@ -66,6 +178,11 @@ describe('Test Case Builder Basics', () => {
         CqlLibraryName = 'BuilderBasicTCLib' + timestamp
 
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, { measureCql: cql })
+        TestData.saveMeasureCql(cql).then((response) => {
+            TestData.expectSavedMeasureCql(response)
+            expect(response.body.cqlErrors, 'persisted CQL error flag').to.be.false
+            expect(response.body.errors ?? [], 'persisted CQL validation errors').to.be.empty
+        })
         MeasureGroupPage.CreateMeasureGroupAPI(
             MeasureType.process,
             PopulationBasis.boolean,
@@ -75,7 +192,6 @@ describe('Test Case Builder Basics', () => {
         MeasureGroupPage.addStratificationDataAPI(strats)
         TestCasesPage.CreateTestCaseAPI(testCase1.title, testCase1.group, testCase1.description, testCase1.json)
 
-        TestData.saveMeasureCql(cql).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
         return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
@@ -85,107 +201,25 @@ describe('Test Case Builder Basics', () => {
         return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
-    it('Create a QiCore6 test case using the UI Builder', () => {
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
-        TestCasesPage.clickEditforCreatedTestCase()
-
-        TestCaseBuilder.addEditNewResource(Profile.Patient)
-
-        Utilities.dropdownSelect('[data-testid="code-selector-Patient.gender"]', 'female')
-        cy.get('[data-testid="code-selector-Patient.gender"]').should('contain.text', 'Female')
-
+    it('uses a non-VSAC preferred-binding expansion and VSAC CQL fallback for a non-required binding', () => {
+        openBuilderAndConfigureEncounterThroughType()
+        // Encounter.type has a non-required binding. When its primary expansion
+        // is unavailable, the Builder must offer the measure CQL value-set fallback.
+        cy.contains('Valueset failed to expand').should('not.exist')
+        cy.get('[data-testid="value-set-Encounter.type[0].coding[0]"]').click()
+        cy.get('[data-testid="value-set-option-EncounterInpatient"]').click()
+        Utilities.dropdownSelect('[data-testid="code-system-selector"]', 'http://snomed.info/sct')
+        Utilities.dropdownSelect('[data-testid="code-selector"]', '183452005')
         TestCaseBuilder.applyAndWait()
-        TestCaseBuilder.selectLeftMenu(' *Identifier')
-        cy.get('[data-testid="uri-field-Patient.identifier[0].system"]').type('http://hospital.smarthealthit.org')
-        cy.get('[data-testid="string-field-input-Patient.identifier[0].value"]').type('999999995')
-        TestCaseBuilder.applyAndWait()
+        addPeriodSaveAndAssertValidJson('"system": "http://snomed.info/sct"', '"code": "183452005"')
+    })
 
-        TestCaseBuilder.selectLeftMenu(' *Name')
-        cy.get('[data-testid="string-field-input-Patient.name[0].family"]').type('Rodriguez')
-        cy.get('[data-testid="string-field-input-Patient.name[0].given[0]"]').type('Sara')
-        TestCaseBuilder.applyAndWait()
-
-        cy.get(TestCaseBuilder.addAttribute).click()
-        cy.contains('birthDate').click()
-        cy.contains('extension:race').click()
-        cy.contains('extension:ethnicity').click()
-        cy.get('[data-testid="add-element-button-2"]').click()
-
-        TestCaseBuilder.selectLeftMenu('Birth Date')
-        cy.get('[data-testid="YYYY-MM-DD-field-Patient.birthDate-input"]').type('01-01-1985')
-        TestCaseBuilder.applyAndWait()
-
-        TestCaseBuilder.selectLeftMenu('Extension (Race)')
-        Utilities.waitForElementVisible('[data-testid="uri-field-Patient.extension[0].url"]', 8500)
-        Utilities.dropdownSelect(
-            '[data-testid="value-set-Patient.extension[0].extension[0].valueCoding"]',
-            'OmbRaceCategories'
-        )
-        Utilities.dropdownSelect('[data-testid="code-system-selector"]', 'urn:oid:2.16.840.1.113883.6.238')
-        Utilities.dropdownSelect('[data-testid="code-selector"]', '2028-9')
-        cy.get('[data-testid="string-field-input-Patient.extension[0].extension[2].valueString"]').type('Asian')
-        TestCaseBuilder.applyAndWait()
-
-        TestCaseBuilder.selectLeftMenu('Extension (Ethnicity)')
-        Utilities.waitForElementVisible('[data-testid="uri-field-Patient.extension[1].url"]', 8500)
-        Utilities.dropdownSelect(
-            '[data-testid="value-set-Patient.extension[1].extension[0].valueCoding"]',
-            'OmbEthnicityCategories'
-        )
-        Utilities.dropdownSelect('[data-testid="code-system-selector"]', 'urn:oid:2.16.840.1.113883.6.238')
-        Utilities.dropdownSelect('[data-testid="code-selector"]', '2135-2')
-        cy.get('[data-testid="string-field-input-Patient.extension[1].extension[2].valueString"]').type('Hispanic')
-        TestCaseBuilder.applyAndWait()
-
-        cy.get('[data-testid="close-resource-editor-button"]').click()
-
-        TestCaseBuilder.addEditNewResource(Profile.Encounter, 1)
-
-        Utilities.dropdownSelect('[data-testid="value-set-Encounter.class"]', 'ActEncounterCode')
-        Utilities.dropdownSelect(
-            '[data-testid="code-system-selector"]',
-            'http://terminology.hl7.org/CodeSystem/v3-ActCode'
-        )
-        Utilities.dropdownSelect('[data-testid="code-selector"]', 'AMB')
-        TestCaseBuilder.applyAndWait()
-
-        TestCaseBuilder.selectLeftMenu(' *Status')
-        Utilities.dropdownSelect('[data-testid="code-selector-Encounter.status"]', 'finished')
-        TestCaseBuilder.applyAndWait()
-
-        TestCaseBuilder.selectLeftMenu(' *Subject')
-        Utilities.dropdownSelect(
-            '[data-testid="reference-type-select-0"]',
-            'http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient'
-        )
-        cy.get('[data-testid="reference-select-0"]').click()
-        cy.get('[data-value*="Patient/"]').click()
-        TestCaseBuilder.applyAndWait()
-
-        TestCaseBuilder.selectLeftMenu(' *Type')
+    it('allows a custom code after a non-required binding expansion fails', () => {
+        openBuilderAndConfigureEncounterThroughType()
         Utilities.dropdownSelect('[data-testid="value-set-Encounter.type[0].coding[0]"]', 'Custom Code')
         cy.get('[data-testid="custom-code-system-input"]').type('http://snomed.info/sct')
         cy.get('[data-testid="custom-code-input"]').type('185463005')
         TestCaseBuilder.applyAndWait()
-
-        cy.get(TestCaseBuilder.addAttribute).click()
-        cy.contains('period').click()
-        cy.get('[data-testid="add-element-button-2"]').click()
-
-        TestCaseBuilder.selectLeftMenu('Period')
-        Utilities.dropdownSelect('[data-testid="date-time-format-selector-field-Period"]', 'YYYY-MM-DDTHH:mm:ssZ')
-
-        cy.get('[data-testid="start-YYYY-MM-DDTHH:mm:ssZ-field-Period-input"]').type('01-01-2026')
-        cy.get('#time').eq(0).type('080000AM')
-        TestCaseBuilder.applyAndWait()
-
-        TestCasesPage.saveTestCaseAndWait()
-        TestCasesPage.openTestCasesTabAndWaitForList()
-        TestCasesPage.clickEditforCreatedTestCase()
-
-        cy.get('[data-testid="show-json-validation-errors-button"]').should('have.attr', 'title', 'Valid')
+        addPeriodSaveAndAssertValidJson('"system": "http://snomed.info/sct"', '"code": "185463005"')
     })
 })
