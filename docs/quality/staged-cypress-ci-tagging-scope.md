@@ -72,6 +72,38 @@ Start selection with the existing folder glob and a matching lane tag. This give
 
 Treat `grepFilterSpecs=true` as an optimization only after proving it does not omit suites with inherited tags or nested tag expressions. There is an open upstream report about inherited suite tags and AND pre-filtering, so do not depend on positive plus negative tag expressions to establish the mandatory coverage set. Use a precomputed manifest or explicit spec lists for constrained lanes if necessary. The selection audit must assert that every expected lane has at least one test and that actual results cover the planned tests. [Upstream pre-filter issue](https://github.com/cypress-io/cypress/issues/35029)
 
+### Smoke eligibility and feature coverage
+
+`@smoke` identifies a compact, high-signal release-health collection; it does
+not identify every test currently located in a `Smoke Tests` directory. Tests
+without `@smoke` remain required in their `@service` or `@ui` regression lane.
+Do not remove or weaken regression coverage merely because a test is not a
+smoke candidate.
+
+Apply `@smoke` only to a stable happy-path workflow whose failure means the
+deployed product is not fundamentally usable. A smoke test should prove a
+distinct release-critical capability, such as authenticating and reaching the
+application, creating and executing a representative QI-Core or QDM measure,
+performing a core CQL Library lifecycle action, sharing access, or producing a
+representative export. Prefer one representative workflow over a cross-product
+of measure models, scoring types, data variants, or deep artifact-content
+assertions.
+
+For each new user-facing feature, the PR must record one of these decisions:
+
+1. An existing `@smoke` workflow already covers the release-critical path.
+2. The feature is release-critical and needs a focused `@ui` + `@smoke` test,
+   or a narrowly scoped assertion added to an existing smoke workflow.
+3. The feature receives `@ui` regression coverage only because it is a
+   validation, permission, edge-case, model/data variant, or deep-content
+   behavior rather than an independent release-health path.
+
+Tagging migration must report the selected `@smoke` tests separately from the
+full lane manifest. Do not use directory membership as the smoke contract, and
+do not move or delete specs solely to change their cadence. Replace the
+path-based smoke command only after the tagged smoke collection and its
+manifest coverage have been proven.
+
 ### Package/config sketches
 
 The exact commands must be finalized after the tag manifest and grep integration are proven. Preserve the existing timeout wrapper and reporter options:
