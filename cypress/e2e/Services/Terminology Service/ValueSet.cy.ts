@@ -28,6 +28,39 @@ describe('Terminology Service: Value Set', () => {
         })
     })
 
+    it('GET valueSet expansion: retrieves units of time for the requested version', () => {
+
+        cy.getCookie('accessToken').then((accessToken) => {
+            cy.request({
+                url: '/api/terminology/value-set/expand',
+                method: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + accessToken?.value
+                },
+                qs: {
+                    url: 'http://hl7.org/fhir/ValueSet/units-of-time',
+                    version: '4.0.1'
+                }
+            }).then((response) => {
+                expect(response.status).to.eql(200)
+                expect(response.body.url).to.eql('http://hl7.org/fhir/ValueSet/units-of-time')
+                expect(response.body.version).to.eql('4.0.1')
+                expect(response.body.errorCode).to.be.null
+
+                const expansion = JSON.parse(response.body.valueSetExpansion)
+                expect(expansion.expansion.contains.map((concept) => concept.code)).to.include.members([
+                    's',
+                    'min',
+                    'h',
+                    'd',
+                    'wk',
+                    'mo',
+                    'a'
+                ])
+            })
+        })
+    })
+
     it('GET valueSet: valueSet not found', () => {
 
         cy.getCookie('accessToken').then((accessToken) => {
@@ -80,7 +113,6 @@ describe('Terminology Service: Value Set: Authentication', () => {
         })
     })
 })
-
 
 
 

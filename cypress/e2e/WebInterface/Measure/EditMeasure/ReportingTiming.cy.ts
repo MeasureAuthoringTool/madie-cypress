@@ -63,6 +63,13 @@ describe('Reporting Time', () => {
         cy.get(EditMeasurePage.reportingFrequency).type('2')
         cy.get(EditMeasurePage.reportingPeriod).type('1.5')
         cy.get(EditMeasurePage.reportingPeriodUnit).click()
+        cy.get('[role="listbox"]')
+            .should('be.visible')
+            .within(() => {
+                ;['s', 'min', 'h', 'd', 'wk', 'mo', 'a'].forEach((unit) => {
+                    cy.contains('[role="option"]', new RegExp(`^${unit}$`)).should('be.visible')
+                })
+            })
         cy.get('[role="option"]').contains(/^d$/).click()
         cy.get(EditMeasurePage.reportingTimeOfDay).type('08:30:00')
 

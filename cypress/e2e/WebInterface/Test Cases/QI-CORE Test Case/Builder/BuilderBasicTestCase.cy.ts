@@ -92,11 +92,28 @@ const openBuilderAndConfigureEncounterThroughType = (): void => {
     TestCasesPage.clickEditforCreatedTestCase()
 
     TestCaseBuilder.addEditNewResource(Profile.Patient)
-    Utilities.dropdownSelect('[data-testid="code-selector-Patient.gender"]', 'female')
+    cy.get('[data-testid="code-selector-Patient.gender"]').click()
+    cy.get(TestCaseBuilder.dropdownListbox)
+        .should('be.visible')
+        .within(() => {
+            ;['Female', 'Male', 'Other', 'Unknown'].forEach((gender) => {
+                cy.contains(TestCaseBuilder.dropdownOption, gender).should('be.visible')
+            })
+        })
+    cy.contains(TestCaseBuilder.dropdownOption, 'Female').click()
     cy.get('[data-testid="code-selector-Patient.gender"]').should('contain.text', 'Female')
     TestCaseBuilder.applyAndWait()
 
     TestCaseBuilder.selectLeftMenu(' *Identifier')
+    cy.get('[data-testid="code-selector-Patient.identifier[0].use"]').click()
+    cy.get(TestCaseBuilder.dropdownListbox)
+        .should('be.visible')
+        .within(() => {
+            ;['Official', 'Old', 'Secondary', 'Temp', 'Usual'].forEach((use) => {
+                cy.contains(TestCaseBuilder.dropdownOption, use).should('be.visible')
+            })
+        })
+    cy.contains(TestCaseBuilder.dropdownOption, 'Usual').click()
     cy.get('[data-testid="uri-field-Patient.identifier[0].system"]').type('http://hospital.smarthealthit.org')
     cy.get('[data-testid="string-field-input-Patient.identifier[0].value"]').type('999999995')
     TestCaseBuilder.applyAndWait()
