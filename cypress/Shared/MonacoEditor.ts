@@ -64,7 +64,7 @@ export class MonacoEditor {
 
     public static scrollToEnd(editorSurfaceSelector: string): void {
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: 'topLeft' })
-        cy.realPress(['Control', 'End'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'ArrowDown'] : ['Control', 'End'])
     }
 
     public static appendToLineContaining(editorSurfaceSelector: string, lineText: string, value: string): void {
