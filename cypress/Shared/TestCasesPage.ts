@@ -865,14 +865,40 @@ export class TestCasesPage {
       .should('be.oneOf', [200, 201, 202])
   }
 
-  public static openTestCasesTabAndWaitForList(): void {
+  public static openTestCasesTabAndWaitForList(): Cypress.Chainable<void> {
     cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseList')
 
     this.openTestCasesTab(this.testCaseListTable)
 
-    cy.wait('@testCaseList', { timeout: 60000 })
+    return cy.wait('@testCaseList', { timeout: 60000 })
       .its('response.statusCode')
       .should('eq', 200)
+      .then(() => undefined)
+  }
+
+  public static waitForValidationComplete(
+    attempt = 0,
+    maxAttempts = 24,
+  ): Cypress.Chainable<void> {
+    return cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
+      .invoke('text')
+      .then((validationText) => {
+        if (validationText.includes('100%')) {
+          return undefined
+        }
+
+        if (attempt >= maxAttempts) {
+          throw new Error(
+            `Test-case validation did not reach 100% after ${maxAttempts} retries. Last value: "${validationText}"`,
+          )
+        }
+
+        // Validation is asynchronous after a measure-group update. Refresh the
+        // list so each poll observes a new server response rather than stale UI.
+        return cy.wait(5000).reload().then(() =>
+          this.waitForValidationComplete(attempt + 1, maxAttempts),
+        )
+      })
   }
 
   public static executeTestCasesAndWaitForCompletion(): void {

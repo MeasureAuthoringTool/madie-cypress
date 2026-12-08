@@ -55,14 +55,14 @@ describe('Delete Test Case', () => {
         )
         TestCasesPage.CreateTestCaseAPI(testCase1.title, testCase1.group, testCase1.description)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
 
-        TestCasesPage.openTestCasesTabAndWaitForList()
+        return TestCasesPage.openTestCasesTabAndWaitForList()
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Delete single Test Case - Success scenario', () => {

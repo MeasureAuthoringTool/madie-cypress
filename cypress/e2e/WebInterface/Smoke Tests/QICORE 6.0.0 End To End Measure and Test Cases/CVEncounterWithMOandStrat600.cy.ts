@@ -4,7 +4,6 @@ import { CreateMeasureOptions, CreateMeasurePage, SupportedModels } from '../../
 import { TestCase, TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
-import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { TestData } from '../../../../Shared/TestData'
 import {
     CVGroups,
@@ -84,12 +83,11 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
         TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        OktaLogin.UILogout()
-        Utilities.deleteMeasure(measureName, libraryName)
+        return Utilities.deleteMeasure(measureName, libraryName)
     })
 
     it('End to End CV Encounter Measure with MO and Stratification, Pass Result', () => {
@@ -97,8 +95,8 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
         MeasuresPage.actionCenter('edit')
 
         //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -115,14 +113,12 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
 
         cy.get(TestCasesPage.editTestCaseSaveButton).click()
         cy.get(Toasts.otherSuccessToast, { timeout: 7500 }).should(
-            'contain.text',
-            'Test case updated successfully! Test case validation has started running, please continue working in MADiE.',
+            'contain.text', 'Test case updated successfully',
         )
 
-        cy.get(EditMeasurePage.testCasesTab).click()
-
-        Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 45000)
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
         cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
     })
 })
