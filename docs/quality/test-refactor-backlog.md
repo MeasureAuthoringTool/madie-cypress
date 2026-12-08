@@ -145,6 +145,7 @@ skipped in TEST until reviewer functionality is promoted there.
 ### UI reliability
 
 - Remaining raw numeric Expected/Actual consumers and legacy openings without concrete readiness selectors.
+- Replace remaining `QiCore6Cql.cqlCMS1017` consumers with the self-contained ratio/encounter fixture or refreshed VSAC OIDs. TEST returns `400` for every VSAC value set declared by the legacy fixture; the focused ratio encounter smoke scenario now passes with the self-contained fixture.
 - Remaining forced interactions in `TestCasesPage.ts`, import validation, highlighting, and editor flows.
 - Remaining export specs with repeated unzip/download setup.
 - `OktaLogin.ts` fixed waits and shared authentication readiness.

@@ -19,7 +19,7 @@ const testCase: TestCase = {
     json: TestCaseJson.fromCMS1017NumPass,
 }
 const opts: CreateMeasureOptions = {
-    measureCql: QiCore6Cql.cqlCMS1017, // test measure based on CMS1017FHIR
+    measureCql: QiCore6Cql.ratioEncounterWithMOs,
     mpStartDate: '2026-01-01',
     mpEndDate: '2026-12-31',
 }
@@ -39,11 +39,11 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', () =>
         TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End - Numerator Pass Result', () => {
@@ -76,6 +76,7 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', () =>
         Utilities.waitForElementDisabled(MeasureGroupPage.saveMeasureGroupDetails, 30000)
 
         TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 

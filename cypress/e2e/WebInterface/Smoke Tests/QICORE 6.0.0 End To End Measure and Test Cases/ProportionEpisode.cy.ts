@@ -69,12 +69,11 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         )
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Proportion Episode Measure, Pass Result', () => {
@@ -103,6 +102,9 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
             },
         })
 
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.clickEditforCreatedTestCase()
         TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.testCaseIPPExpected })
         TestCasesPage.assertExpectedActualValues(expectedValues)
 

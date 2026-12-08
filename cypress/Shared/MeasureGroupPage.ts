@@ -575,7 +575,9 @@ export class MeasureGroupPage {
         PopIniPopP?: string,
         PopNumP?: string,
         PopDenomP?: string,
-        popBasis?: string
+        popBasis?: string,
+        PopDenomExclusionP?: string,
+        PopNumExclusionP?: string
     ): string {
         const owner = this.fixtureOwner(altUser ?? false)
         let measureScoring = 'Ratio'
@@ -614,7 +616,7 @@ export class MeasureGroupPage {
                     {
                         id: uuidv4(),
                         name: 'denominatorExclusion',
-                        definition: PopDenomP
+                        definition: PopDenomExclusionP ?? PopDenomP
                     },
                     {
                         id: uuidv4(),
@@ -624,7 +626,7 @@ export class MeasureGroupPage {
                     {
                         id: uuidv4(),
                         name: 'numeratorExclusion',
-                        definition: PopNumP
+                        definition: PopNumExclusionP ?? PopNumP
                     }
                 ],
                 measureGroupTypes: ['Outcome'],

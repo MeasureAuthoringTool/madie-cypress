@@ -34,20 +34,21 @@ describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
         TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
 
         cy.get(Header.mainMadiePageButton).click()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure(measureName, libraryName)
+        return Utilities.deleteMeasure(measureName, libraryName)
     })
 
     it('End to End Cohort Episode Encounter, Pass Result', () => {
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -66,20 +67,17 @@ describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
         TestCasesPage.openExpectedActualTab()
         cy.get(TestCasesPage.testCasePopulationList).should('be.visible')
 
-        cy.get(TestCasesPage.runTestButton).should('be.enabled')
-        cy.get(TestCasesPage.runTestButton).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.clickEditforCreatedTestCase()
+        TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.testCaseIPPExpected })
+        cy.get(TestCasesPage.testCaseIPPExpected).should('have.value', '1')
+        TestCasesPage.runTestCaseAndWaitForCompletion()
 
         cy.get(TestCasesPage.measureGroup1Label).should('have.color', '#4d7e23')
 
-        cy.get(EditMeasurePage.testCasesTab).click()
-
-        cy.get(TestCasesPage.executeTestCaseButton).should('exist')
-        cy.get(TestCasesPage.executeTestCaseButton).should('be.enabled')
-        cy.get(TestCasesPage.executeTestCaseButton).should('be.visible')
-        cy.get(TestCasesPage.executeTestCaseButton).focus()
-        cy.get(TestCasesPage.executeTestCaseButton).invoke('click')
-        cy.get(TestCasesPage.executeTestCaseButton).click()
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
         cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
     })
 })

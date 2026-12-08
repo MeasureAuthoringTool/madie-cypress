@@ -838,6 +838,42 @@ export class QiCore4Cql {
 
 export class QiCore6Cql {
 
+  // This fixture intentionally avoids VSAC value sets. It exercises ratio,
+  // encounter-basis, and measure-observation behavior with the self-contained
+  // CMS1017 test bundle used by the smoke scenario below.
+  public static readonly ratioEncounterWithMOs = `library RatioEncounterWithMOs version '0.0.000'
+using QICore version '6.0.0'
+include FHIRHelpers version '4.4.000' called FHIRHelpers
+
+parameter "Measurement Period" Interval<DateTime>
+
+context Patient
+
+define "Initial Population":
+  [Encounter] Encounter
+    where Encounter.status = 'finished'
+      and Encounter.class.code = 'IMP'
+
+define "Denominator":
+  "Initial Population"
+
+define "Denominator Exclusions":
+  "Initial Population"
+
+define "Numerator":
+  "Initial Population"
+
+define "Numerator Exclusions":
+  "Initial Population"
+
+define function "Denominator Observation"(QualifyingEncounter Encounter):
+  duration in days of QualifyingEncounter.period
+
+define function "Numerator Observation"(QualifyingEncounter Encounter):
+  Count("Numerator" NumeratorEncounter
+    where NumeratorEncounter.period ends during QualifyingEncounter.period)
+`
+
   public static readonly CQL_For_Cohort_Six = 'library TestLibrary4664 version \'0.0.000\'\n' +
     'using QICore version \'6.0.0\'\n' +
     'include FHIRHelpers version \'4.1.000\' called FHIRHelpers\n' +
@@ -963,10 +999,8 @@ export class QiCore6Cql {
       'valueset "Malignant Bone Disease": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.24\'\n' +
       'valueset "Malnutrition": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1272.1\'\n' +
       'valueset "Moderate Injuries": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.205\'\n' +
-      'valueset "Neurologic Movement and Related Disorders": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.174\'\n' +
       'valueset "Not Present On Admission or Documentation Insufficient to Determine": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1147.198\'\n' +
       'valueset "Obesity": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.162\'\n' +
-      'valueset "Osteoporosis": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1200.147\'\n' +
       'valueset "Peripheral Neuropathy": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.175\'\n' +
       'valueset "Present on Admission or Clinically Undetermined": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1147.197\'\n' +
       'valueset "Stroke": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1248.176\'\n' +

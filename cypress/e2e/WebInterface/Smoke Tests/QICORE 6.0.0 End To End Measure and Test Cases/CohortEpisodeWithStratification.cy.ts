@@ -27,11 +27,11 @@ describe('Measure Creation and Testing: Cohort Episode w/ Stratification', () =>
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Cohort Episode w/ Stratification, Pass Result', () => {
@@ -55,6 +55,7 @@ describe('Measure Creation and Testing: Cohort Episode w/ Stratification', () =>
 
         //Navigate to Test Cases page and add Test Case details
         TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -76,7 +77,8 @@ describe('Measure Creation and Testing: Cohort Episode w/ Stratification', () =>
         TestCasesPage.assertExpectedActualValues(expectedValues)
 
         TestCasesPage.openTestCasesTabAndWaitForList()
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
         TestCasesPage.assertTestCaseStatus(testCaseTitle, 'Pass')
     })
 })

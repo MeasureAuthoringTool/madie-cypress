@@ -1375,7 +1375,7 @@ export class TestCaseJson {
 
     public static readonly RatioPatientSingleIPNoMO_IPP_PASS = '{ "resourceType": "Bundle", "id": "Denom-Pass-RatioPatientSingl' +
         'eIPNoMO", "meta": { "versionId": "1", "lastUpdated": "2022-09-14T15:14:42.152+00:00" }, "type": "collection", "entry"' +
-        ': [ { "fullUrl": "609bde3598086b0a16d79fc6", "resource": { "resourceType": "Patient", "id": "609bde3598086b0a16d79fc6",' +
+        ': [ { "fullUrl": "https://madie.cms.gov/Patient/609bde3598086b0a16d79fc6", "resource": { "resourceType": "Patient", "id": "609bde3598086b0a16d79fc6",' +
         ' "meta": { "profile": [ "http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient" ] }, "extension": [ { "exten' +
         'sion": [ { "url": "ombCategory", "valueCoding": { "system": "urn:oid:2.16.840.1.113883.6.238", "code": "2106-3", "displa' +
         'y": "White" } }, { "url": "ombCategory", "valueCoding": { "system": "urn:oid:2.16.840.1.113883.6.238", "code": "1002-5",' +
@@ -1394,7 +1394,7 @@ export class TestCaseJson {
         'identifier": [ { "type": { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "MR" } ] }, "syst' +
         'em": "http://MyGoodHealthare.com/MedicalRecord", "value": "8065dc8d26797064d8766be71f2bf020" } ], "active": true, "name": [ {' +
         ' "use": "usual", "family": "IPPass", "given": [ "IPPass" ] } ], "gender": "male", "birthDate": "1954-02-10" } }, { "fullUrl"' +
-        ': "5c6c61ceb84846536a9a98f9", "resource": { "resourceType": "Encounter", "id": "5c6c61ceb84846536a9a98f9", "meta": { "profile' +
+        ': "https://madie.cms.gov/Encounter/5c6c61ceb84846536a9a98f9", "resource": { "resourceType": "Encounter", "id": "5c6c61ceb84846536a9a98f9", "meta": { "profile' +
         '": [ "http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-encounter" ] }, "status": "finished", "class": { "system": "http' +
         '://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP", "display": "inpatient encounter" }, "type": [ { "coding": [ { "syst' +
         'em": "http://snomed.info/sct", "code": "183452005" } ] } ], "subject": { "reference": "Patient/609bde3598086b0a16d79fc6" }, "per' +
@@ -1410,7 +1410,7 @@ export class TestCaseJson {
         '  "type": "collection",\n' +
         '  "entry": [\n' +
         '    {\n' +
-        '      "fullUrl": "609bde3598086b0a16d79fc6",\n' +
+        '      "fullUrl": "https://madie.cms.gov/Patient/609bde3598086b0a16d79fc6",\n' +
         '      "resource": {\n' +
         '        "resourceType": "Patient",\n' +
         '        "id": "609bde3598086b0a16d79fc6",\n' +
@@ -1553,7 +1553,7 @@ export class TestCaseJson {
         '      }\n' +
         '    },\n' +
         '    {\n' +
-        '      "fullUrl": "5c6c61ceb84846536a9a98f9",\n' +
+        '      "fullUrl": "https://madie.cms.gov/Encounter/5c6c61ceb84846536a9a98f9",\n' +
         '      "resource": {\n' +
         '        "resourceType": "Encounter",\n' +
         '        "id": "5c6c61ceb84846536a9a98f9",\n' +

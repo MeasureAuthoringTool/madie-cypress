@@ -5,7 +5,13 @@ import { Utilities } from '../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { TestData } from '../../../../Shared/TestData'
-import { MeasureGroupPage, MeasureGroups, MeasureScoring, MeasureType, PopulationBasis } from '../../../../Shared/MeasureGroupPage'
+import {
+    MeasureGroupPage,
+    MeasureGroups,
+    MeasureScoring,
+    MeasureType,
+    PopulationBasis
+} from '../../../../Shared/MeasureGroupPage'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 
 const path = require('path')
@@ -25,9 +31,14 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,
             mpStartDate: '2026-01-01',
-            mpEndDate: '2026-12-31',
+            mpEndDate: '2026-12-31'
         })
-        MeasureGroupPage.CreateMeasureGroupAPI(MeasureType.process, PopulationBasis.boolean, MeasureScoring.Proportion, pops)
+        MeasureGroupPage.CreateMeasureGroupAPI(
+            MeasureType.process,
+            PopulationBasis.boolean,
+            MeasureScoring.Proportion,
+            pops
+        )
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
         return OktaLogin.SessionLogin()
@@ -38,7 +49,6 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
     })
 
     it('End to End Proportion Episode Measure, Pass Result', () => {
-
         MeasuresPage.actionCenter('edit')
 
         //Navigate to Test Cases page and add Test Case details
@@ -55,14 +65,14 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         //Upload valid Json file via drag and drop
         cy.get(TestCasesPage.filAttachDropBox).selectFile(
             path.join('cypress/fixtures', 'CMS645FHIR-v1.0.000-FHIR-TestCases.zip'),
-            { action: 'drag-drop', force: true },
+            { action: 'drag-drop', force: true }
         )
 
         //verifies the section at the bottom of the modal, after file has been, successfully, dragged and dropped in modal
         Utilities.waitForElementVisible(TestCasesPage.testCasesNonBonnieFileImportFileLineAfterSelectingFile, 30000)
         cy.get(TestCasesPage.testCasesNonBonnieFileImportFileLineAfterSelectingFile).should(
             'contain.text',
-            'CMS645FHIR-v1.0.000-FHIR-TestCases.zip',
+            'CMS645FHIR-v1.0.000-FHIR-TestCases.zip'
         )
 
         //import the tests cases from selected / dragged and dropped .zip file
@@ -74,13 +84,13 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 30000)
         cy.get(TestCasesPage.executeTestCaseButton).click()
 
-        //verify Passing Tab's text 
+        //verify Passing Tab's text
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('exist')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('be.visible')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('contain.text', '100%')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('contain.text', '(5/5)')
 
-        //Verify Coverage percentage 
+        //Verify Coverage percentage
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('exist')
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('be.visible')
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('contain.text', '85%')
@@ -107,13 +117,13 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 30000)
         cy.get(TestCasesPage.executeTestCaseButton).click()
 
-        //verify Passing Tab's text 
+        //verify Passing Tab's text
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('exist')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('be.visible')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('contain.text', '100%')
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('contain.text', '(5/5)')
 
-        //Verify Coverage percentage 
+        //Verify Coverage percentage
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('exist')
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('be.visible')
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('contain.text', '85%')
