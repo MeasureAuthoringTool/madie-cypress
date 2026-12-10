@@ -3,9 +3,13 @@ import { MeasuresPage } from "../../../../Shared/MeasuresPage"
 import { TestData } from "../../../../Shared/TestData"
 import { v4 as uuidv4 } from 'uuid'
 
-let measureName = new Array<string>
-let CqlLibraryName = new Array<string>
-let measureIds = []
+type CreatedMeasure = {
+    id: string
+    measureName: string
+    cqlLibraryName: string
+}
+
+const createdMeasures: CreatedMeasure[] = []
 const now = require('dayjs')
 let mpStartDate = now().subtract('1', 'year').format('YYYY-MM-DD')
 let mpEndDate = now().format('YYYY-MM-DD')
@@ -21,12 +25,12 @@ describe('Measure List Pagination', () => {
         return TestData.readVersionId().then((versionId) => {
             return cy.wrap<number[]>([...Array(16).keys()]).each((i) => {
                 const index = Number(i)
-                measureName[index] = 'TestMeasure' + index + Date.now()
-                CqlLibraryName[index] = 'TestLibrary' + index + Date.now()
+                const measureName = `TestMeasure${index}${Date.now()}`
+                const cqlLibraryName = `TestLibrary${index}${Date.now()}`
 
                 return TestData.requestMeasure({
-                    measureName: measureName[index],
-                    cqlLibraryName: CqlLibraryName[index],
+                    measureName,
+                    cqlLibraryName,
                     model: 'QI-Core v4.1.1',
                     ecqmTitle: 'eCQMTitle',
                     versionId,
@@ -36,8 +40,8 @@ describe('Measure List Pagination', () => {
                 }).then((response) => {
                     expect(response.status).to.eql(201)
                     expect(response.body.id).to.be.exist
-                    measureIds[index] = response.body.id
-                    fileContents = fileContents + measureIds[index] + ','
+                    createdMeasures.push({ id: response.body.id, measureName, cqlLibraryName })
+                    fileContents = `${fileContents}${response.body.id},`
                     TestData.writeFixture('measureId', fileContents)
                     TestData.writeFixture('versionId', response.body.versionId)
                     TestData.writeFixture('measureSetId', response.body.measureSetId)
@@ -53,16 +57,22 @@ describe('Measure List Pagination', () => {
         return TestData.readFixture('measureId').then((fileContents) => {
             return TestData.readVersionId().then((versionId) => {
                 return TestData.readMeasureSetId().then((measureSetId) => {
-                    return cy.wrap<string[]>(fileContents.split(',').filter(Boolean)).each((id, j) => {
-                        cy.log('ID is : ' + id)
+                    return cy.wrap<string[]>(fileContents.split(',').filter(Boolean)).each((id) => {
+                        const measureId = String(id)
+                        cy.log('ID is : ' + measureId)
+                        const createdMeasure = createdMeasures.find((measure) => measure.id === measureId)
+
+                        if (!createdMeasure) {
+                            throw new Error(`Created measure context was not found for ${measureId}`)
+                        }
 
                         return TestData.requestWithAccessToken({
-                                url: '/api/measures/' + id,
+                                url: '/api/measures/' + measureId,
                                 method: 'PUT',
                                 body: {
-                                    "id": id,
-                                    "measureName": measureName[j],
-                                    "cqlLibraryName": CqlLibraryName[j] + 1,
+                                    "id": measureId,
+                                    "measureName": createdMeasure.measureName,
+                                    "cqlLibraryName": `${createdMeasure.cqlLibraryName}1`,
                                     "model": 'QI-Core v4.1.1',
                                     "versionId": versionId,
                                     "measureSetId": measureSetId,

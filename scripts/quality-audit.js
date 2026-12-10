@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+/* eslint-disable @typescript-eslint/no-require-imports -- This Node CLI runs as CommonJS. */
 const fs = require('fs')
 const path = require('path')
 const ts = require('typescript')
@@ -113,26 +114,31 @@ function lineNumberAt(content, index) {
     return content.slice(0, index).split(/\r?\n/).length
 }
 
-function escapedRegex(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 function hasInlineIgnore(lines, lineNumber, checkName) {
-    const ignorePattern = new RegExp(
-        `//\\s*quality-audit-ignore\\s+${escapedRegex(checkName)}\\s*-\\s*\\S+`
-    )
+    const directive = '// quality-audit-ignore '
+    const checkPrefix = `${checkName} - `
 
-    return [lines[lineNumber - 2], lines[lineNumber - 1]].some((line) => line && ignorePattern.test(line))
+    return [lines[lineNumber - 2], lines[lineNumber - 1]].some((line) => {
+        const text = line?.trim()
+
+        return Boolean(
+            text?.startsWith(directive) &&
+            text.slice(directive.length).startsWith(checkPrefix) &&
+            text.slice(directive.length + checkPrefix.length).trim()
+        )
+    })
 }
 
 function regexMatches(pattern, content) {
     const matches = []
-    const matcher = new RegExp(pattern.source, pattern.flags)
+    const originalLastIndex = pattern.lastIndex
     let match
 
-    while ((match = matcher.exec(content))) {
+    pattern.lastIndex = 0
+    while ((match = pattern.exec(content))) {
         matches.push({ index: match.index })
     }
+    pattern.lastIndex = originalLastIndex
 
     return matches
 }
