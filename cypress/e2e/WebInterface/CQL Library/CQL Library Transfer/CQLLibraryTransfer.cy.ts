@@ -6,11 +6,18 @@ import { MadieObject, PermissionActions, Utilities } from "../../../../Shared/Ut
 import { MeasuresPage } from "../../../../Shared/MeasuresPage"
 import { SupportedModels } from "../../../../Shared/CreateMeasurePage"
 import { QiCore6Cql } from "../../../../Shared/FHIRMeasuresCQL"
+import { TestData } from "../../../../Shared/TestData"
 
 let CQLLibraryName = ''
 let harpUserALT = ''
 const versionNumber = '1.0.000'
 const validCql = QiCore6Cql.CQL_For_Cohort_Six
+
+const transferCurrentCqlLibrary = (harpId: string): void => {
+    TestData.transferCurrentCqlLibrary(harpId).then((response) => {
+        expect(response.status).to.eq(200)
+    })
+}
 
 describe('CQL Library Transfer', () => {
 
@@ -25,25 +32,10 @@ describe('CQL Library Transfer', () => {
 
     it('Verify transferred CQL Library is viewable under Owned Libraries tab', () => {
 
-        const currentUser = Cypress.expose('selectedUser')
         OktaLogin.setupUserSession(false)
 
         //Transfer Library to ALT User
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/cql-libraries/transfer?retainShareAccess=false',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpid': harpUserALT
-                    },
-                    body: [id],
-                    method: 'PUT'
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                })
-            })
-        })
+        transferCurrentCqlLibrary(harpUserALT)
 
         //Login as ALT User
         OktaLogin.AltLogin()
@@ -55,27 +47,12 @@ describe('CQL Library Transfer', () => {
     })
 
     it('Verify CQL Library can be edited by the transferred user', () => {
-        const currentUser = Cypress.expose('selectedUser')
         const updatedCQLLibraryName = CQLLibraryName + 'SomeUpdate' + Date.now()
 
         OktaLogin.setupUserSession(false)
 
         //Transfer Library to ALT User
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/cql-libraries/transfer?retainShareAccess=false',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpid': harpUserALT
-                    },
-                    body: [id],
-                    method: 'PUT'
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                })
-            })
-        })
+        transferCurrentCqlLibrary(harpUserALT)
 
         OktaLogin.setupUserSession(true)
         //Login as ALT User
@@ -274,7 +251,6 @@ describe('CQL Library Transfer - Multiple instances', () => {
 
     it('Verify all instances in the Library set (Version and Draft) are Transferred to the new owner', () => {
         const randomCQLLibraryName = 'TransferTestCQLLibrary' + Date.now()
-        const currentUser = Cypress.expose('selectedUser')
         //Version the CQL Library
         CQLLibrariesPage.cqlLibraryActionCenter("version")
 
@@ -302,12 +278,12 @@ describe('CQL Library Transfer - Multiple instances', () => {
         cy.get(CQLLibrariesPage.createDraftContinueBtn).should('be.enabled')
 
         //intercept draft id once library is drafted
-        cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((fileContents) => {
+        TestData.readCqlLibraryId().then((fileContents) => {
             cy.intercept('POST', '/api/cql-libraries/draft/' + fileContents).as('draft')
         })
         cy.get(CQLLibrariesPage.createDraftContinueBtn).click()
         cy.wait('@draft', { timeout: 60000 }).then((request) => {
-            cy.writeFile('cypress/fixtures/' + currentUser + '/cqlLibraryId', request?.response?.body.id)
+            return TestData.writeCqlLibraryId(request?.response?.body.id)
         })
 
         cy.get(CQLLibrariesPage.VersionDraftMsgs).should('contain.text', 'New Draft of CQL Library is Successfully created')
@@ -316,21 +292,7 @@ describe('CQL Library Transfer - Multiple instances', () => {
 
 
         //Transfer Library to ALT User
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/cql-libraries/transfer?retainShareAccess=false',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpid': harpUserALT
-                    },
-                    body: [id],
-                    method: 'PUT'
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                })
-            })
-        })
+        transferCurrentCqlLibrary(harpUserALT)
 
         //Login as ALT User
         OktaLogin.AltLogin()
