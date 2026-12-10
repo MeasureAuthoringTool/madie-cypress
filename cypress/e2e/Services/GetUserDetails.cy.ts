@@ -1,4 +1,5 @@
 import { OktaLogin } from "../../Shared/OktaLogin"
+import { TestData } from "../../Shared/TestData"
 
 describe('User Details with HARPID', () => {
 
@@ -6,17 +7,12 @@ describe('User Details with HARPID', () => {
 
         let harpUser = OktaLogin.setupUserSession(false)
 
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.request({
-                url: '/api/users/' + harpUser,
-                method: 'GET',
-                headers: {
-                    Authorization: 'Bearer ' + accessToken?.value
-                },
-            }).then((response) => {
-                expect(response.status).to.eql(200)
-                expect(response.body.harpId).to.equal(harpUser)
-            })
+        TestData.requestWithAccessToken<any>({
+            url: '/api/users/' + harpUser,
+            method: 'GET'
+        }).then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.harpId).to.equal(harpUser)
         })
     })
 
@@ -24,18 +20,13 @@ describe('User Details with HARPID', () => {
 
         OktaLogin.setupUserSession(false)
 
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.request({
-                failOnStatusCode: false,
-                url: '/api/users/abc',
-                method: 'PUT',
-                headers: {
-                    Authorization: 'Bearer ' + accessToken?.value
-                },
-            }).then((response) => {
-                expect(response.status).to.eql(403)
-                expect(response.body.error).to.eql('Forbidden')
-            })
+        TestData.requestWithAccessToken<any>({
+            failOnStatusCode: false,
+            url: '/api/users/abc',
+            method: 'PUT'
+        }).then((response) => {
+            expect(response.status).to.eql(403)
+            expect(response.body.error).to.eql('Forbidden')
         })
     })
 })
