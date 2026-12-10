@@ -76,11 +76,11 @@ describe('Measure Creation: Ratio EncounterPerformed, Multiple Criterias With MO
         )
         TestCasesPage.CreateQDMTestCaseAPI(firstTestCaseTitle, testCaseSeries, testCaseDescription)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
-    after('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
+    after('Clean up', () => {
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Ratio EncounterPerformed, Multiple Criterias With MO', () => {

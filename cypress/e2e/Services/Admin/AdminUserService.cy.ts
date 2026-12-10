@@ -1,4 +1,5 @@
 import { OktaLogin } from '../../../Shared/OktaLogin'
+import { TestData } from '../../../Shared/TestData'
 
 describe('Refresh user data from HARP', () => {
 
@@ -6,18 +7,12 @@ describe('Refresh user data from HARP', () => {
 
         OktaLogin.setupAdminSession()
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                url: '/api/admin/users/refresh',
-                headers: {
-                    authorization: 'Bearer ' + accessToken?.value
-                },
-                method: 'PUT'
-            }).then((response) => {
+        return TestData.requestWithAccessToken<string>({
+            url: '/api/admin/users/refresh',
+            method: 'PUT'
+        }).then((response) => {
                 expect(response.status).to.eql(202) // accepted for async processing
                 expect(response.body).to.eql('User refresh job accepted')
-            })
         })
     })
 
@@ -25,19 +20,13 @@ describe('Refresh user data from HARP', () => {
 
         OktaLogin.setupAdminSession()
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                url: '/api/admin/users/refresh',
-                headers: {
-                    authorization: 'Bearer ' + accessToken?.value
-                },
-                method: 'PUT',
-                body: ['madietestuser1']
-            }).then((response) => {
+        return TestData.requestWithAccessToken<string>({
+            url: '/api/admin/users/refresh',
+            method: 'PUT',
+            body: ['madietestuser1']
+        }).then((response) => {
                 expect(response.status).to.eql(202) // accepted for async processing
                 expect(response.body).to.eql('User refresh job accepted')
-            })
         })
     })
 
@@ -45,19 +34,13 @@ describe('Refresh user data from HARP', () => {
 
         OktaLogin.setupUserSession(false)
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                failOnStatusCode: false,
-                url: '/api/admin/users/refresh',
-                headers: {
-                    authorization: 'Bearer ' + accessToken?.value
-                },
-                method: 'PUT'
-            }).then((response) => {
+        return TestData.requestWithAccessToken<{ message: string }>({
+            failOnStatusCode: false,
+            url: '/api/admin/users/refresh',
+            method: 'PUT'
+        }).then((response) => {
                 expect(response.status).to.eql(403)
                 expect(response.body.message).to.eql('User does not have the required role to access this resource')
-            })
         })
 
     })
@@ -69,18 +52,12 @@ describe('Last login report for user activity', () => {
 
         OktaLogin.setupAdminSession()
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                url: '/api/admin/users/last-login',
-                headers: {
-                    authorization: 'Bearer ' + accessToken?.value
-                },
-                method: 'GET'
-            }).then((response) => {
+        return TestData.requestWithAccessToken({
+            url: '/api/admin/users/last-login',
+            method: 'GET'
+        }).then((response) => {
                 expect(response.status).to.eql(200)
                 expect(response.body).to.have.length.above(200) // arbitrary choice, represents all users
-            })
         })
     })
 
@@ -88,20 +65,13 @@ describe('Last login report for user activity', () => {
 
         OktaLogin.setupUserSession(false)
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                failOnStatusCode: false,
-                url: '/api/admin/users/last-login',
-                headers: {
-                    authorization: 'Bearer ' + accessToken?.value
-                },
-                method: 'GET'
-            }).then((response) => {
+        return TestData.requestWithAccessToken<{ message: string }>({
+            failOnStatusCode: false,
+            url: '/api/admin/users/last-login',
+            method: 'GET'
+        }).then((response) => {
                 expect(response.status).to.eql(403)
                 expect(response.body.message).to.eql('User does not have the required role to access this resource')
-            })
         })
     })
 })
-

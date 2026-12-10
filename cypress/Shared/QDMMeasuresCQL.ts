@@ -1965,4 +1965,66 @@ define "Most Recent Adult Depression Screening Positive and Depression Medicatio
      where Global."NormalizeInterval" ( LastAdultScreen.relevantDatetime, LastAdultScreen.relevantPeriod ) 14 days or less on or before day of start of QualifyingEncounter.relevantPeriod
        and LastAdultScreen.result ~ "Depression screening positive (finding)"
        and ActiveAdultMedications.relevantPeriod overlaps after day of QualifyingEncounter.relevantPeriod`
+    // This smoke fixture intentionally uses only local code declarations. The production cataract
+    // fixture above depends on VSAC expansions that are not available in TEST when VSAC is down.
+    public static readonly qdmProportionListPositiveProcedurePerformed = String.raw`library ProportionListPositiveProcedurePerformed version '0.0.000'
+
+using QDM version '5.6'
+
+codesystem "SNOMEDCT": 'urn:oid:2.16.840.1.113883.6.96'
+codesystem "ICD10CM": 'http://hl7.org/fhir/sid/icd-10-cm'
+codesystem "CDCREC": 'urn:oid:2.16.840.1.113883.6.238' version '1.2'
+codesystem "AdministrativeGender": 'urn:oid:2.16.840.1.113883.5.1'
+
+code "Cataract Surgery One": '9137006' from "SNOMEDCT" display 'Cataract surgery'
+code "Cataract Surgery Two": '10178000' from "SNOMEDCT" display 'Cataract surgery'
+code "Cataract Surgery Three": '446548003' from "SNOMEDCT" display 'Cataract surgery'
+code "Uveitis": '4927003' from "SNOMEDCT" display 'Uveitis'
+code "Optic Atrophy": '111527005' from "SNOMEDCT" display 'Optic atrophy'
+code "Disorders of Visual Cortex": 'H47.611' from "ICD10CM" display 'Cortical blindness, right side of brain'
+code "Best Corrected Visual Acuity": '419775003' from "SNOMEDCT" display 'Best corrected visual acuity'
+code "American Indian or Alaska Native": '1002-5' from "CDCREC" display 'American Indian or Alaska Native'
+code "Not Hispanic or Latino": '2186-5' from "CDCREC" display 'Not Hispanic or Latino'
+code "Female": 'F' from "AdministrativeGender" display 'Female'
+
+parameter "Measurement Period" Interval<DateTime>
+
+context Patient
+
+define "SDE Ethnicity":
+  ["Patient Characteristic Ethnicity": "Not Hispanic or Latino"]
+
+define "SDE Race":
+  ["Patient Characteristic Race": "American Indian or Alaska Native"]
+
+define "SDE Sex":
+  ["Patient Characteristic Sex": "Female"]
+
+define "Cataract Surgeries":
+  ["Procedure, Performed": "Cataract Surgery One"]
+    union ["Procedure, Performed": "Cataract Surgery Two"]
+    union ["Procedure, Performed": "Cataract Surgery Three"]
+
+define "Initial Population":
+  "Cataract Surgeries" CataractSurgery
+    where AgeInYearsAt(date from start of "Measurement Period") >= 18
+
+define "Denominator":
+  "Initial Population"
+
+define "Denominator Exclusions":
+  ( "Cataract Surgeries" CataractSurgery
+      with ["Diagnosis": "Disorders of Visual Cortex"] VisualCortexDisorder
+        such that CataractSurgery.relevantPeriod during VisualCortexDisorder.prevalencePeriod
+  ) union ( "Cataract Surgeries" CataractSurgery
+      with ( ["Diagnosis": "Uveitis"] union ["Diagnosis": "Optic Atrophy"] ) ComorbidCondition
+        such that ComorbidCondition.prevalencePeriod ends before CataractSurgery.relevantPeriod
+  )
+
+define "Numerator":
+  "Cataract Surgeries" CataractSurgery
+    with ["Physical Exam, Performed": "Best Corrected Visual Acuity"] VisualAcuityExam
+      such that VisualAcuityExam.relevantDatetime during CataractSurgery.relevantPeriod
+
+// End smoke-test CQL`
 }

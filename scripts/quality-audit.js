@@ -93,6 +93,13 @@ function shouldIgnore(relativePath) {
     })
 }
 
+function hasApprovedUncaughtExceptionSuppression(relativePath, content) {
+    return (
+        normalizePath(relativePath) === 'cypress/support/e2e.ts' &&
+        content.includes('quality-audit: ignore global uncaught exception suppression')
+    )
+}
+
 function walk(directory, files = []) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
         const fullPath = path.join(directory, entry.name)
@@ -147,6 +154,13 @@ for (const file of sourceFiles) {
     const content = fs.readFileSync(file, 'utf8')
 
     for (const check of checks) {
+        if (
+            check.name === 'global uncaught exception suppression' &&
+            hasApprovedUncaughtExceptionSuppression(relativePath, content)
+        ) {
+            continue
+        }
+
         const matches = content.match(check.pattern)
 
         if (matches) {

@@ -639,6 +639,36 @@ export class MeasureGroupPage {
         )
     }
 
+    public static CreateTwoInitialPopulationRatioMeasureGroupAPI(
+        initialPopulation: string,
+        secondInitialPopulation: string,
+        denominator: string,
+        numerator: string,
+        denominatorObservation: MeasureObservations,
+        numeratorObservation: MeasureObservations
+    ): string {
+        const denominatorId = uuidv4()
+        const numeratorId = uuidv4()
+
+        return this.createMeasureGroupApi({
+            scoring: MeasureScoring.Ratio,
+            populationBasis: PopulationBasis.boolean,
+            populations: [
+                { id: uuidv4(), name: 'initialPopulation', definition: initialPopulation },
+                { id: uuidv4(), name: 'initialPopulation', definition: secondInitialPopulation },
+                { id: denominatorId, name: 'denominator', definition: denominator },
+                { id: numeratorId, name: 'numerator', definition: numerator },
+            ],
+            measureObservations: [
+                { id: uuidv4(), criteriaReference: denominatorId, ...denominatorObservation },
+                { id: uuidv4(), criteriaReference: numeratorId, ...numeratorObservation },
+            ],
+            measureGroupTypes: ['Outcome'],
+            stratifications: [],
+            improvementNotation: 'Increased score indicates improvement',
+        })
+    }
+
     public static CreateCohortMeasureGroupAPI(
         twoMeasureGroups?: boolean,
         altUser?: boolean,
@@ -909,7 +939,9 @@ export class MeasureGroupPage {
         cy.get(EditMeasurePage.measureGroupsTab).click()
     }
 
-    public static includeSdeData(): void {
+    public static includeSdeData(
+        definitions = ['SDE Ethnicity', 'SDE Payer', 'SDE Race', 'SDE Sex'],
+    ): void {
         //Add Supplemental Data Elements
         cy.get(this.leftPanelSupplementalDataTab).click()
         const selectSde = (definition: string): void => {
@@ -925,10 +957,7 @@ export class MeasureGroupPage {
                 .click()
         }
 
-        selectSde('SDE Ethnicity')
-        selectSde('SDE Payer')
-        selectSde('SDE Race')
-        selectSde('SDE Sex')
+        definitions.forEach(selectSde)
 
         //Save Supplemental data
         cy.get(this.saveSupplementalDataElements).should('be.visible').and('be.enabled').click()

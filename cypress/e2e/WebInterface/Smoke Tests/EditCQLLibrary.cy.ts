@@ -14,12 +14,13 @@ describe('Smoke test - Edit CQL Library', () => {
     before('Create Library', () => {
 
         CQLLibraryPage.createCQLLibraryAPI(CQLLibraryName, CQLLibraryPublisher)
-        OktaLogin.Login()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        return OktaLogin.SessionLogin()
+            .get(MeasuresPage.measureListTitles)
+            .should('be.visible')
     })
 
-    afterEach('Logout', () => {
-        Utilities.deleteLibrary()
+    afterEach('Clean up', () => {
+        return Utilities.deleteLibrary()
     })
 
     it('Edit CQL Library Name and verify the library is updated on CQL Library page', () => {

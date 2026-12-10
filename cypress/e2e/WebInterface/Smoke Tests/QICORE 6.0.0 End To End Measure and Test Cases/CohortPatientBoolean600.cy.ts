@@ -1,4 +1,4 @@
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
@@ -6,35 +6,31 @@ import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
 import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { TestData } from '../../../../Shared/TestData'
-import { MeasureCQL } from '../../../../Shared/MeasureCQL'
+import { QiCore6Cql } from '../../../../Shared/FHIRMeasuresCQL'
 
-let measureName = 'CohortPatientBoolean' + Date.now()
-let CqlLibraryName = 'CohortPatientBoolean' + Date.now()
-let measureCQL = MeasureCQL.QICORE_CQL_CohortPatientBoolean
+let measureName = 'CohortPatientBoolean600' + Date.now()
+let CqlLibraryName = 'CohortPatientBoolean600' + Date.now()
+let measureCQL = QiCore6Cql.CQL_For_Cohort_Six
 let testCaseTitle = 'PASS'
 let testCaseDescription = 'PASS' + Date.now()
 let testCaseSeries = 'SBTestSeries'
 let testCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
 
-describe('Measure Creation and Testing: Cohort Patient Boolean', () => {
+describe('Measure Creation and Testing: QI-Core 6 Cohort Patient Boolean', () => {
     before('Create Measure, Test Case and Login', () => {
-        CreateMeasurePage.CreateQICoreMeasureAPI(
-            measureName,
-            CqlLibraryName,
-            measureCQL,
-            0,
-            false,
-            '2012-01-01',
-            '2012-12-31',
-        )
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL,
+            mpStartDate: '2012-01-01',
+            mpEndDate: '2012-12-31',
+        })
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Cohort Patient Boolean, Pass Result', () => {

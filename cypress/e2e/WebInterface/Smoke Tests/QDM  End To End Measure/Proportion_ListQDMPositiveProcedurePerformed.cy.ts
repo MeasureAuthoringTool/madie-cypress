@@ -16,7 +16,7 @@ const firstTestCaseTitle = 'DENEXFail UveitisOpticAtrophyAfterCatSurg'
 const testCaseDescription = 'DENOMFail' + now
 const testCaseSeries = 'SBTestSeries'
 const secondTestCaseTitle = 'DENEXPass DisorderVisualCortexAfterOneCatSurg'
-const measureCQL = QdmCql.qdmMeasureCQLPRODCataracts2040BCVAwithin90Days
+const measureCQL = QdmCql.qdmProportionListPositiveProcedurePerformed
 
 describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () => {
     before('Create Measure', () => {
@@ -33,16 +33,16 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         TestCasesPage.CreateQDMTestCaseAPI(secondTestCaseTitle, testCaseSeries, testCaseDescription, undefined, true)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Proportion ListQDMPositiveProcedurePerformed', () => {
         //Click on Edit Button
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.actionCenter('edit', undefined, { expectCqlEditorTab: false })
 
         //Group Creation
         //Click on Measure Group tab
@@ -55,8 +55,8 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         cy.get(MeasureGroupPage.leftPanelBaseConfigTab).click()
 
         //Select Type
-        cy.get(MeasureGroupPage.qdmType).click().type('Appropriate Use Process').click()
-        cy.get(MeasureGroupPage.qdmTypeOptionZero).click()
+        cy.get(MeasureGroupPage.qdmType).should('be.visible').click().type('Appropriate Use Process')
+        cy.get(MeasureGroupPage.qdmTypeOptionZero).should('be.visible').click()
 
         //select 'Cohort' scoring on measure
         Utilities.dropdownSelect(MeasureGroupPage.qdmScoring, MeasureGroupPage.qdmScoringProportion)
@@ -66,7 +66,7 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         cy.get(MeasureGroupPage.qdmPatientBasis).eq(1).click()
 
         //click on the save button and confirm save success message Base Config
-        cy.get(MeasureGroupPage.qdmBCSaveButton).click()
+        cy.get(MeasureGroupPage.qdmBCSaveButton).should('be.enabled').click()
         Utilities.waitForElementVisible(MeasureGroupPage.qdmBCSaveButtonSuccessMsg, 30000)
         cy.get(MeasureGroupPage.qdmBCSaveButtonSuccessMsg).should(
             'contain.text',
@@ -81,7 +81,7 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         Utilities.populationSelect(MeasureGroupPage.denominatorExclusionSelect, 'Denominator Exclusions')
         Utilities.populationSelect(MeasureGroupPage.numeratorSelect, 'Numerator')
 
-        cy.get(MeasureGroupPage.saveMeasureGroupDetails).should('be.visible')
+        cy.get(MeasureGroupPage.saveMeasureGroupDetails).should('be.visible').and('be.enabled')
         cy.get(MeasureGroupPage.saveMeasureGroupDetails).click()
 
         cy.get(EditMeasurePage.successMessage).should(
@@ -90,7 +90,7 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         )
 
         //Add Supplemental Data Elements
-        MeasureGroupPage.includeSdeData()
+        MeasureGroupPage.includeSdeData(['SDE Ethnicity', 'SDE Race', 'SDE Sex'])
 
         //Add Elements to the Test case
         cy.get(EditMeasurePage.testCasesTab).should('be.visible')
@@ -114,9 +114,9 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         //add Code
         QDMElements.addCode('SNOMEDCT', '4927003')
 
-        //Element - Procedure:Performed: Cataract Surgery
+        // Element - Procedure: Performed: Cataract Surgery One
         //add Element
-        QDMElements.addElement('procedure', 'Performed: Cataract Surgery')
+        QDMElements.addElement('procedure', 'Performed: Cataract Surgery One')
         //add Timing Relevant Period DateTime
         QDMElements.addTimingRelevantPeriodDateTime('03/15/2012 05:00 PM', '03/15/2012 07:00 PM')
         //add Code
@@ -162,21 +162,21 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         QDMElements.addTimingPrevalencePeriodDateTime('01/03/2012 01:15 PM', '03/01/2012 01:15 PM')
         QDMElements.addCode('ICD10CM', 'H47.611')
 
-        //Element - Procedure:Performed: Cataract Surgery
-        QDMElements.addElement('procedure', 'Performed: Cataract Surgery')
+        // Element - Procedure: Performed: Cataract Surgery Two
+        QDMElements.addElement('procedure', 'Performed: Cataract Surgery Two')
         QDMElements.addTimingRelevantPeriodDateTime('01/02/2012 10:15 PM', '01/02/2012 01:15 PM')
         QDMElements.addCode('SNOMEDCT', '10178000')
         QDMElements.closeElement()
 
-        //Element - Procedure:Performed: Cataract Surgery
-        QDMElements.addElement('procedure', 'Performed: Cataract Surgery')
+        // Element - Procedure: Performed: Cataract Surgery Three
+        QDMElements.addElement('procedure', 'Performed: Cataract Surgery Three')
         QDMElements.addTimingRelevantPeriodDateTime('02/02/2012 01:15 PM', '02/02/2012 04:15 PM')
         QDMElements.addCode('SNOMEDCT', '446548003')
 
         cy.get(TestCasesPage.editTestCaseSaveButton).click()
 
-        //Element - Physical Exam:Performed: Best Corrected Visual Acuity Exam Using Snellen Chart
-        QDMElements.addElement('physicalexam', 'Performed: Best Corrected Visual Acuity Exam Using Snellen Chart')
+        // Element - Physical Exam: Performed: Best Corrected Visual Acuity
+        QDMElements.addElement('physicalexam', 'Performed: Best Corrected Visual Acuity')
         cy.get(TestCasesPage.authorDateTime).type('02/02/2012 01:15 PM')
         cy.get(TestCasesPage.ExpandedOSSDetailCardTabAttributes).click()
         cy.get(TestCasesPage.selectAttributeDropdown).click()
@@ -209,9 +209,8 @@ describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () =>
         cy.get(EditMeasurePage.successMessage).should('contain.text', 'Test Case Updated Successfully')
 
         //Execute Test case on Test Case page
-        cy.get(EditMeasurePage.testCasesTab).click()
-        cy.get(TestCasesPage.executeTestCaseButton).should('be.enabled')
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        cy.get(TestCasesPage.executeTestCaseButton).should('be.visible').and('be.enabled').click()
         cy.get(TestCasesPage.testCaseStatus).eq(0).should('contain.text', 'Pass')
         cy.get(TestCasesPage.testCaseStatus).eq(1).should('contain.text', 'Pass')
     })

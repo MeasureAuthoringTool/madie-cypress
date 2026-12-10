@@ -65,12 +65,12 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
-    // after('Clean up', () => {
-    //     Utilities.deleteMeasure()
-    // })
+    after('Clean up', () => {
+        return Utilities.deleteMeasure()
+    })
 
     it('End to End CV Patient Measure with Stratification, Pass Result', () => {
         //Click on Edit Button
@@ -110,9 +110,9 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
         //validation successful save message
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
 
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        //Navigate to Test Cases page and wait for initial validation.
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -134,10 +134,9 @@ describe('Measure Creation and Testing: CV Patient Measure With Stratification',
             'Test case updated successfully! Test case validation has started running, please continue working in MADiE.'
         )
 
-        cy.get(EditMeasurePage.testCasesTab).click()
-
-        Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 30000)
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
         cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
     })
 })

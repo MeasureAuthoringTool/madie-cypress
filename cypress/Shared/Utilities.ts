@@ -312,7 +312,7 @@ export class Utilities {
             populationType == MeasureGroupPage.secondInitialPopulationSelect
         ) {
             cy.get(populationType).click()
-            cy.get('[data-value="' + populationOption + '"]').click()
+            cy.get('[data-value="' + populationOption + '"]:visible').should('be.visible').click()
         }
     }
 

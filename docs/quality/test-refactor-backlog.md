@@ -199,6 +199,7 @@ skipped in TEST until reviewer functionality is promoted there.
 - Migrated CQL Library creation and validation coverage from QI-Core v4.1.1 to US Quality Core v0.5.0, including a valid USQC CQL fixture, model-specific selectors, duplicate-name setup, and name-filtered post-create navigation; the full spec passes.
 - Migrated CQL Library transfer coverage from QI-Core v4.1.1 to QI-Core v6.0.0 using the existing QI-Core 6 cohort CQL fixture.
 - Migrated CQL Library version, draft, invalid-CQL, and version-comparison UI coverage from QI-Core v4.1.1 to QI-Core v6.0.0; all five lifecycle specs pass. The shared draft-request capture stores the resulting library ID through `TestData` and is proven by both draft and compare consumers.
+- Completed the QI-Core v4.1.1 end-to-end smoke migration to QI-Core v6.0.0. The legacy end-to-end folder is retired; focused TEST runs prove the replacement scenarios, including the CV Patient Measure Observation fixture.
 
 ## Latest Audit Signal
 

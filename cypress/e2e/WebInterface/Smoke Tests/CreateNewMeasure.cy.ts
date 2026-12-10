@@ -11,9 +11,9 @@ let CqlLibraryName = ''
 describe('Create New Measure', () => {
 
     beforeEach('Login', () => {
-        OktaLogin.Login()
-
-        Utilities.waitForElementVisible(MeasuresPage.allMeasuresTab, 11500)
+        return OktaLogin.SessionLogin()
+            .get(MeasuresPage.allMeasuresTab)
+            .should('be.visible')
     })
 
     afterEach('Cleanup and Logout', () => {

@@ -1,6 +1,6 @@
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
@@ -14,17 +14,17 @@ import {
     PopulationBasis,
 } from '../../../../Shared/MeasureGroupPage'
 
-let measureName = 'CVEpisodeWithMO' + Date.now()
-let CqlLibraryName = 'CVEpisodeWithMO' + Date.now()
-let testCaseTitle = 'PASS'
-let testCaseDescription = 'PASS' + Date.now()
-let testCaseSeries = 'SBTestSeries'
-let testCaseJson = TestCaseJson.CVEpisodeWithMO_PASS
-let measureCQL =
+const measureName = 'CVEpisodeWithMO' + Date.now()
+const CqlLibraryName = 'CVEpisodeWithMO' + Date.now()
+const testCaseTitle = 'PASS'
+const testCaseDescription = 'PASS' + Date.now()
+const testCaseSeries = 'SBTestSeries'
+const testCaseJson = TestCaseJson.CVEpisodeWithMO_PASS
+const measureCQL =
     "library TestLibrary356786y8 version '0.0.000'\n\n" +
-    "using QICore version '4.1.1'\n\n" +
-    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n" +
-    "include CQMCommon version '1.0.000' called Global\n\n" +
+    "using QICore version '6.0.0'\n\n" +
+    "include FHIRHelpers version '4.4.000' called FHIRHelpers\n" +
+    "include CQMCommon version '4.1.000' called Global\n\n" +
     'codesystem "SNOMED": \'http://snomed.info/sct\'\n\n' +
     'valueset "Encounter Inpatient": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.666.5.307\'\n\n' +
     'code "Unscheduled (qualifier value)": \'103390000\' from "SNOMED" display \'Unscheduled (qualifier value)\'\n\n' +
@@ -46,7 +46,6 @@ let measureCQL =
     '          where Enc.priority ~ "Unscheduled (qualifier value)"\n' +
     '          })'.replace('TestLibrary356786y8', CqlLibraryName)
 
-// upgraded in CVEncounterWithMOandStrat600
 describe('Measure Creation and Testing: CV Episode Measure With MO', () => {
     before('Create Measure, Test Case and Login', () => {
         // backwards compatability - declare this empty, then in CreateMeasureGroupAPI
@@ -65,15 +64,11 @@ describe('Measure Creation and Testing: CV Episode Measure With MO', () => {
             },
         }
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(
-            measureName,
-            CqlLibraryName,
-            measureCQL,
-            0,
-            false,
-            '2023-01-01',
-            '2023-12-31',
-        )
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL,
+            mpStartDate: '2023-01-01',
+            mpEndDate: '2023-12-31',
+        })
         MeasureGroupPage.CreateMeasureGroupAPI(
             MeasureType.process,
             PopulationBasis.encounter,
@@ -86,12 +81,13 @@ describe('Measure Creation and Testing: CV Episode Measure With MO', () => {
         )
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        return OktaLogin.SessionLogin()
+            .get(MeasuresPage.measureListTitles)
+            .should('be.visible')
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End CV Episode Measure with MO, Pass Result', () => {
