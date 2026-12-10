@@ -1,4 +1,4 @@
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
@@ -8,43 +8,39 @@ import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { TestData } from '../../../../Shared/TestData'
 
-let measureName = 'CohortEpisodeEncounter' + Date.now()
-let CqlLibraryName = 'CohortEpisodeEncounter' + Date.now()
-let testCaseTitle = 'PASS'
-let testCaseDescription = 'PASS' + Date.now()
-let testCaseSeries = 'SBTestSeries'
-let testCaseJson = TestCaseJson.CohortEpisodeEncounter_PASS
+const measureName = 'CohortEpisodeEncounter' + Date.now()
+const CqlLibraryName = 'CohortEpisodeEncounter' + Date.now()
+const testCaseTitle = 'PASS'
+const testCaseDescription = 'PASS' + Date.now()
+const testCaseSeries = 'SBTestSeries'
+const testCaseJson = TestCaseJson.CohortEpisodeEncounter_PASS
 
-let measureCQL =
+const measureCQL =
     "library CohortEpisodeEncounter1699460161402 version '0.0.000'\n\n" +
-    "using QICore version '4.1.1'\n\n" +
-    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n" +
-    "include CQMCommon version '1.0.000' called Global\n\n" +
+    "using QICore version '6.0.0'\n\n" +
+    "include FHIRHelpers version '4.4.000' called FHIRHelpers\n" +
+    "include CQMCommon version '4.1.000' called Global\n\n" +
     'context Patient\n\n' +
     'define "Initial Population":\n' +
     '   Global."Inpatient Encounter"'
 
-// upgraded in CohortEncounter600
 describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
     before('Create Measure and Test Case', () => {
-        CreateMeasurePage.CreateQICoreMeasureAPI(
-            measureName,
-            CqlLibraryName,
-            measureCQL,
-            0,
-            false,
-            '2012-01-02',
-            '2013-01-01',
-        )
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL,
+            mpStartDate: '2012-01-02',
+            mpEndDate: '2013-01-01',
+        })
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        return OktaLogin.SessionLogin()
+            .get(MeasuresPage.measureListTitles)
+            .should('be.visible')
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Cohort Episode Encounter, Pass Result', () => {

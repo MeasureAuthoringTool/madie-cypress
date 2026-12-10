@@ -78,7 +78,7 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         //import the tests cases from selected / dragged and dropped .zip file
         cy.get(TestCasesPage.importTestCaseBtnOnModal).click()
 
-        waitForValidationToBe100()
+        TestCasesPage.waitForValidationComplete()
 
         Utilities.waitForElementVisible(TestCasesPage.executeTestCaseButton, 30000)
         Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 30000)
@@ -129,19 +129,3 @@ describe('Measure Creation and Testing: Proportion Episode Measure', () => {
         cy.get(TestCasesPage.testCaseListCoveragePercTab).should('contain.text', '85%')
     })
 })
-
-function waitForValidationToBe100(retries = 0) {
-    const maxRetries = 24 // 24 retries × 5s wait = ~2 minutes max
-    cy.get(TestCasesPage.testCaseListValidationPercTab)
-        .invoke('text')
-        .then((text: string) => {
-            if (!text.includes('100%')) {
-                if (retries >= maxRetries) {
-                    throw new Error(`Validation did not reach 100% after ${maxRetries} retries. Last value: "${text}"`)
-                }
-                cy.wait(5000)
-                cy.reload()
-                waitForValidationToBe100(retries + 1)
-            }
-        })
-}

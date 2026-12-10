@@ -1,4 +1,4 @@
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
@@ -8,17 +8,17 @@ import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { TestData } from '../../../../Shared/TestData'
 
-let measureName = 'CohortPatientWithStrat' + Date.now()
-let CqlLibraryName = 'CohortPatientWithStrat' + Date.now()
-let testCaseTitle = 'PASS'
-let testCaseDescription = 'PASS' + Date.now()
-let testCaseSeries = 'SBTestSeries'
-let testCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
+const measureName = 'CohortPatientWithStrat600' + Date.now()
+const CqlLibraryName = 'CohortPatientWithStrat600' + Date.now()
+const testCaseTitle = 'PASS'
+const testCaseDescription = 'PASS' + Date.now()
+const testCaseSeries = 'SBTestSeries'
+const testCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
 
-let measureCQL =
+const measureCQL =
     "library CohortPatientWithStrartification version '0.0.000'\n" +
-    "using QICore version '4.1.1'\n" +
-    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n" +
+    "using QICore version '6.0.0'\n" +
+    "include FHIRHelpers version '4.4.000' called FHIRHelpers\n" +
     'valueset "Office Visit": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1001\'\n' +
     'valueset "Annual Wellness Visit": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1240\'\n' +
     'valueset "Preventive Care Services - Established Office Visit, 18 and Up": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1025\'\n' +
@@ -35,29 +35,24 @@ let measureCQL =
     'define "Stratification 1":\n' +
     'true'
 
-describe('Measure Creation and Testing: Cohort Patient w/ Stratification', () => {
+describe('Measure Creation and Testing: QI-Core 6 Cohort Patient w/ Stratification', () => {
     before('Create Measure, Test Case and Login', () => {
-        CreateMeasurePage.CreateQICoreMeasureAPI(
-            measureName,
-            CqlLibraryName,
-            measureCQL,
-            0,
-            false,
-            '2022-01-01',
-            '2023-01-01',
-        )
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL,
+            mpStartDate: '2022-01-01',
+            mpEndDate: '2023-01-01',
+        })
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Cohort Patient w/ Stratification, Pass Result', () => {
-        OktaLogin.Login()
-
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
 
@@ -81,6 +76,7 @@ describe('Measure Creation and Testing: Cohort Patient w/ Stratification', () =>
 
         //Navigate to Test Cases page and add Test Case details
         TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -98,7 +94,8 @@ describe('Measure Creation and Testing: Cohort Patient w/ Stratification', () =>
         TestCasesPage.assertExpectedActualCheckboxesChecked(expectedSelections)
 
         TestCasesPage.openTestCasesTabAndWaitForList()
-        cy.get(TestCasesPage.executeTestCaseButton).click()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
         TestCasesPage.assertTestCaseStatus(testCaseTitle, 'Pass')
     })
 })

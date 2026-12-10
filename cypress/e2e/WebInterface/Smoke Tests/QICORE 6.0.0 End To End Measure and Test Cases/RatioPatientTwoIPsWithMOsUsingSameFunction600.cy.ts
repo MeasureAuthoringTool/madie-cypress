@@ -1,4 +1,4 @@
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
@@ -7,20 +7,21 @@ import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { TestData } from '../../../../Shared/TestData'
+import { Toasts } from '../../../../Shared/Toasts'
 
 const now = Date.now()
-const measureName = 'RatioPatientTwoIPsWithMOsUsingSameFunction' + now
-const CqlLibraryName = 'RatioPatientTwoIPsWithMOsUsingSameFunction' + now
+const measureName = 'RatioPatientTwoIPsWithMOsUsingSameFunction600' + now
+const CqlLibraryName = 'RatioPatientTwoIPsWithMOsUsingSameFunction600' + now
 const testCaseTitleIpp1Pass = 'IPP1 PASS'
 const testCaseDescription = 'PASS' + now
 const testCaseSeries = 'SBTestSeries'
 const testCaseJsonIppPass = TestCaseJson.RatioPatientTwoIPsWithMOs_PASS
 const measureCQL =
     "library MultipleIPwithObs version '0.0.000'\n" +
-    "using QICore version '4.1.1'\n" +
-    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n" +
-    'valueset "Office Visit": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1001\'\n' +
-    'valueset "Annual Wellness Visit": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1240\'\n' +
+    "using QICore version '6.0.0'\n" +
+    "include FHIRHelpers version '4.4.000' called FHIRHelpers\n" +
+    'codesystem "CPT": \'http://www.ama-assn.org/go/cpt\'\n' +
+    'code "Office Visit": \'99215\' from "CPT"\n' +
     'parameter "Measurement Period" Interval<DateTime>\n' +
     'default Interval[@2023-01-01T00:00:00.0, @2024-01-01T00:00:00.0)\n' +
     'context Patient\n' +
@@ -33,16 +34,10 @@ const measureCQL =
     'define "Numerator":\n' +
     '"IPP2"\n' +
     'define "Qualifying Encounters":\n' +
-    '(\n' +
-    '[Encounter: "Office Visit"]\n' +
-    'union [Encounter: "Annual Wellness Visit"]\n' +
-    ') ValidEncounter\n' +
+    '[Encounter: "Office Visit"] ValidEncounter\n' +
     'where ValidEncounter.period during "Measurement Period"\n\n' +
     'define "Qualifying Completed Encounters":\n' +
-    '(\n' +
-    '[Encounter: "Office Visit"]\n' +
-    'union [Encounter: "Annual Wellness Visit"]\n' +
-    ') ValidEncounter\n' +
+    '[Encounter: "Office Visit"] ValidEncounter\n' +
     'where ValidEncounter.period during "Measurement Period"\n' +
     "and ValidEncounter.status = 'finished'\n\n" +
     'define function "MObsAge"():\n' +
@@ -52,71 +47,31 @@ const measureCQL =
     'define function "MOMale"():\n' +
     "Patient.gender = 'male'"
 
-describe('Measure Creation and Testing: Ratio Patient Two IPs w/ MOs, using same Function', () => {
+describe('Measure Creation and Testing: QI-Core 6 Ratio Patient Two IPs w/ MOs, using same Function', () => {
     before('Create Measure and Test Case', () => {
-        CreateMeasurePage.CreateQICoreMeasureAPI(
-            measureName,
-            CqlLibraryName,
-            measureCQL,
-            undefined,
-            false,
-            '2023-01-01',
-            '2024-01-01',
-        )
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL,
+            mpStartDate: '2023-01-01',
+            mpEndDate: '2024-01-01',
+        })
 
         TestCasesPage.CreateTestCaseAPI(testCaseTitleIpp1Pass, testCaseDescription, testCaseSeries, testCaseJsonIppPass)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
-
-        //Click on Edit Button
-        MeasuresPage.actionCenter('edit')
-
-        //Create Measure Group
-        cy.get(EditMeasurePage.measureGroupsTab).click()
-
-        Utilities.setMeasureGroupType()
-
-        cy.get(MeasureGroupPage.popBasis).should('exist')
-        cy.get(MeasureGroupPage.popBasis).should('be.visible')
-        cy.get(MeasureGroupPage.popBasis).click()
-        cy.get(MeasureGroupPage.popBasis).type('boolean')
-        cy.get(MeasureGroupPage.popBasisOption).click()
-
-        Utilities.dropdownSelect(MeasureGroupPage.measureScoringSelect, 'Ratio')
-
-        cy.get(MeasureGroupPage.addSecondInitialPopulationLink).click()
-
-        Utilities.dropdownSelect(MeasureGroupPage.firstInitialPopulationSelect, 'Initial Population')
-        Utilities.dropdownSelect(MeasureGroupPage.secondInitialPopulationSelect, 'IPP2')
-        Utilities.dropdownSelect(MeasureGroupPage.denominatorSelect, 'Denominator')
-
-        cy.get(MeasureGroupPage.addDenominatorObservationLink).click()
-        cy.get(MeasureGroupPage.addNumeratorObservationLink).click()
-
-        Utilities.dropdownSelect(MeasureGroupPage.denominatorObservation, 'MObsAge')
-        Utilities.dropdownSelect(MeasureGroupPage.denominatorAggregateFunction, 'Average')
-        Utilities.dropdownSelect(MeasureGroupPage.numeratorSelect, 'Numerator')
-        Utilities.dropdownSelect(MeasureGroupPage.numeratorObservation, 'MObsAge')
-        Utilities.dropdownSelect(MeasureGroupPage.numeratorAggregateFunction, 'Average')
-
-        cy.get(MeasureGroupPage.reportingTab).click()
-        Utilities.dropdownSelect(MeasureGroupPage.improvementNotationSelect, 'Increased score indicates improvement')
-
-        cy.get(MeasureGroupPage.saveMeasureGroupDetails).should('exist')
-        cy.get(MeasureGroupPage.saveMeasureGroupDetails).should('be.visible')
-        cy.get(MeasureGroupPage.saveMeasureGroupDetails).click()
-
-        //validation successful save message
-        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
+        MeasureGroupPage.CreateTwoInitialPopulationRatioMeasureGroupAPI(
+            'Initial Population', 'IPP2', 'Denominator', 'Numerator',
+            { definition: 'MObsAge', aggregateMethod: 'Average' },
+            { definition: 'MObsAge', aggregateMethod: 'Average' },
+        )
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure(measureName, CqlLibraryName)
+        return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
     it('End to End Ratio Patient Two IPs w/ MOs Pass Result', () => {
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
 
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
@@ -146,15 +101,17 @@ describe('Measure Creation and Testing: Ratio Patient Two IPs w/ MOs, using same
 
         TestCasesPage.openDetailsTab(TestCasesPage.editTestCaseSaveButton)
         TestCasesPage.saveTestCaseAndWait()
-        cy.get(TestCasesPage.successMsg).should(
-            'contain.text',
-            'Test case updated successfully ' + 'with warnings in JSON',
-        )
+        cy.get(Toasts.otherSuccessToast).should('contain.text', 'Test case updated successfully')
 
         TestCasesPage.openExpectedActualTab()
         cy.get(TestCasesPage.testCasePopulationList).should('be.visible')
         TestCasesPage.assertExpectedActualValues(expectedValues)
 
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.clickEditforCreatedTestCase()
+        TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.testCaseIPPExpected })
+        TestCasesPage.assertExpectedActualValues(expectedValues)
         TestCasesPage.runTestCaseAndWaitForCompletion()
 
         cy.get(TestCasesPage.measureGroup1Label).should('have.color', '#4d7e23')

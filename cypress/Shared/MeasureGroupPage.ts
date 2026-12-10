@@ -639,6 +639,36 @@ export class MeasureGroupPage {
         )
     }
 
+    public static CreateTwoInitialPopulationRatioMeasureGroupAPI(
+        initialPopulation: string,
+        secondInitialPopulation: string,
+        denominator: string,
+        numerator: string,
+        denominatorObservation: MeasureObservations,
+        numeratorObservation: MeasureObservations
+    ): string {
+        const denominatorId = uuidv4()
+        const numeratorId = uuidv4()
+
+        return this.createMeasureGroupApi({
+            scoring: MeasureScoring.Ratio,
+            populationBasis: PopulationBasis.boolean,
+            populations: [
+                { id: uuidv4(), name: 'initialPopulation', definition: initialPopulation },
+                { id: uuidv4(), name: 'initialPopulation', definition: secondInitialPopulation },
+                { id: denominatorId, name: 'denominator', definition: denominator },
+                { id: numeratorId, name: 'numerator', definition: numerator },
+            ],
+            measureObservations: [
+                { id: uuidv4(), criteriaReference: denominatorId, ...denominatorObservation },
+                { id: uuidv4(), criteriaReference: numeratorId, ...numeratorObservation },
+            ],
+            measureGroupTypes: ['Outcome'],
+            stratifications: [],
+            improvementNotation: 'Increased score indicates improvement',
+        })
+    }
+
     public static CreateCohortMeasureGroupAPI(
         twoMeasureGroups?: boolean,
         altUser?: boolean,
