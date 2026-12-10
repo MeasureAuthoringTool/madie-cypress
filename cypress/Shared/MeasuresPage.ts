@@ -13,6 +13,7 @@ export type MeasureActionOptions = {
     updateModelVersion?: boolean
     altUser?: boolean
     expectCqlEditorTab?: boolean
+    preventScroll?: boolean
 }
 
 export type MeasureRow = {
@@ -200,7 +201,13 @@ export class MeasuresPage {
             cy.log('Measure ID: ' + measureId)
             Utilities.waitForElementVisible(`${rowSelector} > [class="px-1"] > [type="checkbox"]`, 60000)
             Utilities.waitForElementVisible(`${rowSelector} > [class="px-1"] > [class=" cursor-pointer"]`, 60000)
-            cy.get(rowSelector).find('[type="checkbox"]').scrollIntoView().check()
+            const checkbox = cy.get(rowSelector).find('[type="checkbox"]')
+            if (options?.preventScroll) {
+                checkbox.check({ scrollBehavior: false })
+                return
+            }
+
+            checkbox.scrollIntoView().check()
         })
     }
 
@@ -552,20 +559,19 @@ export class MeasuresPage {
 
                     this.selectMeasureRow(selectedMeasureNumber, options)
                     Utilities.waitForElementVisible(actionSelector, 60000)
-                    cy.get(actionSelector)
+                    const actionButton = cy.get(actionSelector)
                         .filter(':visible')
                         .first()
                         .should('be.visible')
                         .should('be.enabled')
-                        .scrollIntoView({
+
+                    if (options?.preventScroll) {
+                        actionButton.click({ scrollBehavior: false })
+                    } else {
+                        actionButton.scrollIntoView({
                             offset: { top: -250, left: 0 }
-                        })
-                    cy.get(actionSelector)
-                        .filter(':visible')
-                        .first()
-                        .should('be.visible')
-                        .should('be.enabled')
-                        .click()
+                        }).click()
+                    }
 
                     if (expectCqlEditor) {
                         cy.location('pathname', { timeout: 60000 }).should('contain', `/measures/${measureId}/edit`)
