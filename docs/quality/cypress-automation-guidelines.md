@@ -154,6 +154,13 @@ Reuse these established paths before adding request code:
 - Stop when duplication is reduced and the focused validation passes. Avoid style-only follow-up changes.
 - Validate every shared-path change with static checks and at least one focused consumer.
 
+## Quality-Audit Guardrail
+
+- Before completing a created or edited spec, run `npm run quality:audit` and inspect the findings for every touched file.
+- A new spec must introduce no quality-audit findings. An edited spec must not add findings, including manual fixture paths, manual access-token plumbing, fixed waits, forced interactions, focused tests, skipped tests, or global exception suppression.
+- When an existing finding is in the changed scope, remove it using an established helper when the change is safe and preserves the test's behavior. If it is intentionally retained, document the reason in the code and report it in the change summary.
+- Use a category-specific gate such as `node scripts/quality-audit.js --fail-on "manual access token plumbing"` when eliminating a category. Treat a nonzero result as evidence of remaining debt, not a substitute for focused test validation.
+
 ## Validation
 
 Baseline:
