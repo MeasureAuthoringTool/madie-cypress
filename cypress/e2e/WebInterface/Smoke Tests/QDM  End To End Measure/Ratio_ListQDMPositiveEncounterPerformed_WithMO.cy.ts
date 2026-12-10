@@ -60,11 +60,11 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         TestCasesPage.CreateQDMTestCaseAPI(secondTestCaseTitle, testCaseSeries, testCaseDescription, undefined, true)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
-    after('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
+    after('Clean up', () => {
+        return Utilities.deleteMeasure()
     })
 
     it('End to End Ratio ListQDMPositiveEncounterPerformed with MO', () => {

@@ -151,11 +151,11 @@ describe('Measure Creation: CV ListQDMPositiveEncounterPerformed With MO And Str
         TestCasesPage.CreateQDMTestCaseAPI(secondTestCaseTitle, testCaseSeries, testCaseDescription, undefined, true)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     after('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('End to End CV ListQDMPositiveEncounterPerformed With MO And Stratification', () => {

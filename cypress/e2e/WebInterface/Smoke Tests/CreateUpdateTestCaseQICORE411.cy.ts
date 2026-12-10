@@ -42,8 +42,9 @@ describe('Create and Update Test Case for Qi Core 4 Measure', () => {
             'Procedure',
         )
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
+        return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
     })
 
     afterEach('Logout and delete measure', () => {

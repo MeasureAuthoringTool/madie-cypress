@@ -8,8 +8,7 @@ let CQLLibraryName = ''
 describe('Create CQL Library', () => {
 
     beforeEach('Login', () => {
-
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     afterEach('Logout', () => {
