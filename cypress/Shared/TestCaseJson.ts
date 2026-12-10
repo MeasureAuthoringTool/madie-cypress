@@ -2154,7 +2154,7 @@ export class TestCaseJson {
         '        "resourceType": "Condition",\n' +
         '        "meta": {\n' +
         '          "profile": [\n' +
-        '            "http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition"\n' +
+        '            "http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-problems-health-concerns"\n' +
         '          ]\n' +
         '        },\n' +
         '        "clinicalStatus": {\n' +
@@ -2392,7 +2392,7 @@ export class TestCaseJson {
         '  "type": "collection",\n' +
         '  "entry": [\n' +
         '    {\n' +
-        '      "fullUrl": "609bde3598086b0a16d79fc6",\n' +
+        '      "fullUrl": "https://madie.cms.gov/Patient/609bde3598086b0a16d79fc6",\n' +
         '      "resource": {\n' +
         '        "resourceType": "Patient",\n' +
         '        "id": "609bde3598086b0a16d79fc6",\n' +
@@ -2531,7 +2531,7 @@ export class TestCaseJson {
         '      }\n' +
         '    },\n' +
         '    {\n' +
-        '      "fullUrl": "5c6c61ceb84846536a9a98f9",\n' +
+        '      "fullUrl": "https://madie.cms.gov/Encounter/5c6c61ceb84846536a9a98f9",\n' +
         '      "resource": {\n' +
         '        "resourceType": "Encounter",\n' +
         '        "id": "5c6c61ceb84846536a9a98f9",\n' +
@@ -2556,6 +2556,15 @@ export class TestCaseJson {
         '            ]\n' +
         '          }\n' +
         '        ],\n' +
+        '        "priority": {\n' +
+        '          "coding": [\n' +
+        '            {\n' +
+        '              "system": "http://snomed.info/sct",\n' +
+        '              "code": "103390000",\n' +
+        '              "display": "Unscheduled (qualifier value)"\n' +
+        '            }\n' +
+        '          ]\n' +
+        '        },\n' +
         '        "subject": {\n' +
         '          "reference": "Patient/609bde3598086b0a16d79fc6"\n' +
         '        },\n' +

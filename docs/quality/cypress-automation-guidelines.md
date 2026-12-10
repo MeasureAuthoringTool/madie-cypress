@@ -96,6 +96,7 @@ Reuse these established paths before adding request code:
 
 ## Test Case Split Views
 
+- FHIR R4 Bundle fixtures must use an absolute URI for every `entry.fullUrl`; a bare resource ID fails Bundle validation and prevents reliable test-case execution.
 - For full-document replacement in the Test Case JSON Monaco editor when its default Bundle is present, use `MonacoEditor.replaceDocumentAfterNativeClear(...)` through the native-clear option in `TestCasesPage.createTestCase(...)` or `editTestCaseJson(...)`. Focus Monaco's `.native-edit-context`, clear the entire document natively, and verify it is empty before CDP insertion; bracket-only selection can leave a closing brace, while CDP insertion into an active selection can append a second JSON document.
 - Use `openExpectedActualTab(...)`, `checkExpectedActualCheckbox(...)`, `uncheckExpectedActualCheckbox(...)`, and `typeExpectedActualValue(...)` instead of raw split-panel interactions.
 - Do not pre-assert visibility on clipped Expected/Actual inputs when the shared helper already normalizes the panel.
@@ -121,6 +122,7 @@ Reuse these established paths before adding request code:
 - On CQL Library Details, the tab can cover Monaco's top-left click target. Pass `center` as the focus position to `MonacoEditor.insertTextFromFile(...)` or `replaceDocumentFromFile(...)`, then make a native Monaco edit before Save. Confirm the library's saved CQL through `TestData.readCqlLibrary(...)` when the post-save editor surface is empty; a successful details save alone does not prove the CQL was submitted.
 - When a scenario only verifies that text remains or is removed from the main CQL document, use `MonacoEditor.assertRenderedText(...)` or `assertRenderedTextDoesNotContain(...)`. Do not exercise Monaco's Find UI or assert its result counter as a proxy for document state.
 - Create or update Population Criteria only after valid CQL has settled.
+- When API setup creates a measure from raw CQL, call `TestData.saveMeasureCql(...).then(TestData.expectSavedMeasureCql)` before posting a measure group that references CQL definitions. `CreateMeasureAPI` stores the CQL but does not provide translated ELM; posting the group first can produce a server-side `500`.
 - Use API group setup when the scenario does not validate the Population Criteria UI itself.
 - Keep setup CQL minimal, but preserve the consuming workflow's semantic contract. For QDM Test Case demographics, use the canonical value-set-backed `SDE Ethnicity`, `SDE Payer`, `SDE Race`, and `SDE Sex` definitions; code-backed substitutes can compile but provide the wrong option shape to the UI. For episode-based groups, selected population definitions must return lists of the same non-Boolean QDM type.
 - Preserve intentional invalid-CQL UI flows when the test verifies editor error persistence or visible validation behavior.

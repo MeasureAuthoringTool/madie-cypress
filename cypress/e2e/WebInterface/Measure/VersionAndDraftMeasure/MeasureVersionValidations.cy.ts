@@ -1,5 +1,5 @@
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
@@ -8,14 +8,14 @@ import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import { Header } from '../../../../Shared/Header'
 import { TestCaseAction, TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
-import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
+import { MeasureGroupPage, MeasureScoring, MeasureType, PopulationBasis } from '../../../../Shared/MeasureGroupPage'
 import { Toasts } from '../../../../Shared/Toasts'
 import { MonacoEditor } from '../../../../Shared/MonacoEditor'
 import { TestData } from '../../../../Shared/TestData'
 
 const measureCQL = MeasureCQL.SBTEST_CQL
 const invalidTestCaseJson = TestCaseJson.TestCaseJson_Invalid
-const cohortMeasureCQL = MeasureCQL.CQL_For_Cohort
+const cohortMeasureCQL = MeasureCQL.CQL_For_Cohort_Six
 const testCaseJson = TestCaseJson.TestCaseJson_Valid
 const validCohortTestCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
 const testCaseTitle = 'TestcaseTitle'
@@ -27,8 +27,8 @@ function generateMeasureCQLWithErrors(libraryName: string): string {
         'library ' +
         libraryName +
         " version '0.0.000'\n" +
-        "using QICore version '4.1.1'\n" +
-        "include FHIRHelpers version '4.1.000' \n" +
+        "using QICore version '6.0.0'\n" +
+        "include FHIRHelpers version '4.4.000' \n" +
         'valueset "ONC Administrative Sex": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1\' \n' +
         'valueset "Race": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.114222.4.11.836\'\n' +
         'valueset "Ethnicity": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.114222.4.11.837\'\n' +
@@ -50,7 +50,9 @@ describe('Measure Versioning validations', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         let newMeasureName = 'VersionValidationsA' + Date.now() + randValue
         newCqlLibraryName = 'VersionValidationsLibA' + Date.now() + randValue
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL
+        })
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
         OktaLogin.SessionLogin()
     })
@@ -72,31 +74,35 @@ describe('Measure Versioning validations', () => {
         cy.get(MeasuresPage.measureVersionMajor).click().wait(1000)
         Utilities.waitForElementVisible(MeasuresPage.confirmMeasureVersionNumber, 7000)
         cy.get(MeasuresPage.confirmMeasureVersionNumber).type('1.0.000')
-        cy.get(MeasuresPage.measureVersionContinueBtn).should('be.visible').then(($continueButton) => {
-            if ($continueButton.is(':disabled')) {
-                expect($continueButton).to.be.disabled
-                return
-            }
+        cy.get(MeasuresPage.measureVersionContinueBtn)
+            .should('be.visible')
+            .then(($continueButton) => {
+                if ($continueButton.is(':disabled')) {
+                    expect($continueButton).to.be.disabled
+                    return
+                }
 
-            cy.wrap($continueButton).click()
-            cy.get('.toast').should('contain.text', 'Requested measure cannot be versioned')
-            cy.get(MeasuresPage.measureVersionHelperText).should(
-                'contain.text',
-                'Please include valid CQL in the CQL editor to version before versioning this measure'
-            )
-        })
+                cy.wrap($continueButton).click()
+                cy.get('.toast').should('contain.text', 'Requested measure cannot be versioned')
+                cy.get(MeasuresPage.measureVersionHelperText).should(
+                    'contain.text',
+                    'Please include valid CQL in the CQL editor to version before versioning this measure'
+                )
+            })
     })
 
     it('User can not Version if the Measure CQL has errors', () => {
-        MeasuresPage.actionCenter('edit')
+        TestData.readMeasure<any>().then((response) => {
+            expect(response.status).to.eq(200)
 
-        //Add CQL
-        CQLEditorPage.openMonacoCqlEditor()
-        MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, generateMeasureCQLWithErrors(newCqlLibraryName))
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        //Navigate to Measures Page
-        cy.get(Header.measures).click()
+            return TestData.updateMeasure({
+                ...response.body,
+                cql: generateMeasureCQLWithErrors(newCqlLibraryName),
+                cqlErrors: true
+            })
+                .its('status')
+                .should('eq', 200)
+        })
 
         MeasuresPage.actionCenter('version')
 
@@ -124,17 +130,21 @@ describe('Measure Versioning when the measure has test case with errors', () => 
         let randValue = Math.floor(Math.random() * 2000 + 3)
         newMeasureName = 'VersionValidationsB' + Date.now() + randValue
         newCqlLibraryName = 'VersionValidationsLibB' + Date.now() + randValue
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI()
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL
+        })
         TestData.saveMeasureCql(cohortMeasureCQL).then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateMeasureGroupAPI(MeasureType.outcome, PopulationBasis.boolean, MeasureScoring.Cohort, {
+            initialPopulation: 'Initial PopulationOne'
+        })
         OktaLogin.SessionLogin()
 
         MeasuresPage.actionCenter('edit')
         return cy.then(() => undefined)
     })
 
-    afterEach('Logout', () => {
-        Utilities.deleteVersionedMeasure(newMeasureName, newCqlLibraryName)
+    afterEach('Clean up', () => {
+        return Utilities.deleteVersionedMeasure(newMeasureName, newCqlLibraryName)
     })
 
     it('User receives "Version Measures with Invalid Test Cases?" prompt / modal, if measure has test case with errors', () => {
@@ -143,7 +153,15 @@ describe('Measure Versioning when the measure has test case with errors', () => 
 
         cy.get(EditMeasurePage.testCasesTab).click()
 
-        TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, invalidTestCaseJson)
+        TestCasesPage.createTestCase(
+            testCaseTitle,
+            testCaseDescription,
+            testCaseSeries,
+            invalidTestCaseJson,
+            false,
+            true
+        )
+        cy.get(TestCasesPage.testCaseStatus, { timeout: 90000 }).should('contain.text', 'Invalid')
 
         //Navigate to Measures Page
         cy.get(Header.measures).click()
@@ -212,9 +230,11 @@ describe('Create Test case for Qi Core Versioned Measure', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         newMeasureName = 'VersionValidationsC' + Date.now() + randValue
         newCqlLibraryName = 'VersionValidationsLibC' + Date.now() + randValue
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL
+        })
         TestData.saveMeasureCql(cohortMeasureCQL).then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
         return cy.then(() => undefined)
@@ -229,12 +249,20 @@ describe('Create Test case for Qi Core Versioned Measure', () => {
 
         cy.reload()
         cy.intercept('PUT', '/api/measures/**/test-cases/**').as('saveVersionedTestCase')
-        TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, validCohortTestCaseJson, false, true)
+        TestCasesPage.createTestCase(
+            testCaseTitle,
+            testCaseDescription,
+            testCaseSeries,
+            validCohortTestCaseJson,
+            true,
+            true
+        )
         cy.wait('@saveVersionedTestCase').then(({ request, response }) => {
             expect(response?.statusCode, 'test-case save response').to.be.oneOf([200, 202])
             expect(request.body.json, 'saved test-case JSON').to.be.a('string').and.not.be.empty
             expect(JSON.parse(request.body.json).resourceType, 'saved test-case resource').to.eq('Bundle')
         })
+        TestCasesPage.waitForValidationComplete()
 
         //Clone Test case
         TestCasesPage.checkTestCaseByTitle(testCaseTitle)
@@ -254,10 +282,12 @@ describe('Edit and Delete Test case for Qi Core Versioned Measure', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         newMeasureName = 'VersionValidationsD' + Date.now() + randValue
         newCqlLibraryName = 'VersionValidationsLibD' + Date.now() + randValue
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL
+        })
+        TestData.saveMeasureCql(cohortMeasureCQL).then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
-        TestData.saveMeasureCql(cohortMeasureCQL).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
 
@@ -281,8 +311,8 @@ describe('Edit and Delete Test case for Qi Core Versioned Measure', () => {
 
         TestCasesPage.checkExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)
 
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
-        cy.get(TestCasesPage.successMsg).should('contain.text', 'Test case updated successfully with warnings in JSON')
+        TestCasesPage.openDetailsTab(TestCasesPage.editTestCaseSaveButton)
+        TestCasesPage.saveTestCaseAndWait({ expectedPopulationValues: { initialPopulation: 'true' } })
     })
 
     it('Measure owner unable to Delete Test case on a Qi Core Versioned Measure, that was created before Versioning', () => {
@@ -313,7 +343,9 @@ describe('Non Measure owner unable to create Version', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         let newMeasureName = 'VersionValidationsE' + Date.now() + randValue
         let newCqlLibraryName = 'VersionValidationsLibE' + Date.now() + randValue
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, measureCQL)
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQL
+        })
         OktaLogin.AltLogin()
     })
 
