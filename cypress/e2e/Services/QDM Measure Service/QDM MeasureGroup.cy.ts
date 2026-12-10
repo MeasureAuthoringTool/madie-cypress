@@ -12,6 +12,17 @@ const booleanPatientBasisQDM_CQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
 
 const measureData: CreateMeasureOptions = {}
 
+const requestInvalidMeasureGroup = (body: Cypress.RequestBody): Cypress.Chainable<Cypress.Response<{ message: string }>> => {
+    return TestData.readMeasureId().then((measureId) => {
+        return TestData.requestWithAccessToken<{ message: string }>({
+            failOnStatusCode: false,
+            url: `/api/measures/${measureId}/groups`,
+            method: 'POST',
+            body
+        })
+    })
+}
+
 describe('Validations: Population Criteria: Return Types -- Boolean', () => {
 
     beforeEach('Create Measure and save CQL, in the UI', () => {
@@ -37,22 +48,11 @@ describe('Validations: Population Criteria: Return Types -- Boolean', () => {
 
     afterEach('Clean up', () => {
 
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Attempt to use a non-boolean population critieria value for a patient basis that expecting boolean', () => {
-        let currentUser = Cypress.expose('selectedUser')
-        //attempt create group
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((fileContents) => {
-                cy.request({
-                    failOnStatusCode: false,
-                    url: '/api/measures/' + fileContents + '/groups',
-                    method: 'POST',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    },
-                    body: {
+        requestInvalidMeasureGroup({
                         "scoring": "Cohort",
                         "populationBasis": "true",
                         "populations": [
@@ -71,12 +71,9 @@ describe('Validations: Population Criteria: Return Types -- Boolean', () => {
                         "measureGroupTypes": null,
                         "scoringUnit": "",
                         "stratifications": [],
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(400)
-                    expect(response.body.message).to.eql('For Patient-based Measures, selected definitions must return a Boolean.')
-                })
-            })
+                    }).then((response) => {
+            expect(response.status).to.eql(400)
+            expect(response.body.message).to.eql('For Patient-based Measures, selected definitions must return a Boolean.')
         })
     })
 })
@@ -106,22 +103,11 @@ describe('Validations: Population Criteria: Return Types -- Non-Boolean', () => 
 
     afterEach('Clean up', () => {
 
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Attempt to use a boolean population critieria value for a patient basis that expecting non-boolean', () => {
-        let currentUser = Cypress.expose('selectedUser')
-        //attempt create group
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((fileContents) => {
-                cy.request({
-                    failOnStatusCode: false,
-                    url: '/api/measures/' + fileContents + '/groups',
-                    method: 'POST',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    },
-                    body: {
+        requestInvalidMeasureGroup({
                         "scoring": "Cohort",
                         "populationBasis": "true",
                         "populations": [
@@ -140,12 +126,9 @@ describe('Validations: Population Criteria: Return Types -- Non-Boolean', () => 
                         "measureGroupTypes": null,
                         "scoringUnit": "",
                         "stratifications": [],
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(400)
-                    expect(response.body.message).to.eql('For Episode-based Measures, selected definitions must return a list of the same type (Non-Boolean).')
-                })
-            })
+                    }).then((response) => {
+            expect(response.status).to.eql(400)
+            expect(response.body.message).to.eql('For Episode-based Measures, selected definitions must return a list of the same type (Non-Boolean).')
         })
     })
 })

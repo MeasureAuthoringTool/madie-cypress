@@ -156,6 +156,10 @@ skipped in TEST until reviewer functionality is promoted there.
 
 - `DeleteTest-Case.cy.ts`.
 - `CorrectExpectedValues.cy.ts`.
+- Assess and migrate the primary UI and service `MeasureBundle` specs from
+  QI-Core v4.1.1 to v6.0.0. Preserve UI-to-Bundle persistence checks while
+  keeping Bundle API-contract and negative-response coverage in the service
+  suite.
 - Remaining admin, measure, and test-case specs surfaced by the next audit.
 - Transfer-spec overlap after account-state issues are resolved.
 

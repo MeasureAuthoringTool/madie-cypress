@@ -24,6 +24,7 @@
 // -- This is will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... })
 import { TestCasesPage } from '../Shared/TestCasesPage'
+import { TestData } from '../Shared/TestData'
 import { Utilities } from '../Shared/Utilities'
 
 import { Environment } from '../Shared/Environment'
@@ -293,18 +294,13 @@ export function setAccessTokenCookieAdmin(): Cypress.Chainable<Cypress.Cookie> {
 }
 
 export function UMLSAPIKeyLogin(): Cypress.Chainable<Cypress.Response<unknown>> {
-    return cy.getCookie('accessToken').should('exist').then((accessToken) => {
-        return cy.request({
-            url: '/api/vsac/umls-credentials',
-            method: 'POST',
-            headers: {
-                authorization: 'Bearer ' + accessToken.value
-            },
-            body: Environment.credentials().umls_API_KEY,
-            failOnStatusCode: false
-        }).then((response) => {
-            expect(response.status).to.eql(200)
-        })
+    return TestData.requestWithAccessToken({
+        url: '/api/vsac/umls-credentials',
+        method: 'POST',
+        body: Environment.credentials().umls_API_KEY,
+        failOnStatusCode: false
+    }).then((response) => {
+        expect(response.status).to.eql(200)
     })
 }
 

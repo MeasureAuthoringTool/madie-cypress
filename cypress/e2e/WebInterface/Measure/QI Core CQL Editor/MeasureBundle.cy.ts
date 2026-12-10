@@ -58,37 +58,18 @@ describe('Measure Bundle end points', () => {
     })
 
     it('Log into the UI and save Measure CQL so the cqlErrors flag will update to true', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the CQL Editor tab
         CQLEditorPage.openMonacoCqlEditor()
         CQLEditorPage.replaceMonacoCqlDocument(`${measureCQL}\ndefine "Invalid Definition":\n  MissingIdentifier`)
         CQLEditorPage.saveMonacoCql({ appendNewLine: false })
 
-        //log out of UI
-        
-        //log into backend
-        cy.setAccessTokenCookie()
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id,
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    },
-                    method: 'GET',
-
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body.cqlErrors).to.equal(true)
-                })
-            })
+        return TestData.readMeasure().then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.cqlErrors).to.equal(true)
         })
     })
 
     it('Upon saving CQL from the UI, GET Bundle request returns elm xml', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the CQL Editor tab
         CQLEditorPage.openMonacoCqlEditor(30000, false)
         TestData.readMeasure().then((response) => {
@@ -96,35 +77,17 @@ describe('Measure Bundle end points', () => {
         })
         CQLEditorPage.saveMonacoCql({ appendNewLine: false })
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body.resourceType).to.eql('Bundle')
-                    expect(response.body.entry).to.be.a('array')
-                    expect(response.body.entry[1].resource.content[1].contentType).to.eql('application/elm+xml')
-                    expect(response.body.entry[1].resource.content[1].data).is.not.empty
-                })
-            })
+        return TestData.requestMeasureBundle().then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.resourceType).to.eql('Bundle')
+            expect(response.body.entry).to.be.a('array')
+            expect(response.body.entry[1].resource.content[1].contentType).to.eql('application/elm+xml')
+            expect(response.body.entry[1].resource.content[1].data).is.not.empty
         })
     })
 
     it('Measure bundle end point returns scoring type for multiple Measure groups', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
         cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
@@ -162,30 +125,15 @@ describe('Measure Bundle end points', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body.resourceType).to.eql('Bundle')
-                    expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('proportion')
-                    expect(response.body.entry[0].resource.group[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('cohort')
-                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[1].extension, scoringUnitUrl)
-                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
-                })
-            })
+        return TestData.requestMeasureBundle().then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.resourceType).to.eql('Bundle')
+            expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('proportion')
+            expect(response.body.entry[0].resource.group[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('cohort')
+            const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[1].extension, scoringUnitUrl)
+            expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+            expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
         })
     })
 })
@@ -207,8 +155,6 @@ describe('Measure bundle end point returns stratifications', () => {
     })
 
     it('Measure bundle end point returns stratifications for Cohort Measure', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
         cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
@@ -254,44 +200,26 @@ describe('Measure bundle end point returns stratifications', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body.resourceType).to.eql('Bundle')
-                    expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('cohort')
-                    expect(response.body.entry[0].resource.group[0].stratifier[0].id).to.not.be.empty
-                    expect(response.body.entry[0].resource.group[0].stratifier[0].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
-                    expect(response.body.entry[0].resource.group[0].stratifier[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
-                    expect(response.body.entry[0].resource.group[0].stratifier[0].criteria.expression).to.eql('Surgical Absence of Cervix')
-                    expect(response.body.entry[0].resource.group[0].stratifier[1].id).to.not.be.empty
-                    expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
-                    expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
-                    expect(response.body.entry[0].resource.group[0].stratifier[1].criteria.expression).to.eql('Surgical Absence of Cervix')
-                    const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
-                    expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
-                    expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
-                })
-            })
+        return TestData.requestMeasureBundle().then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.resourceType).to.eql('Bundle')
+            expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('cohort')
+            expect(response.body.entry[0].resource.group[0].stratifier[0].id).to.not.be.empty
+            expect(response.body.entry[0].resource.group[0].stratifier[0].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
+            expect(response.body.entry[0].resource.group[0].stratifier[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
+            expect(response.body.entry[0].resource.group[0].stratifier[0].criteria.expression).to.eql('Surgical Absence of Cervix')
+            expect(response.body.entry[0].resource.group[0].stratifier[1].id).to.not.be.empty
+            expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].url).to.eql('http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-appliesTo')
+            expect(response.body.entry[0].resource.group[0].stratifier[1].extension[0].valueCodeableConcept.coding[0].code).to.eql('initial-population')
+            expect(response.body.entry[0].resource.group[0].stratifier[1].criteria.expression).to.eql('Surgical Absence of Cervix')
+            const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
+            expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
+            expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
         })
     })
 
     it('Measure bundle end point returns stratifications for Continuous Variable Measure', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
         cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
@@ -341,22 +269,8 @@ describe('Measure bundle end point returns stratifications', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
+        return TestData.requestMeasureBundle().then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
                     expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('continuous-variable')
@@ -374,14 +288,10 @@ describe('Measure bundle end point returns stratifications', () => {
                     const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
                     expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
                     expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
-                })
-            })
         })
     })
 
     it('Measure bundle end point returns stratifications for Proportion Measure', () => {
-        let currentUser = Cypress.expose('selectedUser')
-
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
         cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
@@ -441,22 +351,8 @@ describe('Measure bundle end point returns stratifications', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
+        return TestData.requestMeasureBundle().then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
                     expect(response.body.entry[0].resource.group[0].extension[0].valueCodeableConcept.coding[0].code).to.eql('proportion')
@@ -475,8 +371,6 @@ describe('Measure bundle end point returns stratifications', () => {
                     expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
                     expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
                     expect(response.body.entry[0].resource.group[0].stratifier[2].criteria.expression).to.eql('Surgical Absence of Cervix')
-                })
-            })
         })
     })
 })
@@ -498,7 +392,6 @@ describe('Verify the criteria reference for measure observations', () => {
     })
 
     it('Measure bundle end point returns criteria reference for CV measure observations and is equal to measure population id', () => {
-        let currentUser = Cypress.expose('selectedUser')
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')
 
@@ -548,35 +441,18 @@ describe('Verify the criteria reference for measure observations', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
+        return TestData.requestMeasureBundle().then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
                     const scoringUnit = getExtensionByUrl(response.body.entry[0].resource.group[0].extension, scoringUnitUrl)
                     expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
                     expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
 
-                })
-            })
         })
     })
 
     it('Measure bundle end point returns criteria reference for Ratio measure observations and is equal to measure population id', () => {
-        let currentUser = Cypress.expose('selectedUser')
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')
 
@@ -621,22 +497,8 @@ describe('Verify the criteria reference for measure observations', () => {
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
 
-        //log out of UI
-        
-
-        //log into backend
-        cy.setAccessTokenCookie()
-
         //send GET Bundle request and verify response includes elm xml value
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/measures/' + id + '/bundle',
-                    method: 'GET',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    }
-                }).then((response) => {
+        return TestData.requestMeasureBundle().then((response) => {
                     expect(response.status).to.eql(200)
                     expect(response.body.resourceType).to.eql('Bundle')
                     const group = response.body.entry[0].resource.group[0]
@@ -653,8 +515,6 @@ describe('Verify the criteria reference for measure observations', () => {
                     const scoringUnit = getExtensionByUrl(group.extension, scoringUnitUrl)
                     expect(scoringUnit.valueCodeableConcept.coding[0].code).to.eql('mL millil')
                     expect(scoringUnit.valueCodeableConcept.coding[0].display).to.eql('mL millil')
-                })
-            })
         })
     })
 })

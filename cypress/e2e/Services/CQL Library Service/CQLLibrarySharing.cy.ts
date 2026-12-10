@@ -2,12 +2,27 @@ import { Environment } from "../../../Shared/Environment"
 import { CQLLibraryPage } from "../../../Shared/CQLLibraryPage"
 import { MadieObject, PermissionActions, Utilities } from "../../../Shared/Utilities"
 import { OktaLogin } from "../../../Shared/OktaLogin"
+import { TestData } from "../../../Shared/TestData"
 
 let CQLLibraryName = 'LibrarySharing' + Date.now()
 let newCQLLibraryName = ''
 let CQLLibraryPublisher = 'SemanticBits'
 let harpUserALT = ''
 let harpUser = ''
+
+const requestAdminLibrary = <T>(
+    method: 'GET' | 'PUT',
+    endpoint: (libraryId: string) => string,
+    options: Partial<Cypress.RequestOptions> = {}
+): Cypress.Chainable<Cypress.Response<T>> => {
+    return TestData.readCqlLibraryId().then((libraryId) => {
+        return TestData.requestWithAccessToken<T>({
+            ...options,
+            url: endpoint(libraryId),
+            method
+        })
+    })
+}
 
 describe('CQL Library Sharing Service', () => {
 
@@ -28,26 +43,17 @@ describe('CQL Library Sharing Service', () => {
     })
 
     it('Get details of CQL Library shared with', () => {
-        const currentUser = Cypress.expose('selectedUser')
-
         OktaLogin.setupAdminSession()
 
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/cql-libraries/admin/sharedWith?libraryids=' + id,
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpId': harpUser
-                    },
-                    method: 'GET'
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body[0].libraryName).to.eql(newCQLLibraryName)
-                    expect(response.body[0].libraryId).to.eql(id)
-                    expect(response.body[0].libraryOwner).to.eql(harpUser)
-                    expect(response.body[0].sharedWith).to.eql(null)
-                })
+        requestAdminLibrary<any>('GET', (id) => '/api/cql-libraries/admin/sharedWith?libraryids=' + id, {
+            headers: { harpId: harpUser }
+        }).then((response) => {
+            return TestData.readCqlLibraryId().then((id) => {
+                expect(response.status).to.eql(200)
+                expect(response.body[0].libraryName).to.eql(newCQLLibraryName)
+                expect(response.body[0].libraryId).to.eql(id)
+                expect(response.body[0].libraryOwner).to.eql(harpUser)
+                expect(response.body[0].sharedWith).to.eql(null)
             })
         })
     })
@@ -67,15 +73,9 @@ describe('CQL Library sharing Validations', () => {
     })
 
     it('Verify error when non-admin attempts to share', () => {
-        const currentUser = Cypress.expose('selectedUser')
-
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
+        requestAdminLibrary<any>('PUT', (id) => '/api/cql-libraries/admin/' + id + '/acls', {
                     failOnStatusCode: false,
-                    url: '/api/cql-libraries/admin/' + id + '/acls',
                     headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
                         'api-key': '1233'
                     },
                     method: 'PUT',
@@ -92,25 +92,14 @@ describe('CQL Library sharing Validations', () => {
                     }
                 }).then((response) => {
                     expect(response.status).to.eql(403)
-                })
-            })
         })
     })
 
     it('Verify error message when the CQL Library does not exist in MADiE', () => {
-        const currentUser = Cypress.expose('selectedUser')
-
         OktaLogin.setupAdminSession()
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    failOnStatusCode: false,
-                    url: '/api/cql-libraries/admin/' + id + 5 + 'z' + '/acls',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value
-                    },
-                    method: 'PUT',
-                    body: {
+        requestAdminLibrary<any>('PUT', (id) => '/api/cql-libraries/admin/' + id + 5 + 'z' + '/acls', {
+            failOnStatusCode: false,
+            body: {
                         "acls": [
                             {
                                 "userId": harpUserALT,
@@ -120,33 +109,24 @@ describe('CQL Library sharing Validations', () => {
                             }
                         ],
                         "action": "GRANT"
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(404)
-                    expect(response.body.message).to.eql('Library does not exist: ' + id + 5 + 'z')
-                })
+            }
+        }).then((response) => {
+            return TestData.readCqlLibraryId().then((id) => {
+                expect(response.status).to.eql(404)
+                expect(response.body.message).to.eql('Library does not exist: ' + id + 5 + 'z')
             })
         })
     })
 
     it('Verify error Message when Non Measure owner tried to get details of CQL Library Shared with', () => {
-        const currentUser = Cypress.expose('selectedUser')
-
         OktaLogin.setupAdminSession()
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    failOnStatusCode: false,
-                    url: '/api/cql-libraries/admin/sharedWith?libraryids=' + id,
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpId': harpUserALT
-                    },
-                    method: 'GET'
-                }).then((response) => {
+        requestAdminLibrary<any>('GET', (id) => '/api/cql-libraries/admin/sharedWith?libraryids=' + id, {
+            failOnStatusCode: false,
+            headers: { harpId: harpUserALT }
+        }).then((response) => {
+            return TestData.readCqlLibraryId().then((id) => {
                     expect(response.status).to.eql(409)
                     expect(response.body.message).to.eql('Response could not be completed because the HARP id of ' + harpUserALT + ' passed in does not match the owner of the library with the library id of ' + id + '. The owner of the library is ' + harpUser)
-                })
             })
         })
     })

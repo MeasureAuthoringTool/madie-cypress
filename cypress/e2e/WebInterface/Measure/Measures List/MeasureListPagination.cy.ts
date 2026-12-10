@@ -1,10 +1,15 @@
 import { OktaLogin } from "../../../../Shared/OktaLogin"
 import { MeasuresPage } from "../../../../Shared/MeasuresPage"
+import { TestData } from "../../../../Shared/TestData"
 import { v4 as uuidv4 } from 'uuid'
 
-let measureName = new Array<string>
-let CqlLibraryName = new Array<string>
-let measureIds = []
+type CreatedMeasure = {
+    id: string
+    measureName: string
+    cqlLibraryName: string
+}
+
+const createdMeasures: CreatedMeasure[] = []
 const now = require('dayjs')
 let mpStartDate = now().subtract('1', 'year').format('YYYY-MM-DD')
 let mpEndDate = now().format('YYYY-MM-DD')
@@ -14,90 +19,62 @@ describe('Measure List Pagination', () => {
 
     before('Create Measures and Login', () => {
 
-        const currentUser = Cypress.expose('selectedUser')
-        OktaLogin.setupUserSession(false)
-
-        let versionIdPath = 'cypress/fixtures/' + currentUser + '/versionId'
-
         let fileContents = ''
+        TestData.setupUserScope()
 
-        for (let i = 0; i <= 15; i++) {
+        return TestData.readVersionId().then((versionId) => {
+            return cy.wrap<number[]>([...Array(16).keys()]).each((i) => {
+                const index = Number(i)
+                const measureName = `TestMeasure${index}${Date.now()}`
+                const cqlLibraryName = `TestLibrary${index}${Date.now()}`
 
-            measureName[i] = 'TestMeasure' + i + Date.now()
-            CqlLibraryName[i] = 'TestLibrary' + i + Date.now()
-
-            cy.getCookie('accessToken').then((accessToken) => {
-                cy.readFile(versionIdPath).should('exist').then((vId) => {
-
-                    cy.request({
-                        url: '/api/measure',
-                        headers: {
-                            authorization: 'Bearer ' + accessToken?.value
-                        },
-                        method: 'POST',
-                        body: {
-                            'measureName': measureName[i],
-                            'cqlLibraryName': CqlLibraryName[i],
-                            'model': 'QI-Core v4.1.1',
-                            "ecqmTitle": "eCQMTitle",
-                            "versionId": vId,
-                            "measureSetId": uuidv4(),
-                            "measurementPeriodStart": mpStartDate,
-                            "measurementPeriodEnd": mpEndDate
-                        }
-                    }).then((response) => {
-                        expect(response.status).to.eql(201)
-                        expect(response.body.id).to.be.exist
-                        measureIds[i] = response.body.id
-                        fileContents = fileContents + measureIds[i] + ','
-                        cy.writeFile('cypress/fixtures/' + currentUser + '/measureId', fileContents)
-                        cy.writeFile('cypress/fixtures/' + currentUser + '/versionId', response.body.versionId)
-                        cy.writeFile('cypress/fixtures/' + currentUser + '/measureSetId', response.body.measureSetId)
-
-                    })
+                return TestData.requestMeasure({
+                    measureName,
+                    cqlLibraryName,
+                    model: 'QI-Core v4.1.1',
+                    ecqmTitle: 'eCQMTitle',
+                    versionId,
+                    measureSetId: uuidv4(),
+                    measurementPeriodStart: mpStartDate,
+                    measurementPeriodEnd: mpEndDate
+                }).then((response) => {
+                    expect(response.status).to.eql(201)
+                    expect(response.body.id).to.be.exist
+                    createdMeasures.push({ id: response.body.id, measureName, cqlLibraryName })
+                    fileContents = `${fileContents}${response.body.id},`
+                    TestData.writeFixture('measureId', fileContents)
+                    TestData.writeFixture('versionId', response.body.versionId)
+                    TestData.writeFixture('measureSetId', response.body.measureSetId)
                 })
             })
-        }
-
-        OktaLogin.SessionLogin()
+        }).then(() => OktaLogin.SessionLogin())
     })
 
     after('Cleanup Measures and Logout', () => {
 
-        let currentUser = Cypress.expose('selectedUser')
-        let versionIdPath = 'cypress/fixtures/' + currentUser + '/versionId'
-        let measureSetIdPath = 'cypress/fixtures/' + currentUser + '/measureSetId'
+        harpUser = TestData.setupUserScope()
 
-        harpUser = OktaLogin.setupUserSession(false)
+        return TestData.readFixture('measureId').then((fileContents) => {
+            return TestData.readVersionId().then((versionId) => {
+                return TestData.readMeasureSetId().then((measureSetId) => {
+                    return cy.wrap<string[]>(fileContents.split(',').filter(Boolean)).each((id) => {
+                        const measureId = String(id)
+                        cy.log('ID is : ' + measureId)
+                        const createdMeasure = createdMeasures.find((measure) => measure.id === measureId)
 
-        let idsList = ''
+                        if (!createdMeasure) {
+                            throw new Error(`Created measure context was not found for ${measureId}`)
+                        }
 
-        cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((fileContents) => {
-            cy.readFile(versionIdPath).should('exist').then((vId) => {
-                cy.readFile(measureSetIdPath).should('exist').then((measureSetId) => {
-
-                    idsList = fileContents.split(',')
-
-                    for (let j = 0; j < idsList.length - 1; j++) {
-
-                        cy.getCookie('accessToken').then((accessToken) => {
-
-                            let id = idsList[j]
-
-                            cy.log('ID is : ' + id)
-
-                            cy.request({
-                                url: '/api/measures/' + id,
+                        return TestData.requestWithAccessToken({
+                                url: '/api/measures/' + measureId,
                                 method: 'PUT',
-                                headers: {
-                                    Authorization: 'Bearer ' + accessToken?.value
-                                },
                                 body: {
-                                    "id": id,
-                                    "measureName": measureName[j],
-                                    "cqlLibraryName": CqlLibraryName[j] + 1,
+                                    "id": measureId,
+                                    "measureName": createdMeasure.measureName,
+                                    "cqlLibraryName": `${createdMeasure.cqlLibraryName}1`,
                                     "model": 'QI-Core v4.1.1',
-                                    "versionId": vId,
+                                    "versionId": versionId,
                                     "measureSetId": measureSetId,
                                     "cql": "",
                                     "reviewMetaData": {
@@ -131,17 +108,14 @@ describe('Measure List Pagination', () => {
                                     "hasLockedTestCases": false
                                 }
 
-                            }).then((response) => {
-                                expect(response.status).to.eql(200)
-                                cy.log("Measure deleted successfully.")
-                            })
+                        }).then((response) => {
+                            expect(response.status).to.eql(200)
+                            cy.log("Measure deleted successfully.")
                         })
-                    }
                 })
             })
         })
-
-        
+    })
     })
 
     it('Verify Pagination', () => {
