@@ -159,6 +159,7 @@ Reuse these established paths before adding request code:
 - Before completing a created or edited spec, run `npm run quality:audit` and inspect the findings for every touched file.
 - A new spec must introduce no quality-audit findings. An edited spec must not add findings, including manual fixture paths, manual access-token plumbing, fixed waits, forced interactions, focused tests, skipped tests, or global exception suppression.
 - When an existing finding is in the changed scope, remove it using an established helper when the change is safe and preserves the test's behavior. If it is intentionally retained, document the reason in the code and report it in the change summary.
+- Do not add `quality-audit-ignore` comments automatically. Use an inline suppression only when the selector or state is intentionally required, the underlying finding cannot be removed safely, and the comment names the check and gives a specific reason.
 - Use a category-specific gate such as `node scripts/quality-audit.js --fail-on "manual access token plumbing"` when eliminating a category. Treat a nonzero result as evidence of remaining debt, not a substitute for focused test validation.
 
 ## Validation
