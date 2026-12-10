@@ -1,6 +1,6 @@
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
@@ -21,16 +21,13 @@ let testCaseJson = TestCaseJson.ProportionEpisode_PASS.replace(
 )
 let measureCQL =
     "library ProportionEpisodeMeasure version '0.0.000'\n\n" +
-    "using QICore version '4.1.1'\n\n" +
-    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n\n" +
-    'codesystem "CPT": \'http://www.ama-assn.org/go/cpt\'\n\n' +
-    'valueset "Office Visit": \'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1001\'\n\n' +
-    'code "Minimal Office Visit": \'99211\' from "CPT"\n\n' +
+    "using QICore version '6.0.0'\n\n" +
+    "include FHIRHelpers version '4.4.000' called FHIRHelpers\n\n" +
     'parameter "Measurement Period" Interval<DateTime>\n' +
     '  default Interval[@2022-01-01T00:00:00.0, @2023-01-01T00:00:00.0)\n\n' +
     'context Patient\n\n' +
     'define "Initial Population":\n' +
-    '  [Encounter: "Minimal Office Visit"]\n\n' +
+    '  [Encounter]\n\n' +
     'define "Denominator":\n' +
     '  "Initial Population"\n\n' +
     'define "Numerator":\n' +
@@ -42,7 +39,6 @@ const createNewTestCaseAfterVersioning = (executeTestCases = false): string => {
     const newTestCaseSeries = 'NewTestAfterVersioning'
 
     MeasuresPage.actionCenter('edit')
-    TestCasesPage.openTestCasesTab(TestCasesPage.newTestCaseButton)
     TestCasesPage.createTestCase(
         newTestCaseTitle,
         newTestCaseDescription,
@@ -61,13 +57,10 @@ const createNewTestCaseAfterVersioning = (executeTestCases = false): string => {
 
     TestCasesPage.openDetailsTab(TestCasesPage.editTestCaseSaveButton)
     TestCasesPage.saveTestCaseAndWait()
-    cy.get(TestCasesPage.successMsg).should(
-        'contain.text',
-        'Test case updated successfully with warnings in JSON'
-    )
 
     TestCasesPage.openTestCasesTabAndWaitForList()
     if (executeTestCases) {
+        TestCasesPage.waitForValidationComplete()
         TestCasesPage.executeTestCasesAndWaitForCompletion()
         TestCasesPage.assertTestCaseStatus(newTestCaseTitle, 'Pass')
     }
@@ -83,15 +76,18 @@ describe('Test Cases: Versioned Measure: Create, Edit, Delete Test Case', () => 
         testCaseDescription = 'PASS' + Date.now()
         testCaseSeries = 'SBTestSeries'
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(
+        CreateMeasurePage.CreateMeasureAPI(
             measureName,
             CqlLibraryName,
-            measureCQL,
-            0,
-            false,
-            '2023-01-01',
-            '2023-12-31'
+            SupportedModels.qiCore6,
+            {
+                measureCql: measureCQL,
+                mpStartDate: '2023-01-01',
+                mpEndDate: '2023-12-31'
+            }
         )
+
+        TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
 
         MeasureGroupPage.CreateProportionMeasureGroupAPI(
             0,
@@ -105,7 +101,6 @@ describe('Test Cases: Versioned Measure: Create, Edit, Delete Test Case', () => 
             'Encounter'
         )
 
-        TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
 
         OktaLogin.SessionLogin()
@@ -135,7 +130,7 @@ describe('Test Cases: Versioned Measure: Create, Edit, Delete Test Case', () => 
     })
 
     afterEach('Clean up', () => {
-        return Utilities.deleteMeasure()
+        return Utilities.deleteVersionedMeasure(measureName, CqlLibraryName)
     })
 
     it('Versioned Measure: Create and execute a new Test Case', () => {

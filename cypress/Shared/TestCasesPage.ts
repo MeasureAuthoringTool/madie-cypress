@@ -739,7 +739,7 @@ export class TestCasesPage {
         (testCaseJson ? ', and JSON: ' + testCaseJson : ''),
     )
     //Navigate to Test Cases page and add Test Case details
-    this.openTestCasesTab(this.newTestCaseButton)
+    this.openTestCasesTabAndWaitForList()
     this.clickVisibleEnabled(this.newTestCaseButton, 35000)
 
     cy.get(this.createTestCaseDialog).should('exist')
@@ -779,7 +779,7 @@ export class TestCasesPage {
           .should('eq', 200)
       }
 
-      this.editTestCaseJson(testCaseJson, handleElementsTab, useNativeJsonClear)
+      this.editTestCaseJson(testCaseJson, true, useNativeJsonClear)
 
       this.activateTab(this.detailsTab, 30000)
 
@@ -879,12 +879,12 @@ export class TestCasesPage {
   public static waitForValidationComplete(
     attempt = 0,
     maxAttempts = 24,
-  ): Cypress.Chainable<void> {
+  ): Cypress.Chainable<null> {
     return cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
       .invoke('text')
       .then((validationText) => {
         if (validationText.includes('100%')) {
-          return undefined
+          return cy.wrap(null, { log: false })
         }
 
         if (attempt >= maxAttempts) {
@@ -895,9 +895,9 @@ export class TestCasesPage {
 
         // Validation is asynchronous after a measure-group update. Refresh the
         // list so each poll observes a new server response rather than stale UI.
-        return cy.wait(5000).reload().then(() =>
-          this.waitForValidationComplete(attempt + 1, maxAttempts),
-        )
+        return cy.wait(5000).reload()
+          .then(() => this.waitForValidationComplete(attempt + 1, maxAttempts))
+          .then(() => null)
       })
   }
 
