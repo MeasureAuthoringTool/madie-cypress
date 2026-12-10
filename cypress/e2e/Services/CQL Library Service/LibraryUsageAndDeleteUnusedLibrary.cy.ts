@@ -8,6 +8,10 @@ let CQLLibraryPublisher = 'SemanticBits'
 let libraryCQL = MeasureCQL.ICFCleanTestQICore
 let harpUser = ''
 
+type LibraryUsageResponse = {
+    name: string
+}
+
 const deleteAllCqlLibraryVersions = (
     libraryName: string,
     harpId: string
@@ -38,22 +42,16 @@ describe('Verify Library usage and Delete Library', () => {
 
     it('Verify Library usage within other CQL Library', () => {
 
-        TestData.requestWithAccessToken({
+        TestData.requestWithAccessToken<LibraryUsageResponse[]>({
             url: '/api/cql-libraries/usage?libraryName=MATGlobalCommonFunctionsQDM',
             method: 'GET'
         }).then((response) => {
             console.log(response)
             expect(response.status).to.eql(200)
 
-            type responseObject = {
-                name: string,
-                owner: string,
-                version: object
-            }
             let libraryPresent = false
 
-            const responses = response.body as Array<responseObject>
-            responses.forEach(library => {
+            response.body.forEach(library => {
                 if(  library.name == 'PBDPalliativeCareQDM' ) {
                     libraryPresent = true
                 }
@@ -64,7 +62,7 @@ describe('Verify Library usage and Delete Library', () => {
 
     it('Verify Library usage within the Measure', () => {
 
-        TestData.requestWithAccessToken({
+        TestData.requestWithAccessToken<LibraryUsageResponse[]>({
             url: '/api/measures/library/usage?libraryName=AlaraCommonFunctions',
             method: 'GET'
         }).then((response) => {
