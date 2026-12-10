@@ -8,6 +8,7 @@ import { MeasureCQL } from "../../../../../Shared/MeasureCQL"
 import { MeasureGroupPage } from "../../../../../Shared/MeasureGroupPage"
 import { TestCaseJson } from "../../../../../Shared/TestCaseJson"
 import { Toasts } from "../../../../../Shared/Toasts"
+import { TestData } from "../../../../../Shared/TestData"
 
 const now = Date.now()
 const measureName = 'QiCoreShiftDates' + now
@@ -31,6 +32,19 @@ const testCaseErrorTst: TestCase = {
     group: 'SBTestSeriesError'
 }
 
+const assertShiftedTestCase = (testCaseNumber: number, title: string, expectedDate: string): Cypress.Chainable<void> => {
+    return TestData.readTestCaseId(testCaseNumber).then((testCaseId) => {
+        return TestData.requestMeasureTestCase<{ id: string, title: string, json: string }>('GET', undefined, {}, 'selectedUser', testCaseNumber)
+            .then(({ body, status }) => {
+                expect(status).to.eq(200)
+                expect(body.id).to.eq(testCaseId)
+                expect(body.title).to.eq(title)
+                expect(body.json).to.contain(expectedDate)
+                return undefined
+            })
+    })
+}
+
 describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
 
     beforeEach('Create Measure and Login', () => {
@@ -41,16 +55,15 @@ describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
 
         TestCasesPage.CreateTestCaseAPI(testCase1.title, testCase1.group, testCase1.description, testCase1.json)
         TestCasesPage.CreateTestCaseAPI(testCase2.title, testCase2.group, testCase2.description, testCase2.json, false, true)
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     afterEach('Clean up', () => {
 
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Shift all Test Case dates to the future using the tab in left menu', () => {
-        let currentUser = Cypress.expose('selectedUser')
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')
 
@@ -86,51 +99,11 @@ describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
         //confirm success message
         cy.get(TestCasesPage.shiftAllTestCasesSuccessMsg).should('contain.text', 'All Test Case dates successfully shifted.')
 
-        //Validate if the Measurement period start date is updated for first Test case
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/testCaseId').should('exist').then((testCaseId) => {
-                    cy.request({
-                        url: '/api/measures/' + id + '/test-cases/' + testCaseId,
-                        headers: {
-                            authorization: 'Bearer ' + accessToken?.value
-                        },
-                        method: 'GET',
-
-                    }).then((response) => {
-                        expect(response.status).to.eql(200)
-                        expect(response.body.id).to.eql(testCaseId)
-                        expect(response.body.title).to.eql(testCase1.title)
-                        expect(response.body.json).to.contain('2027-01-01T03:34:10.054Z')
-                    })
-                })
-            })
-        })
-
-        //Validate if the Measurement period start date is updated for second Test case
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/testCaseId2').should('exist').then((testCaseId2) => {
-                    cy.request({
-                        url: '/api/measures/' + id + '/test-cases/' + testCaseId2,
-                        headers: {
-                            authorization: 'Bearer ' + accessToken?.value
-                        },
-                        method: 'GET',
-
-                    }).then((response) => {
-                        expect(response.status).to.eql(200)
-                        expect(response.body.id).to.eql(testCaseId2)
-                        expect(response.body.title).to.eql(testCase2.title)
-                        expect(response.body.json).to.contain('2025-05-13T03:34:10.054+00:00')
-                    })
-                })
-            })
-        })
+        assertShiftedTestCase(0, testCase1.title, '2027-01-01T03:34:10.054Z')
+        assertShiftedTestCase(2, testCase2.title, '2025-05-13T03:34:10.054+00:00')
     })
 
     it('Shift single test case dates to the past using the action center option', () => {
-        let currentUser = Cypress.expose('selectedUser')
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')
 
@@ -163,26 +136,7 @@ describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
         //confirm success message
         cy.get(Toasts.otherSuccessToast, { timeout: 9500 }).should('contain.text', 'All Test Case dates successfully shifted.')
 
-        //Validate if the Measurement period start date is updated for first Test case
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/testCaseId').should('exist').then((testCaseId) => {
-                    cy.request({
-                        url: '/api/measures/' + id + '/test-cases/' + testCaseId,
-                        headers: {
-                            authorization: 'Bearer ' + accessToken?.value
-                        },
-                        method: 'GET',
-
-                    }).then((response) => {
-                        expect(response.status).to.eql(200)
-                        expect(response.body.id).to.eql(testCaseId)
-                        expect(response.body.title).to.eql(testCase1.title)
-                        expect(response.body.json).to.contain('2021-01-01T03:34:10.054Z')
-                    })
-                })
-            })
-        })
+        assertShiftedTestCase(0, testCase1.title, '2021-01-01T03:34:10.054Z')
     })
 })
 
@@ -196,12 +150,12 @@ describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
 
         TestCasesPage.CreateTestCaseAPI(testCase1.title, testCase1.group, testCase1.description, testCase1.json)
         TestCasesPage.CreateTestCaseAPI(testCaseErrorTst.title, testCaseErrorTst.group, testCaseErrorTst.description, testCaseErrorTst.json, false, true)
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     afterEach('Clean up', () => {
 
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Shift test case date error message, when test case is erroroneous, on the Test Case Data', () => {
