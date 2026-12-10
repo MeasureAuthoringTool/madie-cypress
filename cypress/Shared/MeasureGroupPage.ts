@@ -939,7 +939,9 @@ export class MeasureGroupPage {
         cy.get(EditMeasurePage.measureGroupsTab).click()
     }
 
-    public static includeSdeData(): void {
+    public static includeSdeData(
+        definitions = ['SDE Ethnicity', 'SDE Payer', 'SDE Race', 'SDE Sex'],
+    ): void {
         //Add Supplemental Data Elements
         cy.get(this.leftPanelSupplementalDataTab).click()
         const selectSde = (definition: string): void => {
@@ -955,10 +957,7 @@ export class MeasureGroupPage {
                 .click()
         }
 
-        selectSde('SDE Ethnicity')
-        selectSde('SDE Payer')
-        selectSde('SDE Race')
-        selectSde('SDE Sex')
+        definitions.forEach(selectSde)
 
         //Save Supplemental data
         cy.get(this.saveSupplementalDataElements).should('be.visible').and('be.enabled').click()
