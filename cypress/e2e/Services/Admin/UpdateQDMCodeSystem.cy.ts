@@ -409,9 +409,6 @@ describe('Admin API - Update CodeSystem value in QDM test cases', () => {
     })
 
     it('Replace HCPCS URL with oid value', () => {
-
-        const currentUser = Cypress.expose('selectedUser')
-
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(null, false, 'Initial Population', 'Denominator Exclusions', 
             'Denominator Exceptions', 'Numerator', null, 'Denominator', 'true')
@@ -423,42 +420,31 @@ describe('Admin API - Update CodeSystem value in QDM test cases', () => {
 
         OktaLogin.setupAdminSession()
 
-        // API call admin with values
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((measureId) => {
-               
-                cy.request({
-                    failOnStatusCode: false,
-                    url: '/api/admin/measures/' + measureId + '/testcases/code-system-correction',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken.value,
-                    },
-                    method: 'PUT',
-                    qs: {
-                        "incorrectCodeSystem": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
-                        "correctCodeSystem": "2.16.840.1.113883.6.285"
-                    }
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                // body has tc # of affected test cases - we expect to see 1
-                    expect(response.body[0]).to.eql(1)                    
-                })
+        return TestData.readMeasureId().then((measureId) => {
+            // The correction is an admin contract; its readback is an owner contract.
+            return TestData.requestWithAccessToken<number[]>({
+                failOnStatusCode: false,
+                url: '/api/admin/measures/' + measureId + '/testcases/code-system-correction',
+                method: 'PUT',
+                qs: {
+                    incorrectCodeSystem: 'http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets',
+                    correctCodeSystem: '2.16.840.1.113883.6.285'
+                }
+            }).then((response) => {
+                expect(response.status).to.eql(200)
+                // The response contains the number of affected test cases.
+                expect(response.body[0]).to.eql(1)
 
-                //reset to original user
                 OktaLogin.setupUserSession(false)
 
-                // API to validate change
-                cy.request({
+                return TestData.requestWithAccessToken<Array<{ json: string }>>({
                     url: '/api/measures/' + measureId + '/test-cases',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken.value
-                    },
-                    method: 'GET',
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    expect(response.body[0].json).to.include("2.16.840.1.113883.6.285")
-                    expect(response.body[0].json).to.not.include("http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets")
+                    method: 'GET'
                 })
+            }).then((response) => {
+                expect(response.status).to.eql(200)
+                expect(response.body[0].json).to.include('2.16.840.1.113883.6.285')
+                expect(response.body[0].json).to.not.include('http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets')
             })
         })
     })

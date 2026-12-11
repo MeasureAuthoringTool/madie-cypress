@@ -1,5 +1,10 @@
 import { CreateMeasurePage } from "../../../Shared/CreateMeasurePage"
+import { TestData } from "../../../Shared/TestData"
 import { Utilities } from "../../../Shared/Utilities"
+
+type MeasureSearchResponse = {
+    content: Array<{ id?: string }>
+}
 
 let measureName = 'TestMeasure' + Date.now()
 let cqlLibraryName = 'TestCql' + Date.now()
@@ -19,21 +24,15 @@ describe('Measure List Page Searching', () => {
 
     it('Measure List Page Searching', () => {
 
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.request({
-                url: '/api/measures/searches?query=' + measureName,
-                method: 'PUT',
-                headers: {
-                    authorization: 'Bearer ' + accessToken.value
-                }
-            }).then((response) => {
-                expect(response.status).to.eql(200)
-                expect(response.body).to.not.be.null
-                expect(response.body.content).to.be.a('array')
-                cy.get(response.body.content.length)
-                expect(response.body.content[0].id).to.be.exist
-            })
-
+        TestData.requestWithAccessToken<MeasureSearchResponse>({
+            url: '/api/measures/searches?query=' + measureName,
+            method: 'PUT'
+        }).then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body).to.not.be.null
+            expect(response.body.content).to.be.a('array')
+            expect(response.body.content).to.not.be.empty
+            expect(response.body.content[0].id).to.be.exist
         })
     })
 })

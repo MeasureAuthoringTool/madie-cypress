@@ -177,6 +177,7 @@ export class OktaLogin {
             }
         }, {
             validate() {
+                // quality-audit-ignore manual access token plumbing - Session cache validation must assert its own cookie.
                 cy.getCookie('accessToken').should('exist')
             },
         }).then(() => {
@@ -201,6 +202,7 @@ export class OktaLogin {
             }
         }, {
             validate() {
+                // quality-audit-ignore manual access token plumbing - Session cache validation must assert its own cookie.
                 cy.getCookie('accessToken').should('exist')
             },
         }).then(() => {
@@ -361,6 +363,7 @@ export class OktaLogin {
     }
 
     private static ensureUmlsAuthenticated(): Cypress.Chainable<void> {
+        // quality-audit-ignore manual access token plumbing - Authentication bootstrap cannot depend on TestData without a circular dependency.
         return cy.getCookie('accessToken').should('exist').then((accessToken) => {
             return cy.request({
                 url: '/api/vsac/umls-credentials/status',

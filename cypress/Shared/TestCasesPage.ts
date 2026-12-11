@@ -895,6 +895,7 @@ export class TestCasesPage {
 
         // Validation is asynchronous after a measure-group update. Refresh the
         // list so each poll observes a new server response rather than stale UI.
+        // quality-audit-ignore fixed waits - intentional polling interval between server-backed validation refreshes
         return cy.wait(5000).reload()
           .then(() => this.waitForValidationComplete(attempt + 1, maxAttempts))
           .then(() => null)

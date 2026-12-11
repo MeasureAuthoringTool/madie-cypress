@@ -224,25 +224,10 @@ describe('Library History - Transfer action', () => {
     })
 
     it('Verify that Transfer Library action is recorded in Library History', () => {
-
-        let currentUser = Cypress.expose('selectedUser')
-
         //Transfer Library to ALT User
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.readFile('cypress/fixtures/' + currentUser + '/cqlLibraryId').should('exist').then((id) => {
-                cy.request({
-                    url: '/api/cql-libraries/transfer?retainShareAccess=false',
-                    headers: {
-                        authorization: 'Bearer ' + accessToken?.value,
-                        'harpid': harpUserALT
-                    },
-                    method: 'PUT',
-                    body: [id],
-                }).then((response) => {
-                    expect(response.status).to.eql(200)
-                    ownershipTransferred = true
-                })
-            })
+        TestData.transferCurrentCqlLibrary(harpUserALT).then((response) => {
+            expect(response.status).to.eql(200)
+            ownershipTransferred = true
         })
 
         //Login as ALT user and verify History

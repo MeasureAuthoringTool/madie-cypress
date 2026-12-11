@@ -49,10 +49,7 @@ describe('QI-Core Measure Export with Info', () => {
         cy.log('Successfully verified zip file export')
 
         cy.task('unzipFile', { zipFile: 'AutoTestTitle-v0.0.000-FHIR.zip', path: downloadsFolder })
-            .then(results => {
-                cy.log('unzipFile Task finished')
-                cy.wait(1000)
-            })
+            .then(() => cy.log('unzipFile task finished'))
     })
 
     after('Clean up and Logout', () => {
@@ -108,10 +105,7 @@ describe('QI-Core Measure Export for Publish', () => {
         cy.log('Successfully verified zip file export')
 
         cy.task('unzipFile', { zipFile: 'AutoTestTitle-v0.0.000-FHIR.zip', path: downloadsFolder })
-            .then(results => {
-                cy.log('unzipFile Task finished')
-                cy.wait(1000)
-            })
+            .then(() => cy.log('unzipFile task finished'))
     })
 
     after('Clean up and Logout', () => {

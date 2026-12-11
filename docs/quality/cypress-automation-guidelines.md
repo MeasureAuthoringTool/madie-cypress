@@ -1,6 +1,6 @@
 # MADiE Cypress Automation Guidelines
 
-Last updated: 2026-10-22
+Last updated: 2026-12-11
 
 This document contains stable automation rules. Current priorities, audit counts, proof status, and blockers belong in `docs/quality/test-refactor-backlog.md`.
 
@@ -25,6 +25,7 @@ Add guidance only when it is supported by committed code, focused validation, au
 - When a UI scenario needs valid, translated measure CQL only as setup, use `TestData.saveMeasureCql(...)` or `TestData.saveCurrentMeasureCql(...)` with `TestData.expectSavedMeasureCql(...)` before browser interaction. Visit and save through the CQL Editor only when the scenario verifies editor behavior or its visible validation.
 - Page objects own UI interaction. `TestData` and domain request helpers own tokens, fixture paths, IDs, and service setup.
 - Keep negative authorization, validation, and error assertions explicit when setup moves to APIs.
+- Before adding a UI route intercept for an API transition, search `cypress/e2e/Services/` and the domain request helpers for existing API-contract coverage. Reuse that coverage as the API source of truth. Add or extend a service spec only when the endpoint's success, validation, authorization, or payload contract is otherwise uncovered; a UI synchronization intercept alone does not require duplicate service coverage.
 - For feature-flagged contracts, keep current coverage active and add new coverage alongside it. Put persistence and payload checks in service specs first.
 - When asserting FHIR extensions, locate the extension by its `url` before checking its value. Extension array order is not a service contract and can change when a new extension is emitted.
 
@@ -91,6 +92,7 @@ Reuse these established paths before adding request code:
 - After saves, wait for a settled condition such as a disabled Save button or completed request. A success toast alone may precede the final rerender.
 - A completed list request does not guarantee React has rendered its response. When comparing table rows with that response, put the DOM comparison in a retryable `.should(...)` callback rather than a one-time `.then(...)` callback.
 - Name route aliases for the domain transition or rendered state they synchronize (for example, `measureListRefreshForExport`), not an implementation assumption such as `reload`. Pair measure-list aliases with `MeasuresPage.waitForMeasureListRefresh(...)`.
+- For UI route synchronization, use a relative `RouteMatcher` with the exact HTTP method and stable pathname. Prefer `pathname: '/api/measures/*/version'` for dynamic resource IDs over an environment-specific absolute URL or a broad regular expression; use query matching only when the scenario verifies a query parameter.
 - After editing test-case elements, use `TestCasesPage.saveTestCaseAndWait()` before opening Expected/Actual or another panel that depends on the saved test-case state.
 - When a transient success toast can obstruct the next UI action, use `Toasts.clearToast(selector, expectedText)` to verify its message and settle the toast; automatic dismissal is also a settled state.
 

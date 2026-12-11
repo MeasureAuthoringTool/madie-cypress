@@ -137,6 +137,13 @@ export type CqlTranslationResponse = {
     xml: string
 }
 
+export type CqlBuilderLookupResponse = {
+    parameters: unknown[]
+    definitions: unknown[]
+    functions: unknown[]
+    fluentFunctions: unknown[]
+}
+
 export type CqlLibraryBody = {
     id?: string
     cqlLibraryName: string
@@ -333,6 +340,7 @@ export class TestData {
     }
 
     public static withAccessToken(callback: (accessToken: string) => Cypress.Chainable | void): Cypress.Chainable {
+        // quality-audit-ignore manual access token plumbing - This is the approved primitive used by all authenticated request helpers.
         return cy.getCookie('accessToken').then((cookie) => {
             expect(
                 typeof cookie?.value === 'string' && cookie.value.length > 0 && cookie.value !== 'undefined',

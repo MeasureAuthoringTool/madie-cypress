@@ -4,6 +4,7 @@ import { CreateMeasurePage } from "../../../Shared/CreateMeasurePage"
 import { Utilities } from "../../../Shared/Utilities"
 import { EditMeasurePage } from "../../../Shared/EditMeasurePage"
 import { TestCasesPage } from "../../../Shared/TestCasesPage"
+import { TestData } from "../../../Shared/TestData"
 
 const measureName = 'TestCasePaginationMeasure' + Date.now()
 const CqlLibraryName = 'TestCasePaginationLibrary' + Date.now()
@@ -23,7 +24,6 @@ let measureCQL = 'library CohortEpisodeEncounter1699460161402 version \'0.0.000\
 describe('Test Case List Pagination', () => {
 
     beforeEach('Create Measure, Test Cases and Login', () => {
-        let currentUser = Cypress.expose('selectedUser')
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
 
         for (let i = 0; i <= 15; i++) {
@@ -33,33 +33,21 @@ describe('Test Case List Pagination', () => {
             TCTitle [i] = 'TCTitle' + i
             TCDescription [i] = 'TCDescription' + i
 
-            cy.getCookie('accessToken').then((accessToken) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/measureId').should('exist').then((id) => {
-                    cy.request({
-                        url: '/api/measures/' + id + '/test-cases',
-                        headers: {
-                            authorization: 'Bearer ' + accessToken?.value
-                        },
-                        method: 'POST',
-                        body: {
-                            'name': TCName[i],
-                            'series': TCSeries[i],
-                            'title': TCTitle[i],
-                            'description': TCDescription[i],
-                            'json': "{ \n  Encounter: \"Office Visit union\" \n  Id: \"Identifier\" \n  value: \"Visit out of hours (procedure)\" \n}"
-                        }
-                    }).then((response) => {
-                        console.log(response)
-                        expect(response.status).to.eql(201)
-                        expect(response.body.id).to.be.exist
-                        expect(response.body.patientId).to.be.exist
-                        expect(response.body.json).to.be.exist
-                    })
-                })
+            TestData.requestMeasureTestCase('POST', {
+                name: TCName[i],
+                series: TCSeries[i],
+                title: TCTitle[i],
+                description: TCDescription[i],
+                json: "{ \n  Encounter: \"Office Visit union\" \n  Id: \"Identifier\" \n  value: \"Visit out of hours (procedure)\" \n}"
+            }).then((response) => {
+                expect(response.status).to.eql(201)
+                expect(response.body.id).to.be.exist
+                expect(response.body.patientId).to.be.exist
+                expect(response.body.json).to.be.exist
             })
         }
 
-        OktaLogin.Login()
+        return OktaLogin.SessionLogin()
     })
 
     afterEach('Delete Measure', () => {

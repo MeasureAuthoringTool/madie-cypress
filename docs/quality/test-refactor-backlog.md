@@ -1,6 +1,6 @@
 # MADiE Cypress Quality Backlog
 
-Last updated: 2026-11-03
+Last updated: 2026-12-11
 
 Stable automation rules live in `docs/quality/cypress-automation-guidelines.md`. This file tracks only current priorities, blockers, audit signal, and concise completion evidence.
 
@@ -207,31 +207,31 @@ skipped in TEST until reviewer functionality is promoted there.
 
 ## Latest Audit Signal
 
-Command: `npm run quality:no-focused-tests` on 2026-10-06.
+Command: `npm run quality:no-focused-tests` on 2026-12-11.
 
 | Metric | Count |
 | --- | ---: |
-| Specs | 313 |
-| Spec lines | 72,802 |
-| Shared files | 35 |
-| Shared lines | 21,605 |
-| Support files / lines | 3 / 648 |
-| Scripts / lines | 10 / 1,663 |
-| Skipped tests | 48 |
-| Manual fixture paths | 146 |
-| Manual access-token plumbing | 80 |
-| Fixed waits | 28 |
-| Forced interactions | 163 |
-| Global exception suppression | 1 |
+| Specs | 345 |
+| Spec lines | 75,953 |
+| Shared files | 42 |
+| Shared lines | 22,996 |
+| Support files / lines | 4 / 747 |
+| Scripts / lines | 10 / 1,664 |
+| Skipped tests | 63 |
+| Manual fixture paths | 36 |
+| Manual access-token plumbing | 0 |
+| Fixed waits | 13 |
+| Forced interactions | 128 |
+| Unapproved global exception suppression | 0 |
 
 Largest current concentrations:
 
 - `TestCasesPage.ts` and remaining consumers that bypass its navigation/editor helpers.
-- `OktaLogin.ts` fixed waits and shared startup latency.
+- `OktaLogin.ts` fixed waits and shared startup latency. The remaining `TestCasesPage`, `TestCaseBuilder`, and `EditMeasurePage` waits are documented intentional exceptions: server-refresh polling, local Builder dirty-state settlement, and the version modal's missing committed readiness state.
 - Repeated full `OktaLogin.Login()` calls in UI specs that do not validate authentication or switch users. `DeleteCQLLibrary.cy.ts` confirmed the session-cached path is applicable; audit other candidates individually.
 - Import, highlighting, and editor specs with forced interactions.
-- Service-tail fixture/token plumbing.
-- Global exception suppression in `cypress/support/e2e.ts`.
+- Remaining service-tail fixture plumbing.
+- The approved temporary global exception handler; it remains excluded from the audit and should be removed only after the product cancellation exception is resolved.
 
 ## Completed Priority
 

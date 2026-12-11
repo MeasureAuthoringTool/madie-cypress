@@ -3,7 +3,9 @@ import { EditMeasurePage } from "../../../Shared/EditMeasurePage"
 import { MeasuresPage } from "../../../Shared/MeasuresPage"
 import { Header } from "../../../Shared/Header"
 import { Utilities } from "../../../Shared/Utilities"
-import { v4 as uuidv4 } from 'uuid'
+import { MeasureBody, TestData } from "../../../Shared/TestData"
+import { SupportedModels } from "../../../Shared/CreateMeasurePage"
+import { QiCore6Cql } from "../../../Shared/FHIRMeasuresCQL"
 
 let measureName = 'TestEditMeasure' + Date.now()
 let CqlLibraryName = 'TestEditLibrary' + Date.now()
@@ -15,36 +17,26 @@ let mpEndDate = now().format('YYYY-MM-DD')
 describe('Edit Measure', () => {
 
     beforeEach('Create Measure and Login', () => {
-
-        const currentUser = Cypress.expose('selectedUser')
         OktaLogin.setupUserSession(false)
 
-        //Create Measure with out Steward and Developer
-        cy.getCookie('accessToken').then((accessToken) => {
-            cy.request({
-                url: '/api/measure',
-                method: 'POST',
-                headers: {
-                    Authorization: 'Bearer ' + accessToken?.value
-                },
-                body: {
-                    "measureName": measureName,
-                    "cqlLibraryName": CqlLibraryName,
-                    "model": 'QI-Core v4.1.1',
-                    "versionId": uuidv4(),
-                    "measureSetId": uuidv4(),
-                    "ecqmTitle": 'eCQMTitle',
-                    'measurementPeriodStart': mpStartDate + "T00:00:00.000Z",
-                    'measurementPeriodEnd': mpEndDate + "T00:00:00.000Z"
-                }
-            }).then((response) => {
-                expect(response.status).to.eql(201)
-                cy.writeFile('cypress/fixtures/' + currentUser + '/measureId', response.body.id)
-                cy.writeFile('cypress/fixtures/' + currentUser + '/measureSetId', response.body.measureSetId)
-                cy.writeFile('cypress/fixtures/' + currentUser + '/versionId', response.body.versionId)
+        // Create a measure without Steward and Developer values.
+        return TestData.requestMeasure<MeasureBody>({
+            measureName,
+            cqlLibraryName: CqlLibraryName,
+            model: SupportedModels.qiCore6,
+            cql: QiCore6Cql.cqlCMS125,
+            ecqmTitle: 'eCQMTitle',
+            measurementPeriodStart: mpStartDate + 'T00:00:00.000Z',
+            measurementPeriodEnd: mpEndDate + 'T00:00:00.000Z'
+        }).then((response) => {
+            expect(response.status).to.eql(201)
+
+            return TestData.writeFixture('measureId', response.body.id ?? '').then(() => {
+                return TestData.writeFixture('measureSetId', response.body.measureSetId ?? '').then(() => {
+                    return TestData.writeFixture('versionId', response.body.versionId ?? '')
+                })
             })
-        })
-        OktaLogin.Login()
+        }).then(() => OktaLogin.SessionLogin())
     })
 
     afterEach('Clean up and Logout', () => {
