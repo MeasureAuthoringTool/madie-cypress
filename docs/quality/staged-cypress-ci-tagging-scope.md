@@ -25,6 +25,8 @@ Use **one Jenkins build and workspace** for the three UI workers. Retain the exi
 
 `test:staged:full` derives its manifest from the checked-in lane and resource tags: one serial service phase, a three-worker ordinary UI phase, and a serial admin phase. Reviewer and `@exclusive` specs are intentionally held out of this command until the known reviewer DEV failure is corrected and the constrained reviewer phase is validated. The generated staged summary records the held-out count. Keep the existing targeted choices available during migration. Set the staged choice as the default only after the full selection and later reviewer phase have been validated.
 
+Use the Jenkins `build:container-only` selection when a branch change needs to publish a new Cypress image before its test command is available in the job UI. It always rebuilds and pushes the image, skips all test and report stages, and posts a build-only result. `BUILD_CONTAINER` is ignored for that selection.
+
 | Step | Selection | Workers | Gate |
 | --- | --- | ---: | --- |
 | Preflight | Validate tag coverage, account capacity, environment, and planned spec manifest | 1 | Stop on missing, duplicate, or conflicting routing. |

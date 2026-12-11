@@ -28,9 +28,9 @@ pipeline {
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
         'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
-        'test:staged:service-then-ui','test:staged:full'
+        'test:staged:service-then-ui','test:staged:full','build:container-only'
       ],
-      description: 'Choose the Test script to run',
+      description: 'Choose the Test script to run, or build:container-only to rebuild and publish the Cypress image without tests.',
       name: 'TEST_SCRIPT'
     )
     text(
@@ -38,7 +38,7 @@ pipeline {
       defaultValue: '',
       description: 'Optional newline-separated Cypress spec files. Use with test:specific:files:parallel or test:specific:files:parallel:headless to create test-files.txt at runtime.'
     )
-    choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container?', choices: ['no','yes'])
+    choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container? build:container-only always rebuilds it.', choices: ['no','yes'])
   }
 
   environment {
@@ -129,7 +129,7 @@ pipeline {
     }
 
     stage('Build Cypress Container') {
-      when { expression { params.BUILD_CONTAINER == 'yes' } }
+      when { expression { params.BUILD_CONTAINER == 'yes' || params.TEST_SCRIPT == 'build:container-only' } }
       steps {
         sh '''
           docker build --no-cache --pull -t madie-dev-cypress-ecr .
@@ -140,6 +140,7 @@ pipeline {
     }
 
     stage('Run Tests') {
+      when { expression { params.TEST_SCRIPT != 'build:container-only' } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -401,7 +402,7 @@ pipeline {
     }
 
     stage('Reports') {
-      when { expression { !params.TEST_SCRIPT.startsWith('test:staged:') } }
+      when { expression { params.TEST_SCRIPT != 'build:container-only' && !params.TEST_SCRIPT.startsWith('test:staged:') } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -542,7 +543,12 @@ pipeline {
             failureDetailsBlock = failedDetailLinks ? "Failure details:\n${failedDetailLinks.join('\n')}" : ''
           }
 
-          String msg = """\
+          String msg = params.TEST_SCRIPT == 'build:container-only' ? """\
+Container build completed
+Outcome: ✅ Cypress container was rebuilt and pushed. No tests were run.
+
+${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
+""".stripIndent() : """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
 
