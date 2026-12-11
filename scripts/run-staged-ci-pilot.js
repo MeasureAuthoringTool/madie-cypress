@@ -131,6 +131,17 @@ function writePhaseOutcome(phaseName, outcome) {
   fs.writeFileSync(file, JSON.stringify(outcome, null, 2) + '\n')
 }
 
+function writeStagedSummary(outcomes) {
+  const lines = ['# Staged Cypress CI pilot', '']
+  for (const outcome of outcomes) {
+    const retryCount = Math.max(0, outcome.attempts.length - 1)
+    const status = outcome.passed ? 'passed' : 'failed'
+    lines.push(`- ${outcome.name}: ${status}; ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}`)
+  }
+  fs.writeFileSync(path.join(reportRoot, 'summary.md'), `${lines.join('\n')}\n`)
+  fs.writeFileSync(path.join(reportRoot, 'summary.json'), JSON.stringify({ outcomes }, null, 2) + '\n')
+}
+
 function runPhase(phase) {
   console.log(`\n=== STAGED PHASE: ${phase.name} (${phase.workers} worker${phase.workers === 1 ? '' : 's'}) ===`)
   const attempts = []
@@ -138,8 +149,9 @@ function runPhase(phase) {
   attempts.push({ name: 'initial', ...result })
 
   if (!result.hasReports) {
-    writePhaseOutcome(phase.name, { passed: false, reason: 'No Cypress JSON report was produced.', attempts })
-    return false
+    const outcome = { name: phase.name, passed: false, reason: 'No Cypress JSON report was produced.', attempts }
+    writePhaseOutcome(phase.name, outcome)
+    return outcome
   }
 
   let failureData = extractFailures(phase.name, 'initial')
@@ -147,20 +159,26 @@ function runPhase(phase) {
     result = runRetry(phase, failureData.summary, attempt)
     attempts.push({ name: `retry-${attempt}`, ...result })
     if (!result.hasReports) {
-      writePhaseOutcome(phase.name, { passed: false, reason: 'A retry did not produce a Cypress JSON report.', attempts })
-      return false
+      const outcome = { name: phase.name, passed: false, reason: 'A retry did not produce a Cypress JSON report.', attempts }
+      writePhaseOutcome(phase.name, outcome)
+      return outcome
     }
     failureData = extractFailures(phase.name, `retry-${attempt}`)
   }
 
   const passed = result.status === 0
-  writePhaseOutcome(phase.name, { passed, attempts })
-  return passed
+  const outcome = { name: phase.name, passed, attempts }
+  writePhaseOutcome(phase.name, outcome)
+  return outcome
 }
 
 fs.rmSync(reportRoot, { recursive: true, force: true })
+const outcomes = []
 for (const phase of phases) {
-  if (!runPhase(phase)) {
+  const outcome = runPhase(phase)
+  outcomes.push(outcome)
+  writeStagedSummary(outcomes)
+  if (!outcome.passed) {
     console.error(`Staged CI stopped: ${phase.name} did not pass after its phase-local retries.`)
     process.exit(1)
   }

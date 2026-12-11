@@ -204,7 +204,6 @@ pipeline {
           cd "$WORKSPACE"
           if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
             echo "Staged CI archives a Mochawesome bundle per phase; skipping the legacy combined bundle."
-            : > "$WORKSPACE/mochawesome-initial-$BUILD_NUMBER.tar.gz"
             exit 0
           fi
           if ls "$WORKSPACE"/cypress/results/*.json >/dev/null 2>&1; then
@@ -219,6 +218,10 @@ pipeline {
 
         // Ensure rerun lists exist
         sh '''
+          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+            echo "Staged CI does not create legacy rerun placeholders."
+            exit 0
+          fi
           : > "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt"
           : > "$WORKSPACE/failures-rerun2-$BUILD_NUMBER.txt"
           printf '<!doctype html><title>Rerun #1 failures</title><p>No rerun performed.</p>\\n' > "$WORKSPACE/failure-details-rerun1-$BUILD_NUMBER.html"
@@ -244,8 +247,6 @@ pipeline {
 
           if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
             echo "Staged CI performs retries within each phase; skipping legacy global retries."
-            : > "$WORKSPACE/mochawesome-rerun1-$BUILD_NUMBER.tar.gz"
-            : > "$WORKSPACE/mochawesome-rerun2-$BUILD_NUMBER.tar.gz"
             exit 0
           fi
 
@@ -468,6 +469,16 @@ pipeline {
           String rerun1ReportLabel = 'rerun1'
           String rerun2ReportLabel = 'rerun2'
           String normalizedSummary = ''
+          String countsBlock = """Counts:
+• Initial failures: ${c0}
+• After rerun #1:  ${c1}
+• After rerun #2:  ${c2}"""
+          String failureDetailsBlock = """Failure details:
+• ${initialReportLabel}: ${urlDetailsInit}
+• ${rerun1ReportLabel}: ${urlDetailsR1}
+• ${rerun2ReportLabel}: ${urlDetailsR2}"""
+          String trendBlock = """Failure trend:
+• summary: ${urlTrend}"""
 
           if (fileExists(slackSummaryPath)) {
             normalizedSummary = readFile(slackSummaryPath).trim()
@@ -514,16 +525,28 @@ pipeline {
             initialReportLabel = 'service'
             rerun1ReportLabel = 'ordinary UI'
             rerun2ReportLabel = 'constrained UI'
+            String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
+            countsBlock = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            trendBlock = ''
+            List<String> failedDetailLinks = []
+            [
+              [name: 'service', label: initialReportLabel, url: urlDetailsInit],
+              [name: 'ui', label: rerun1ReportLabel, url: urlDetailsR1],
+              [name: 'constrained-ui', label: rerun2ReportLabel, url: urlDetailsR2]
+            ].each { phase ->
+              String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
+              if (fileExists(phaseOutcome) && !readFile(phaseOutcome).contains('"passed": true')) {
+                failedDetailLinks << "• ${phase.label}: ${phase.url}"
+              }
+            }
+            failureDetailsBlock = failedDetailLinks ? "Failure details:\n${failedDetailLinks.join('\n')}" : ''
           }
 
           String msg = """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
 
-Counts:
-• Initial failures: ${c0}
-• After rerun #1:  ${c1}
-• After rerun #2:  ${c2}
+${countsBlock}
 
 ${normalizedSummary ? normalizedSummary + "\n" : ""}
 
@@ -532,13 +555,9 @@ Reports:
 • ${rerun1ReportLabel}: ${urlR1}
 • ${rerun2ReportLabel}: ${urlR2}
 
-Failure details:
-• ${initialReportLabel}: ${urlDetailsInit}
-• ${rerun1ReportLabel}: ${urlDetailsR1}
-• ${rerun2ReportLabel}: ${urlDetailsR2}
+${failureDetailsBlock}
 
-Failure trend:
-• summary: ${urlTrend}
+${trendBlock}
 
 ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
 """.stripIndent()
