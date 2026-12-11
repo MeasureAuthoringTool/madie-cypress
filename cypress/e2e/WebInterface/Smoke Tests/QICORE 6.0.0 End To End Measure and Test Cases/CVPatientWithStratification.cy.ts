@@ -54,7 +54,7 @@ const measureCQL =
     'define "Stratification 2":\n' +
     '  true'
 
-describe('Measure Creation and Testing: CV Patient Measure With Stratification', () => {
+describe('Measure Creation and Testing: CV Patient Measure With Stratification', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

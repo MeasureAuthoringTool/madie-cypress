@@ -126,7 +126,7 @@ const searchForScenarioMeasure = (measureName: string) => {
 const scenarioRow = (measureName: string) => cy.contains(MeasuresPage.measureListRows, measureName)
 
 // MAT-10560
-describe('Measure List accessibility', () => {
+describe('Measure List accessibility', { tags: '@ui' }, () => {
     before('Create scenario-owned versioned, draft, and composite measures', () => {
         return createScenarioMeasures().then(associateComponentWithCompositeMeasure)
     })

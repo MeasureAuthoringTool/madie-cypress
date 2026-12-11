@@ -12,7 +12,7 @@ const measureName = 'MinimizeAlerts' + now
 const CqlLibraryName = 'MinimizeAlertsLib' + now
 const errorCql = QiCore6Cql.intentionalErrorCql
 
-describe('Minimize Alerts - Measure with a CQL error', () => {
+describe('Minimize Alerts - Measure with a CQL error', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, { measureCql: errorCql })
         OktaLogin.SessionLogin()
@@ -70,7 +70,7 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
     })
 })
 
-describe('Minimize Alerts - Non-owner can also minimize to review the measure', () => {
+describe('Minimize Alerts - Non-owner can also minimize to review the measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, { measureCql: errorCql })
         OktaLogin.SessionLogin()

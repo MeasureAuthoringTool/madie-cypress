@@ -26,7 +26,7 @@ const pops: MeasureGroups = {
     denomException: 'Denominator Exception'
 }
 
-describe('Measure Creation and Testing: Proportion Episode Measure', () => {
+describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

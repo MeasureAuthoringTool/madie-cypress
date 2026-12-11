@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10187: Proven in DEV. Enable when Library Reviews search is available in TEST.
-describe.skip('MAT-10187 All Reviews and My Reviews library search', () => {
+describe.skip('MAT-10187 All Reviews and My Reviews library search', { tags: '@ui' }, () => {
     let createdLibraryCount = 0
 
     const createReviewLibrary = (

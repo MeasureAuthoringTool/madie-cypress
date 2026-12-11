@@ -31,7 +31,7 @@ const replaceCqlForSharedUser = (): void => {
     })
 }
 
-describe('Measure Sharing', () => {
+describe('Measure Sharing', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     let newMeasureName = measureName + randValue
     let newCqlLibraryName = cqlLibraryName + randValue
@@ -216,7 +216,7 @@ describe('Measure Sharing', () => {
     })
 })
 
-describe('Measure Sharing - Multiple instances', () => {
+describe('Measure Sharing - Multiple instances', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     let newMeasureName = measureName + randValue
     let newCqlLibraryName = cqlLibraryName + randValue
@@ -306,7 +306,7 @@ describe('Measure Sharing - Multiple instances', () => {
     })
 })
 
-describe('Delete Test Case with Shared user', () => {
+describe('Delete Test Case with Shared user', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     let newMeasureName = measureName + randValue
     let newCqlLibraryName = cqlLibraryName + randValue
@@ -347,7 +347,7 @@ describe('Delete Test Case with Shared user', () => {
     })
 })
 
-describe("Remove user's share access from a measure", () => {
+describe("Remove user's share access from a measure", { tags: '@ui' }, () => {
     const removeShareMeasureName = `RemoveMeasureShare${Date.now()}`
     const removeShareLibraryName = `RemoveMeasureShareLib${Date.now()}`
 

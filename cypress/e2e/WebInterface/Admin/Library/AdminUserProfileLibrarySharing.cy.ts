@@ -7,7 +7,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { TestData } from '../../../../Shared/TestData'
 
-describe.skip('Admin user profile library sharing and unsharing', () => {
+describe.skip('Admin user profile library sharing and unsharing', { tags: '@ui' }, () => {
     let qicoreLibraryName = ''
     let qdmLibraryName = ''
     let libraryOwner = ''

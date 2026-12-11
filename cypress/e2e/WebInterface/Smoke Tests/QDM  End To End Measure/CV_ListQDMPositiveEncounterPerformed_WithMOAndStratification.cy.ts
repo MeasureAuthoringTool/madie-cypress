@@ -136,7 +136,7 @@ const measureCQL =
     '      sort by start of Global."NormalizeInterval"(relevantDatetime, relevantPeriod)\n' +
     '  )'
 
-describe('Measure Creation: CV ListQDMPositiveEncounterPerformed With MO And Stratification', () => {
+describe('Measure Creation: CV ListQDMPositiveEncounterPerformed With MO And Stratification', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

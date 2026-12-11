@@ -8,7 +8,7 @@ import { Utilities } from '../../../../Shared/Utilities'
 // MAT-10183: Enable when MeasureReviewStatus is available in TEST. Clicking Review is intentionally
 // not asserted: MAT-10139 already defines that interaction as opening the
 // review dialog, while MAT-10183 says it is out of scope and does nothing.
-describe.skip('MAT-10183 Reviewer measure Review action', () => {
+describe.skip('MAT-10183 Reviewer measure Review action', { tags: '@ui' }, () => {
     beforeEach(() => {
         const suffix = Date.now()
         CreateMeasurePage.CreateMeasureAPI(

@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10239 / MAT-10465: Enable after Commenting is available in TEST.
-describe.skip('Measure comment counts and retained reply threads', () => {
+describe.skip('Measure comment counts and retained reply threads', { tags: '@ui' }, () => {
     let fhirMeasureName = ''
     let qdmMeasureName = ''
 

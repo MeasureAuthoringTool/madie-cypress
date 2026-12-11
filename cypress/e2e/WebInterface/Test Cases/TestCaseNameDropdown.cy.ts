@@ -20,7 +20,7 @@ let secondTestCaseSeries = 'ICFTestSeries'
 let validTestCaseJson = TestCaseJson.TestCaseJson_Valid
 let measureCQLPFTests = MeasureCQL.CQL_Populations
 
-describe('Test Case UI quality of life features', () => {
+describe('Test Case UI quality of life features', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 

@@ -31,7 +31,7 @@ const replaceCqlWithMarker = (marker: string): void => {
     MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, marker)
 }
 
-describe('Qi-Core Library Includes - Delete functionality', () => {
+describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
@@ -204,7 +204,7 @@ describe('Qi-Core Library Includes - Delete functionality', () => {
     })
 })
 
-describe('Qi-Core Library Includes - Edit functionality', () => {
+describe('Qi-Core Library Includes - Edit functionality', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)

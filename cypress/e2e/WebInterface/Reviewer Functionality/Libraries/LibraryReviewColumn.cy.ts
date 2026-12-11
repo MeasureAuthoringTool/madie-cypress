@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10152: Enable when LibraryReviewStatus is available in TEST.
-describe.skip('MAT-10152 Library Review column', () => {
+describe.skip('MAT-10152 Library Review column', { tags: '@ui' }, () => {
     let libraryName = ''
 
     const createAndShareLibrary = (

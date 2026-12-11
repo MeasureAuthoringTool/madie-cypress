@@ -110,7 +110,7 @@ const expectedStatusOptions = [
     'Unknown'
 ]
 
-describe('Test Case Builder hierarchical value sets', () => {
+describe('Test Case Builder hierarchical value sets', { tags: '@ui' }, () => {
     beforeEach('Create measure and occupation test case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, cqlLibraryName, SupportedModels.qiCore6, {
             measureCql

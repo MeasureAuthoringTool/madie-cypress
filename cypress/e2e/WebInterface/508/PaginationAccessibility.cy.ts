@@ -24,7 +24,7 @@ const accessibleName = ($element: JQuery<HTMLElement>) => {
 }
 
 // MAT-10358
-describe('Pagination controls accessibility', () => {
+describe('Pagination controls accessibility', { tags: '@ui' }, () => {
     beforeEach('Open the Measure List pagination', () => {
         OktaLogin.SessionLogin()
         cy.visit('/measures')

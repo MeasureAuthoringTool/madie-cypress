@@ -11,7 +11,7 @@ const cqlLibraryName = 'AdminMeasureShareLib' + Date.now()
 const measureCQL = MeasureCQL.SBTEST_CQL
 let harpUserALT = ''
 
-describe('Admin Measure Share', () => {
+describe('Admin Measure Share', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         harpUserALT = OktaLogin.getUser(true)
 

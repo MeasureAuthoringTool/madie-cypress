@@ -27,7 +27,7 @@ const testCase2: TestCase = {
     json: TestCaseJson.TestCaseJson_Valid_not_Lizzy_Health
 }
 
-describe('MADIE Zip Test Case Import', () => {
+describe('MADIE Zip Test Case Import', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
     deleteDownloadsFolderBeforeEach()
 
@@ -237,7 +237,7 @@ describe('MADIE Zip Test Case Import', () => {
     })
 })
 
-describe('MADIE Zip Test Case Import: error message should appear when the .madie file is missing', () => {
+describe('MADIE Zip Test Case Import: error message should appear when the .madie file is missing', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         measureName = 'ZipTCImport' + Date.now()
         CqlLibraryName = 'ZipTCImportLib' + Date.now()

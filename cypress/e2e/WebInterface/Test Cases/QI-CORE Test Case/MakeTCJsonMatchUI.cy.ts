@@ -18,7 +18,7 @@ const testCaseSeries = 'SBTestSeries'
 const measureCQLPFTests = MeasureCQL.CQL_Populations
 const testCaseJson = TestCaseJson.TestCaseJson_Valid
 
-describe('Success Scenario - Make Test Case Json match UI', () => {
+describe('Success Scenario - Make Test Case Json match UI', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
@@ -71,7 +71,7 @@ describe('Success Scenario - Make Test Case Json match UI', () => {
     })
 })
 
-describe('Error message when making Test case match', () => {
+describe('Error message when making Test case match', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')

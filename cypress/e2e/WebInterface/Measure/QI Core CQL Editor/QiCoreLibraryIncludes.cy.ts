@@ -31,7 +31,7 @@ const vteLibraries = [
     { name: 'VTE', version: '8.6.000' }
 ]
 
-describe('Qi-Core Library Includes fields', () => {
+describe('Qi-Core Library Includes fields', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.SessionLogin()

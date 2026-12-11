@@ -76,7 +76,7 @@ const getGroupExtension = (extensions: any[], url: string) => {
     return extension
 }
 
-describe('Proportion Measure Bundle end point returns expected data with valid Measure CQL and elmJson', () => {
+describe('Proportion Measure Bundle end point returns expected data with valid Measure CQL and elmJson', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and set access token', () => {
         newMeasureName = measureName + randValue
@@ -319,7 +319,7 @@ describe('Proportion Measure Bundle end point returns expected data with valid M
     })
 })
 
-describe('Measure Observation Validation', () => {
+describe('Measure Observation Validation', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -395,7 +395,7 @@ describe('Measure Observation Validation', () => {
 
 })
 
-describe('CV Measure Bundle end point returns expected data with valid Measure CQL and elmJson', () => {
+describe('CV Measure Bundle end point returns expected data with valid Measure CQL and elmJson', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
         newMeasureName = measureName + randValue
@@ -495,7 +495,7 @@ describe('CV Measure Bundle end point returns expected data with valid Measure C
     })
 })
 
-describe('Measure Bundle end point returns 409 with valid Measure CQL but is missing elmJson', () => {
+describe('Measure Bundle end point returns 409 with valid Measure CQL but is missing elmJson', { tags: '@service' }, () => {
 
     before('Create Measure without elmJson', () => {
 
@@ -531,7 +531,7 @@ describe('Measure Bundle end point returns 409 with valid Measure CQL but is mis
     })
 })
 
-describe('Measure Bundle end point returns nothing with Measure CQL missing FHIRHelpers include line', () => {
+describe('Measure Bundle end point returns nothing with Measure CQL missing FHIRHelpers include line', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
         newMeasureName = measureName + randValue
@@ -632,7 +632,7 @@ describe('Measure Bundle end point returns nothing with Measure CQL missing FHIR
     })
 })
 
-describe('Measure Bundle end point returns measure data regardless whom is requesting a read (GET) of the measure', () => {
+describe('Measure Bundle end point returns measure data regardless whom is requesting a read (GET) of the measure', { tags: '@service' }, () => {
 
     newMeasureName = 'TestMeasureName' + randValue
     newCqlLibraryName = 'TestCqlLibraryName' + randValue
@@ -663,7 +663,7 @@ describe('Measure Bundle end point returns measure data regardless whom is reque
     })
 })
 
-describe('Measure Bundle end point returns 409 when the measure is missing a group', () => {
+describe('Measure Bundle end point returns 409 when the measure is missing a group', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -689,7 +689,7 @@ describe('Measure Bundle end point returns 409 when the measure is missing a gro
     })
 })
 
-describe('Non-boolean populationBasis returns the correct value and in the correct format', () => {
+describe('Non-boolean populationBasis returns the correct value and in the correct format', { tags: '@service' }, () => {
 
     beforeEach('Create measure and login', () => {
         randValue = (Math.floor((Math.random() * 2000) + 5))
@@ -728,7 +728,7 @@ describe('Non-boolean populationBasis returns the correct value and in the corre
     })
 })
 
-describe('Measure bundle end point returns Supplemental data elements and Risk adjustment variables', () => {
+describe('Measure bundle end point returns Supplemental data elements and Risk adjustment variables', { tags: '@service' }, () => {
 
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue
@@ -804,7 +804,7 @@ describe('Measure bundle end point returns Supplemental data elements and Risk a
     })
 })
 
-describe('Measure bundle end point returns Measure Population Description', () => {
+describe('Measure bundle end point returns Measure Population Description', { tags: '@service' }, () => {
 
     beforeEach('Create Measure, Measure group and Set Access token', () => {
 

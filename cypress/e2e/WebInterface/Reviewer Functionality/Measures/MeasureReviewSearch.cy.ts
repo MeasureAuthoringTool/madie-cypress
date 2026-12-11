@@ -5,7 +5,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10142: Enable when MeasureReviewStatus search is available in TEST.
-describe.skip('MAT-10142 Measure Review search', () => {
+describe.skip('MAT-10142 Measure Review search', { tags: '@ui' }, () => {
     let fhirMeasureName = ''
     let qdmMeasureName = ''
     let notReadyMeasureName = ''

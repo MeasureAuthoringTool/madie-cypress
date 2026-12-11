@@ -14,7 +14,7 @@ type ReviewLibrary = {
 // The current service endpoint returns READY_FOR_REVIEW libraries only. MAT-10186
 // also names In Progress and Complete; add those assertions when the endpoint
 // returns them.
-describe.skip('MAT-10186 Library All Reviews', () => {
+describe.skip('MAT-10186 Library All Reviews', { tags: '@ui' }, () => {
     let fhirLibraryName = ''
     let qdmLibraryName = ''
 

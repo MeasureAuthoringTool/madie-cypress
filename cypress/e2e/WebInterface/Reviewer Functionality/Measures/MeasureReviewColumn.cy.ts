@@ -5,7 +5,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10141: Enable when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10141 Measure Review column', () => {
+describe.skip('MAT-10141 Measure Review column', { tags: '@ui' }, () => {
     let measureName = ''
 
     const createAndShareMeasure = (

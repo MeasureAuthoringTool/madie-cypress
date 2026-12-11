@@ -30,7 +30,7 @@ const assertDeleteDialog = (message: string): void => {
         })
 }
 
-describe('Admin user profile library deletion', () => {
+describe('Admin user profile library deletion', { tags: '@ui' }, () => {
     let libraryName = ''
     let libraryOwner = ''
     let profileUser = ''

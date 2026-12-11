@@ -8,7 +8,7 @@ import { MonacoEditor } from "../../../Shared/MonacoEditor"
 let measureName = ''
 let CqlLibraryName = ''
 
-describe('Create New Measure', () => {
+describe('Create New Measure', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         return OktaLogin.SessionLogin()

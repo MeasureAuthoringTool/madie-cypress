@@ -5,7 +5,7 @@ import { SupportedModels } from "../../../Shared/CreateMeasurePage"
 
 let CQLLibraryName = ''
 
-describe('Create CQL Library', () => {
+describe('Create CQL Library', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         return OktaLogin.SessionLogin()

@@ -53,7 +53,7 @@ const expectCurrentDraftStatus = (expectedDraftable: boolean): void => {
     })
 }
 
-describe('Version and Draft CQL Library', () => {
+describe('Version and Draft CQL Library', { tags: '@service' }, () => {
     beforeEach('Create Measure, and add Cohort group', () => {
         harpUser = OktaLogin.setupUserSession(false)
 
@@ -109,7 +109,7 @@ describe('Version and Draft CQL Library', () => {
     })
 })
 
-describe('Draftable API end point tests', () => {
+describe('Draftable API end point tests', { tags: '@service' }, () => {
     // Deferred refactor: these scenarios chain version, draft, minor-version, and
     // draft-status transitions against the same measure family. Extract after the
     // draft-status helper path is proven in the simpler draft tests above.

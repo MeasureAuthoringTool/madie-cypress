@@ -6,7 +6,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { TestData } from '../../../../Shared/TestData'
 
-describe('Admin user profile library delete action states', () => {
+describe('Admin user profile library delete action states', { tags: '@ui' }, () => {
     let libraryOwner = ''
     let profileUser = ''
     let libraryNamePrefix = ''

@@ -46,7 +46,7 @@ const openCreatedLibraryDetailsFromSharedLibraries = (): void => {
     CQLLibrariesPage.openLibraryDetailsFromCurrentList()
 }
 
-describe('Delete CQL Library Validations - Library List page', () => {
+describe('Delete CQL Library Validations - Library List page', { tags: '@ui' }, () => {
 
     beforeEach('Set Access Token', () => {
 
@@ -139,7 +139,7 @@ describe('Delete CQL Library Validations - Library List page', () => {
     })
 })
 
-describe('Delete CQL Library Validations - Edit Library page', () => {
+describe('Delete CQL Library Validations - Edit Library page', { tags: '@ui' }, () => {
 
     beforeEach('Set Access Token', () => {
 

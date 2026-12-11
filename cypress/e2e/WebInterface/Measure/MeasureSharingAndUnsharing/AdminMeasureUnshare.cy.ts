@@ -11,7 +11,7 @@ let cqlLibraryName = ''
 let harpUserALT = ''
 let measureCQL = MeasureCQL.SBTEST_CQL
 
-describe('Admin Measure Unshare', () => {
+describe('Admin Measure Unshare', { tags: '@ui' }, () => {
 
     measureName = 'AdminMeasureUnshare' + Date.now()
     cqlLibraryName = 'AdminMeasureUnshareLib' + Date.now()

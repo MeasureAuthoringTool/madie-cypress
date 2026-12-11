@@ -9,7 +9,7 @@ import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 
-describe('Admin user profile measure View and Edit navigation', () => {
+describe('Admin user profile measure View and Edit navigation', { tags: '@ui' }, () => {
     let measureName = ''
     let libraryName = ''
     let measureOwner = ''

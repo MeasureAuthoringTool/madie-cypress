@@ -20,7 +20,7 @@ const cohortMeasureCQL = MeasureCQL.CQL_For_Cohort
 const versionNumberFirst = '1.0.000'
 const versionNumberSecond = '2.0.000'
 
-describe('Draft and Version Validations -- add and cannot create draft of a draft that already exists tests', () => {
+describe('Draft and Version Validations -- add and cannot create draft of a draft that already exists tests', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, add Cohort group and Login', () => {
 

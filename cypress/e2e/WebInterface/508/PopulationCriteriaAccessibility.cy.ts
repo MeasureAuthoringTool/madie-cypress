@@ -31,7 +31,7 @@ const openScenarioPopulationCriteria = () => {
 }
 
 // MAT-10351 and MAT-10564
-describe('Population Criteria accessibility', () => {
+describe('Population Criteria accessibility', { tags: '@ui' }, () => {
     before('Create a scenario-owned draft measure', createScenarioMeasure)
 
     beforeEach('Open the scenario measure Population Criteria tab', openScenarioPopulationCriteria)

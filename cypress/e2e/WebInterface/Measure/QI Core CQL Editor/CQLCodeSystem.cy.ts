@@ -47,7 +47,7 @@ const expectNoEditorErrorsAfterTabSwitch = () => {
     cy.get(CQLEditorPage.errorMsg).should('not.exist')
 }
 
-describe('Validations around code system in Measure CQL', () => {
+describe('Validations around code system in Measure CQL', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
         const suffix = `${Date.now()}${++measureSequence}`

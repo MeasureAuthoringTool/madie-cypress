@@ -26,7 +26,7 @@ const testCaseSeries = 'RevElements'
 const measureCQL = QdmCql.qdmMeasureCQLPRODCataracts2040BCVAwithin90Days
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test cases - Checks for CQL Changes', () => {
+describe('QDM Test cases - Checks for CQL Changes', { tags: '@ui' }, () => {
     measureData.ecqmTitle = measureName
     measureData.cqlLibraryName = CqlLibraryName
     measureData.measureScoring = 'Proportion'

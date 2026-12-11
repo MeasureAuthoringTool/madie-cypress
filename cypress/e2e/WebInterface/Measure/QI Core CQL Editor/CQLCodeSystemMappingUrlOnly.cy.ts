@@ -30,7 +30,7 @@ const cql = [
     '  true'
 ].join('\n')
 
-describe('Code system mapping validation by URL', () => {
+describe('Code system mapping validation by URL', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         const suffix = Date.now().toString() + (++measureSequence).toString()
         measureName = 'CodeSystemMappingUrl' + suffix

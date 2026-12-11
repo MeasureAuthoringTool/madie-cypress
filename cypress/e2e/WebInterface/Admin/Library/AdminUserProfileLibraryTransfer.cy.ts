@@ -43,7 +43,7 @@ const assertTransferDialog = (
     cy.get('body').type('{esc}')
 }
 
-describe('Admin user profile Library Transfer', () => {
+describe('Admin user profile Library Transfer', { tags: '@ui' }, () => {
     let qicoreLibraryName = ''
     let qdmLibraryName = ''
     let libraryOwner = ''

@@ -11,7 +11,7 @@ const cqlLibraryName = `LargeValueSetLibrary${Date.now()}`
 const cqlFixture = 'cypress/fixtures/LargeValueSetCql.txt'
 const valueSetCount = 62
 
-describe('Large value-set CQL save', () => {
+describe('Large value-set CQL save', { tags: '@ui' }, () => {
     beforeEach('Create a QI-Core measure and log in', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, cqlLibraryName)
         OktaLogin.SessionLogin()

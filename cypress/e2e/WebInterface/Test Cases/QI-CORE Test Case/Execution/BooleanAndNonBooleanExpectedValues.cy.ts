@@ -22,7 +22,7 @@ const assertJsonWarningToast = (): void => {
     cy.get(TestCasesPage.successMsg).should('contain.text', 'Test case updated successfully with warnings in JSON')
 }
 
-describe('Non Boolean Population Basis Expected values', () => {
+describe('Non Boolean Population Basis Expected values', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(
@@ -280,7 +280,7 @@ describe('Non Boolean Population Basis Expected values', () => {
     })
 })
 
-describe('Boolean Population Basis Expected Values', () => {
+describe('Boolean Population Basis Expected Values', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(
@@ -465,7 +465,7 @@ describe('Boolean Population Basis Expected Values', () => {
     })
 })
 
-describe('Expected values for second initial population', () => {
+describe('Expected values for second initial population', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         MeasureGroupPage.CreateRatioMeasureGroupAPI(

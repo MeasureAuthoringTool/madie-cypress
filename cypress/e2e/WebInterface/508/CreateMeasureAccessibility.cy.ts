@@ -27,7 +27,7 @@ const openCreateMeasureDialog = () => {
     return Accessibility.injectAxe()
 }
 
-describe('MAT-10561 Create Measure dialog accessibility', () => {
+describe('MAT-10561 Create Measure dialog accessibility', { tags: '@ui' }, () => {
     beforeEach('Open the Create Measure dialog', openCreateMeasureDialog)
 
     it('places the required state on both Measurement Period inputs', () => {

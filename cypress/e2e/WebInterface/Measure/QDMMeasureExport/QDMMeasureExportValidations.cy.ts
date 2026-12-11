@@ -60,7 +60,7 @@ const openMeasuresList = (refreshAlias: `@${string}`): void => {
     MeasuresPage.waitForMeasureListRefresh(refreshAlias)
 }
 
-describe('Error Message on Measure Export when the Measure does not have Description, Steward and Developers', () => {
+describe('Error Message on Measure Export when the Measure does not have Description, Steward and Developers', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         newMeasureName = `${measureName}${suffix}`
@@ -96,7 +96,7 @@ describe('Error Message on Measure Export when the Measure does not have Descrip
     })
 })
 
-describe('Error Message on Measure Export when the Measure has missing/invalid CQL', () => {
+describe('Error Message on Measure Export when the Measure has missing/invalid CQL', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -144,7 +144,7 @@ describe('Error Message on Measure Export when the Measure has missing/invalid C
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have Population Criteria', () => {
+describe('Error Message on Measure Export when the Measure does not have Population Criteria', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -171,7 +171,7 @@ describe('Error Message on Measure Export when the Measure does not have Populat
     })
 })
 
-describe('Error Message on Measure Export when the Population Criteria does not match', () => {
+describe('Error Message on Measure Export when the Population Criteria does not match', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -214,7 +214,7 @@ describe('Error Message on Measure Export when the Population Criteria does not 
     })
 })
 
-describe('Error Message on Measure Export for Publish when measure was versioned before Madie 2.2.0', () => {
+describe('Error Message on Measure Export for Publish when measure was versioned before Madie 2.2.0', { tags: '@ui' }, () => {
     /* 
         this test will rely on PROD data being available in the lower environments
         this measure must have been versioned prior to Madie 2.2.0 (4/9/2025)

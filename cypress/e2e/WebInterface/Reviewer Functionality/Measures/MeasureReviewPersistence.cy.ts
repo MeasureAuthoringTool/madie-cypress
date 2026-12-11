@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10140: Enable when MeasureReviewStatus persistence is available in TEST.
-describe.skip('MAT-10140 Measure review persistence', () => {
+describe.skip('MAT-10140 Measure review persistence', { tags: '@ui' }, () => {
     let ownedFhirMeasureName = ''
     let ownedQdmMeasureName = ''
 

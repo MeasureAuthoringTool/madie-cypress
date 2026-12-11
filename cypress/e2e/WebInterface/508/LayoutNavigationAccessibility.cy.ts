@@ -4,7 +4,7 @@ import { Accessibility } from '../../../support/accessibility'
 import { step } from '../../../utils/step'
 
 // MAT-10559
-describe('layout navigation accessibility', () => {
+describe('layout navigation accessibility', { tags: '@ui' }, () => {
     beforeEach('Log in and load the shared MADiE navigation', () => {
         OktaLogin.SessionLogin()
         return cy

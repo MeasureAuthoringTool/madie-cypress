@@ -47,7 +47,7 @@ const measureCQL =
     'define function "MOMale"():\n' +
     "Patient.gender = 'male'"
 
-describe('Measure Creation and Testing: QI-Core 6 Ratio Patient Two IPs w/ MOs, using same Function', () => {
+describe('Measure Creation and Testing: QI-Core 6 Ratio Patient Two IPs w/ MOs, using same Function', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

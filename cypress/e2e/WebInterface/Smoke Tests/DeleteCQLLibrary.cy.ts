@@ -7,7 +7,7 @@ import { CQLEditorPage } from "../../../Shared/CQLEditorPage"
 let libraryName = ''
 const publisher = 'Mayo Clinic'
 
-describe('Delete CQL Library', () => {
+describe('Delete CQL Library', { tags: '@ui' }, () => {
 
     beforeEach('Create library and restore session', () => {
 

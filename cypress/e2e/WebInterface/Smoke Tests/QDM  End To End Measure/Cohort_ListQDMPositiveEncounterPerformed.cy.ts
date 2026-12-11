@@ -17,7 +17,7 @@ let testCaseSeries = 'SBTestSeries'
 let secondTestCaseTitle = 'SBPFail GT24beforeAndGT2after'
 let measureCQL = QdmCql.QDMTestCaseCQLFullElementSection
 
-describe('Measure Creation: Cohort ListQDMPositiveEncounterPerformed', () => {
+describe('Measure Creation: Cohort ListQDMPositiveEncounterPerformed', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

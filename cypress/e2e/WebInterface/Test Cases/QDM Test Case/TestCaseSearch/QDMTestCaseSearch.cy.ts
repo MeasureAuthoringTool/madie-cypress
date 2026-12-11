@@ -23,7 +23,7 @@ let CqlLibraryName = 'ProportionPatient' + Date.now()
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test Case Search, Filter, and sorting by Test Case number', () => {
+describe('QDM Test Case Search, Filter, and sorting by Test Case number', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         measureData.ecqmTitle = measureQDMManifestName
         measureData.cqlLibraryName = CqlLibraryName

@@ -66,7 +66,7 @@ const assertCmsIdHelpKeyboardOrder = () => {
     cy.get(EditMeasurePage.cmsIdHelp).should('have.focus')
 }
 
-describe('MAT-10349 draft measure details read-only accessibility', () => {
+describe('MAT-10349 draft measure details read-only accessibility', { tags: '@ui' }, () => {
     before('Create an owner draft measure with no CMS ID', () => createScenarioMeasure())
 
     beforeEach('Open the draft measure details page', openScenarioMeasure)
@@ -121,7 +121,7 @@ describe('MAT-10349 draft measure details read-only accessibility', () => {
     })
 })
 
-describe('MAT-10349 draft measure save accessibility', () => {
+describe('MAT-10349 draft measure save accessibility', { tags: '@ui' }, () => {
     beforeEach('Create and open an owner draft measure with no CMS ID', () => {
         createScenarioMeasure()
         return openScenarioMeasure()

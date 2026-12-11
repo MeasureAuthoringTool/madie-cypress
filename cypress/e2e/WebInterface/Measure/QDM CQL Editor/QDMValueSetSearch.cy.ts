@@ -114,7 +114,7 @@ const measureCQL = 'library MedianAdmitDecisionTimetoEDDepartureTimeforAdmittedP
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Value Set Search fields, filter and apply the filter to CQL', () => {
+describe('QDM Value Set Search fields, filter and apply the filter to CQL', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 

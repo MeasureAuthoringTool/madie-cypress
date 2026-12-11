@@ -97,7 +97,7 @@ const openPatientIdentifier = () => {
 }
 
 // MAT-10566
-describe('Test Case Builder component accessibility', () => {
+describe('Test Case Builder component accessibility', { tags: '@ui' }, () => {
     beforeEach('Create and open an isolated QI-Core 6 Builder scenario', createAndOpenBuilderScenario)
 
     afterEach('Delete the scenario-owned measure', () => Utilities.deleteMeasure())

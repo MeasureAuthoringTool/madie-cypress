@@ -11,7 +11,7 @@ type ReviewStatus = 'READY_FOR_REVIEW' | 'IN_PROGRESS'
 // MAT-10190: Run in DEV, then skip before committing until LibraryReviewStatus
 // is enabled in TEST. The Manage Review comment is read-only, so this suite
 // verifies its developer-supplied value rather than attempting to edit it.
-describe.skip('MAT-10190 Manage Review dialog for libraries', () => {
+describe.skip('MAT-10190 Manage Review dialog for libraries', { tags: '@ui' }, () => {
     const developerComment = 'Library developer comment for Manage Review'
     let createdLibraryNumber: number | undefined
 

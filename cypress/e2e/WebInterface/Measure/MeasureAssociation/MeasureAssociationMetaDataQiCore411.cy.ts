@@ -28,7 +28,7 @@ let measureQICore = ''
 let measureQDM = ''
 
 //Utilizing Qi Core 4.1.1
-describe('Measure Association: Transferring meta data and CMS ID from QDM to QI Core measure, using Qi Core 4.1.1', () => {
+describe('Measure Association: Transferring meta data and CMS ID from QDM to QI Core measure, using Qi Core 4.1.1', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         //Create New QDM Measure
         measureQDM = 'QDMMeasure' + Date.now() + randValue + 8 + randValue

@@ -18,7 +18,7 @@ const measureCQL = MeasureCQL.ICFCleanTest_CQL
 const now = require('dayjs')
 const todaysDate = now().format('MM/DD/YYYY')
 
-describe('Create Test Case with a very long name', () => {
+describe('Create Test Case with a very long name', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and login', () => {
 

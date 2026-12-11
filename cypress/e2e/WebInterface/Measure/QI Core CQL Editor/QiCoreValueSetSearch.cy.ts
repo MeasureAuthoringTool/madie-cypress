@@ -26,7 +26,7 @@ let measureCQL =
     'define fluent function "isFinishedEncounter"(Enc Encounter):\n' +
     "  (Enc E where E.status = 'finished') is not null "
 
-describe('QiCore Value Set Search fields, filter and apply the filter to CQL', () => {
+describe('QiCore Value Set Search fields, filter and apply the filter to CQL', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(
             measureName,

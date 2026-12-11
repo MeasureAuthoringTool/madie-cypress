@@ -8,7 +8,7 @@ import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10294: Proven in DEV. Enable when My Reviews Review is available in TEST.
-describe.skip('MAT-10294 My Reviews Review action', () => {
+describe.skip('MAT-10294 My Reviews Review action', { tags: '@ui' }, () => {
     let createdMeasureCount = 0
 
     const createReviewMeasure = (

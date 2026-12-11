@@ -15,7 +15,7 @@ const qdmMeasureCQL = MeasureCQL.QDMSimpleCQL
 const measureData: CreateMeasureOptions = {}
 const semverPattern = /^\d+\.\d+\.\d+$/
 
-describe('Measure Service: Translator Version for QI-Core Measure', () => {
+describe('Measure Service: Translator Version for QI-Core Measure', { tags: '@service' }, () => {
     beforeEach('Create QI-Core Measure and Set Access Token', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(qicoreMeasureName, qicoreCqlLibraryName, qicoreMeasureCQL)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'ipp')
@@ -43,7 +43,7 @@ describe('Measure Service: Translator Version for QI-Core Measure', () => {
     })
 })
 
-describe('Measure Service: Translator Version for QDM Measure', () => {
+describe('Measure Service: Translator Version for QDM Measure', { tags: '@service' }, () => {
     beforeEach('Create QDM Measure and Set Access Token', () => {
         measureData.ecqmTitle = qdmMeasureName
         measureData.cqlLibraryName = qdmCqlLibraryName

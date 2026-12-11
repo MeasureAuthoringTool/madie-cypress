@@ -26,7 +26,7 @@ const testCase2: TestCase = {
     group: 'SBTestSeries',
 }
 
-describe('Delete Test Case', () => {
+describe('Delete Test Case', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let newTimestamp = Date.now()
         measureName = 'DeleteTC' + newTimestamp

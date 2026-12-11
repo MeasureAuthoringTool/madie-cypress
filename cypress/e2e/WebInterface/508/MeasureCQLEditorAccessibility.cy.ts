@@ -44,7 +44,7 @@ const openScenarioEditor = () => {
 }
 
 // MAT-10350 and MAT-10563
-describe('measure CQL Editor accessibility', () => {
+describe('measure CQL Editor accessibility', { tags: '@ui' }, () => {
     before('Create a scenario-owned draft measure', createScenarioMeasure)
 
     beforeEach('Open the scenario measure CQL Editor', openScenarioEditor)

@@ -9,6 +9,7 @@ const root = process.cwd()
 const strict = process.argv.includes('--strict')
 const specRoot = path.join(root, 'cypress')
 const laneTags = new Set(['@service', '@ui'])
+const stagedExcludedTag = '@staged-excluded'
 
 function normalizePath(file) {
     return path.relative(root, file).split(path.sep).join('/')
@@ -89,7 +90,8 @@ function testsIn(file) {
                 file: normalizePath(file),
                 title: [...suiteTitles, titleFor(node)].join(' > '),
                 expectedLane: expectedLane(file),
-                lanes: tags.filter((tag) => laneTags.has(tag))
+                lanes: tags.filter((tag) => laneTags.has(tag)),
+                stagedExcluded: tags.includes(stagedExcludedTag)
             })
             return
         }
@@ -102,7 +104,7 @@ function testsIn(file) {
 }
 
 const tests = walk(specRoot).flatMap(testsIn)
-const missing = tests.filter((test) => test.lanes.length === 0)
+const missing = tests.filter((test) => !test.stagedExcluded && test.lanes.length === 0)
 const doubleLane = tests.filter((test) => test.lanes.length > 1)
 const pathMismatch = tests.filter((test) => test.expectedLane && test.lanes.length === 1 && test.lanes[0] !== test.expectedLane)
 

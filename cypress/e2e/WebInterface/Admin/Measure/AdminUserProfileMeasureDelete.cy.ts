@@ -35,7 +35,7 @@ const assertDeleteDialog = (message: string): void => {
         })
 }
 
-describe('Admin user profile measure deletion', () => {
+describe('Admin user profile measure deletion', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let measureOwner = ''

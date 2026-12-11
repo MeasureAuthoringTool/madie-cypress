@@ -8,7 +8,7 @@ import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10185: Proven in DEV. Enable when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10185 Manage Review persistence', () => {
+describe.skip('MAT-10185 Manage Review persistence', { tags: '@ui' }, () => {
     let fhirMeasureName = ''
     let qdmMeasureName = ''
     let readyMeasureName = ''

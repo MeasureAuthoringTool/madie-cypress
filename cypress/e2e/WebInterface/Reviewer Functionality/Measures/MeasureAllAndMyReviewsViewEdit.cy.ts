@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe.skip('MAT-10162 All Reviews and My Reviews View/Edit actions', () => {
+describe.skip('MAT-10162 All Reviews and My Reviews View/Edit actions', { tags: '@ui' }, () => {
     let createdMeasureCount = 0
 
     const createReviewMeasure = (

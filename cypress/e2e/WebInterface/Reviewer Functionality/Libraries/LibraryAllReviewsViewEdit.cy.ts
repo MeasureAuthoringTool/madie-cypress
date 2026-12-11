@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10188: Proven in DEV. Enable when Library All Reviews View/Edit is available in TEST.
-describe.skip('MAT-10188 All Reviews library View/Edit actions', () => {
+describe.skip('MAT-10188 All Reviews library View/Edit actions', { tags: '@ui' }, () => {
     let createdLibraryCount = 0
 
     const createReviewLibrary = (namePrefix: string, model: SupportedModels, libraryNumber = createdLibraryCount): void => {

@@ -57,7 +57,7 @@ const requestVersionedLibraryUpdate = (
     })
 }
 
-describe('Version and Draft CQL Library', () => {
+describe('Version and Draft CQL Library', { tags: '@service' }, () => {
     beforeEach(() => {
         harpUser = TestData.setupUserScope()
         harpUserAlt = TestData.selectedUser('selectedAltUser')
@@ -120,7 +120,7 @@ describe('Version and Draft CQL Library', () => {
     })
 })
 
-describe('Draft and Version Validations', () => {
+describe('Draft and Version Validations', { tags: '@service' }, () => {
     beforeEach(() => {
         harpUser = TestData.setupUserScope()
         harpUserAlt = TestData.selectedUser('selectedAltUser')
@@ -149,7 +149,7 @@ describe('Draft and Version Validations', () => {
     })
 })
 
-describe('Version CQL Library without CQL', () => {
+describe('Version CQL Library without CQL', { tags: '@service' }, () => {
     before(() => {
         harpUser = TestData.setupUserScope()
         harpUserAlt = TestData.selectedUser('selectedAltUser')
@@ -170,7 +170,7 @@ describe('Version CQL Library without CQL', () => {
     })
 })
 
-describe('Version CQL Library with invalid CQL', () => {
+describe('Version CQL Library with invalid CQL', { tags: '@service' }, () => {
     before(() => {
         harpUser = TestData.setupUserScope()
         harpUserAlt = TestData.selectedUser('selectedAltUser')

@@ -62,7 +62,7 @@ let measureCQL_withCode =
     'define "n":\n' +
     '\ttrue'
 
-describe('QDM Code Search fields', () => {
+describe('QDM Code Search fields', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL, false)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -470,7 +470,7 @@ describe('QDM Code Search fields', () => {
     })
 })
 
-describe('Error Message on Codes tab', () => {
+describe('Error Message on Codes tab', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL_withCode)
         TestData.saveMeasureCql(measureCQL_withCode).then(TestData.expectSavedMeasureCql)

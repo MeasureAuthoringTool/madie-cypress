@@ -66,7 +66,7 @@ const strats: Array<Stratification> = [
     },
 ]
 
-describe('Measure Creation and Testing: CV Patient Measure With Stratification', () => {
+describe('Measure Creation and Testing: CV Patient Measure With Stratification', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
         MeasureGroupPage.CreateMeasureGroupAPI(

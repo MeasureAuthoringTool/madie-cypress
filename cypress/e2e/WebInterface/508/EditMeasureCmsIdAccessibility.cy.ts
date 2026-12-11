@@ -5,7 +5,7 @@ import { MeasuresPage } from '../../../Shared/MeasuresPage'
 import { OktaLogin } from '../../../Shared/OktaLogin'
 import { Utilities } from '../../../Shared/Utilities'
 
-describe('MAT-10562 Edit Measure CMS ID help accessibility', () => {
+describe('MAT-10562 Edit Measure CMS ID help accessibility', { tags: '@ui' }, () => {
     before('Create an owner draft measure', () => {
         const suffix = `${Date.now()}${Cypress._.random(1000, 9999)}`
         const measureName = `MAT10562${suffix}`

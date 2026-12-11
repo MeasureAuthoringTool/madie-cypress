@@ -13,7 +13,7 @@ type ReviewHistoryEvent = 'READY_FOR_REVIEW' | 'REVIEW_IN_PROGRESS' | 'REVIEW_CO
 
 // MAT-10191: Run in DEV, then skip before committing until LibraryReviewStatus
 // persistence is available in TEST.
-describe.skip('MAT-10191 Manage Review persistence for libraries', () => {
+describe.skip('MAT-10191 Manage Review persistence for libraries', { tags: '@ui' }, () => {
     let libraryName = ''
 
     const createLibraryInReview = (
