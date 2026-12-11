@@ -22,7 +22,7 @@ export default defineConfig({
   numTestsKeptInMemory: 0,
   reporter: 'mochawesome',
   reporterOptions: {
-    reportDir: 'cypress/results',
+    reportDir: process.env.CYPRESS_REPORT_DIR || 'cypress/results',
     overwrite: false,
     html: false,
     timestamp: 'mmddyyyy_HHMMss',

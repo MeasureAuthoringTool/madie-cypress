@@ -27,7 +27,8 @@ pipeline {
         'test:ui:smoketests:endtoend:RatioEpisodeSingleIPNoMO',
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
-        'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline'
+        'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
+        'test:staged:service-then-ui'
       ],
       description: 'Choose the Test script to run',
       name: 'TEST_SCRIPT'
@@ -231,6 +232,13 @@ pipeline {
         sh '''
           set -e
           cd "$WORKSPACE"
+
+          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+            echo "Staged CI performs retries within each phase; skipping legacy global retries."
+            : > "$WORKSPACE/mochawesome-rerun1-$BUILD_NUMBER.tar.gz"
+            : > "$WORKSPACE/mochawesome-rerun2-$BUILD_NUMBER.tar.gz"
+            exit 0
+          fi
 
           case "${TEST_SCRIPT}" in
             test:ui:508|test:ui:508:headed|dev:ui:508|dev:ui:508:headed|cy:parallel:test:ui:508|cy:parallel:test:ui:508:headless|cy:parallel:dev:ui:508|cy:parallel:dev:ui:508:headless)
@@ -473,6 +481,18 @@ pipeline {
             }
           }
 
+          if (params.TEST_SCRIPT == 'test:staged:service-then-ui') {
+            List<String> stagedPhases = ['service', 'ui', 'constrained-ui']
+            boolean stagedPassed = stagedPhases.every { phase ->
+              String outcomePath = "${ws}/artifacts/staged-ci/${phase}/outcome.json"
+              fileExists(outcomePath) && readFile(outcomePath).contains('"passed": true')
+            }
+            passed = stagedPassed
+            outcome = stagedPassed ?
+              '✅ All staged phases passed.' :
+              '❌ A staged phase failed, was incomplete, or did not produce an outcome file.'
+          }
+
           String msg = """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
@@ -506,7 +526,7 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
           echo "Post summary/Slack failed: ${e}"
         }
       }
-      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json", allowEmptyArchive: true, onlyIfSuccessful: false
+      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json, artifacts/staged-ci/**/*", allowEmptyArchive: true, onlyIfSuccessful: false
       cleanWs()
     }
   }

@@ -49,6 +49,12 @@ if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specif
   process.exit(0)
 }
 
+if (scriptName === 'test:staged:service-then-ui') {
+  const { allSpecs } = require('./staged-ci-pilot-manifest')
+  writeSpecs(allSpecs)
+  process.exit(0)
+}
+
 const patterns = []
 const dashDRegex = /-d\s+'([^']+)'/g
 const specRegex = /--spec\s+'([^']+)'/g

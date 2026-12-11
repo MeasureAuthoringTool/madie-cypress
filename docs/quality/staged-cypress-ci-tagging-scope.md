@@ -1,6 +1,6 @@
 # Staged Cypress CI and tagging scope
 
-Status: inventory baseline, grep registration, representative lane-tag migration, and non-blocking tag audit implemented; complete coverage gate and Jenkins configuration remain proposed.
+Status: inventory baseline, grep registration, representative lane-tag migration, a small DEV pilot manifest, phase-local retries, and the temporary Jenkins route are implemented. Complete lane coverage, cross-job coordination, and production rollout remain proposed.
 
 ## Goal and acceptance criteria
 
@@ -21,7 +21,7 @@ The reported HTTP 429s occur when service tests run in parallel. This is the ope
 
 ## Execution design
 
-Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, TEST config, timeout wrapper, and `cypress-parallel` reporter integration. Make a new standard Jenkins parameter choice such as `test:staged:service-then-ui`; route it to dedicated Jenkins stages rather than `npm run "$TEST_SCRIPT"`. Keep the existing targeted choices available during migration. Set the staged choice as the default once validated; simplify the rest of the dropdown in a later, separate change.
+Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, timeout wrapper, and `cypress-parallel` reporter integration. The temporary pilot is selected with `test:staged:service-then-ui`, defaults to DEV, and uses an explicit 12-spec manifest: eight serial service specs, three ordinary UI specs across three workers, and one serial admin spec. The known-failing reviewer spec is deliberately excluded from this pilot. Keep the existing targeted choices available during migration. Set the staged choice as the default only after full tagging and validation.
 
 | Step | Selection | Workers | Gate |
 | --- | --- | ---: | --- |
@@ -59,7 +59,7 @@ stage('Stage 2: UI') {
 }
 ```
 
-Implement both stages under the existing prepared Docker environment. The Stage 1 gate must explicitly account for the current `catchError` and rerun behavior: either finish service-only reruns inside Stage 1 before deciding success, or make the first service failure fail Stage 1 immediately. The latter is the safest first rollout. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate. Keep report paths and planned spec manifests distinct by stage; do not clean Stage 1 results before archiving them.
+The pilot uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts; service must pass after those attempts before UI starts. The legacy global Jenkins rerun stage is skipped only for this staged selection. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate.
 
 ## Tag contract and selection
 
@@ -135,7 +135,7 @@ The UI worker sketch selects all `@ui` tests. Before enabling it, use the manife
 2. **Tag infrastructure.** Add the pinned `@cypress/grep` dependency and lockfile, register it with the existing config/support paths, and add a tag coverage audit. Prove a small service, ordinary UI, alternate-user, reviewer, and admin sample with no test-behavior changes. Check interaction with `failedTestFilter.ts` before enabling staged reruns.
 3. **Tag migration.** Apply `@service` and `@ui` to all included tests. Add `@smoke` and account/resource tags only where verified. Make the manifest audit pass with zero omissions and zero double-lane tests. Run the ordinary UI collection only after constrained specs are excluded by explicit manifest/spec selection.
 4. **Jenkins staged route.** Add one standard dropdown choice and a new branch in `Jenkinsfile`. Service runs in one process; a strict service result gates the three-worker UI stage. Keep existing manual/targeted commands working. Implement separate stage result files, artifact archive, and missing-spec checks. Avoid broad `cy:parallel:test:all:tests` in the new route.
-5. **Retry integration.** First rollout may fail fast on initial service failure. If retaining retries, make them stage-local and account for runner errors and missing specs. Never allow UI to start when service initially failed unless the team explicitly chooses service reruns as an accepted gate. Keep reviewer/admin/exclusive reruns in their serial lane.
+5. **Retry integration.** The pilot retains two phase-local retry attempts. Never allow UI to start when service still fails after its accepted retries. Keep reviewer/admin/exclusive reruns in their serial lane.
 6. **Validation and rollout.** Run `npm run compile`, `npm run quality:no-focused-tests`, and `git diff --check`; verify tag audit and manifest checks. Run representative focused specs, one complete serial service stage, and one three-worker UI smoke pilot in TEST. Then run the complete staged selection and compare planned vs executed tests, account allocation logs, 429 responses, artifacts, and Jenkins result. Update stable guidelines only after the behavior is proven.
 
 ## Out of scope for this slice
@@ -144,7 +144,6 @@ Changing test assertions or UI/service behavior, rewriting login/session helpers
 
 ## Known decisions to resolve during inventory
 
-- Whether the existing Jenkins policy should accept a service rerun as a pass, or require the first serial run to pass. The initial implementation should fail fast until that policy is explicit.
 - Whether Lighthouse and any future out-of-tree specs belong in the standard regression.
 - Which exact reviewer/admin/shared-state specs need the constrained serial lane; tag names alone cannot prove isolation.
 - Whether a Jenkins lockable resource is already available for the shared TEST environment; if not, use the team's existing cross-job coordination mechanism before concurrent TEST jobs are allowed.
