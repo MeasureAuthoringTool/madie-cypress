@@ -20,7 +20,7 @@ let measureQDMNPBCQL = MeasureCQL.qdmCQLNonPatienBasedTest
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Creation: Patient Based: Ratio measure with multiple groups with MOs', () => {
+describe('Measure Creation: Patient Based: Ratio measure with multiple groups with MOs', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName
@@ -184,7 +184,7 @@ describe('Measure Creation: Patient Based: Ratio measure with multiple groups wi
     })
 })
 
-describe('Measure Creation: Non-patient based: Ratio measure with multiple groups with MOs', () => {
+describe('Measure Creation: Non-patient based: Ratio measure with multiple groups with MOs', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

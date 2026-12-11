@@ -17,7 +17,7 @@ const assertMeaningfulRteHtml = (expectedHtml: string): void => {
         })
 }
 
-describe('Edit Measure: Add content to an Rich Text field and use formatting buttons', () => {
+describe('Edit Measure: Add content to an Rich Text field and use formatting buttons', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
 
@@ -127,7 +127,7 @@ describe('Edit Measure: Add content to an Rich Text field and use formatting but
     })
 })
 
-describe('Edit Measure: Add embedded table to Rich Text field and use the various buttons to manage the table', () => {
+describe('Edit Measure: Add embedded table to Rich Text field and use the various buttons to manage the table', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         const now = Date.now()

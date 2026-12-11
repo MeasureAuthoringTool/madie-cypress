@@ -18,7 +18,7 @@ let measurePath = ''
     Check on the failing test's cqlFile for libraries it uses.
 */
 
-describe('Mismatch between measure model and library model -- error state', () => {
+describe('Mismatch between measure model and library model -- error state', { tags: '@ui' }, () => {
     before(() => {
         const currentUser = Cypress.expose('selectedUser')
         measurePath = 'cypress/fixtures/' + currentUser + '/measureId'
@@ -134,7 +134,7 @@ describe('Mismatch between measure model and library model -- error state', () =
     })
 })
 
-describe('Compatible mismatch with QiCore and FHIR -- no errors', () => {
+describe('Compatible mismatch with QiCore and FHIR -- no errors', { tags: '@ui' }, () => {
     afterEach('Logout and Clean up Measure', () => {
         return Utilities.deleteMeasure()
     })

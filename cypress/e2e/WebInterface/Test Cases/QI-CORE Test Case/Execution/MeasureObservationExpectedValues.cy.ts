@@ -16,7 +16,7 @@ const testCaseDescription = 'DENOMFail' + now
 const testCaseSeries = 'SBTestSeries'
 const testCaseJson = TestCaseJson.TestCaseJson_Valid
 
-describe('Measure Observation Expected values', () => {
+describe('Measure Observation Expected values', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
@@ -176,7 +176,7 @@ describe('Measure Observation Expected values', () => {
     })
 })
 
-describe('Measure observation expected result', () => {
+describe('Measure observation expected result', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)

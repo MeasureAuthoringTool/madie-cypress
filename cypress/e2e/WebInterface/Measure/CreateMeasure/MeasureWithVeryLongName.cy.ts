@@ -9,7 +9,7 @@ const measureName = 'QICore6TestMeasure with an incredibly long name for no appa
 other than just to test the limits of the system' + now + now
 const CqlLibraryName = 'LongNameLib' + now
 
-describe('Create New Measure with very long name', () => {
+describe('Create New Measure with very long name', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         OktaLogin.Login()

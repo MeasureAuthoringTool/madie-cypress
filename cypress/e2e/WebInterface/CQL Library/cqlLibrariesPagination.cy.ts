@@ -82,7 +82,7 @@ const verifyPagination = (): void => {
     waitForLibraryList()
 }
 
-describe('CQL Library pagination', () => {
+describe('CQL Library pagination', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         OktaLogin.SessionLogin()
     })

@@ -17,7 +17,7 @@ measureData.ecqmTitle = measureName
 measureData.cqlLibraryName = cqlLibraryName + randValue
 measureData.measureCql = measureCQL
 
-describe('Compare Measure Versions', () => {
+describe('Compare Measure Versions', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(
             measureData.ecqmTitle!,

@@ -218,7 +218,7 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', () => {
+describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 
@@ -434,7 +434,7 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
     })
 })
 
-describe('QDM Measure: Test Case: with Observations: Expected / Actual results', () => {
+describe('QDM Measure: Test Case: with Observations: Expected / Actual results', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 

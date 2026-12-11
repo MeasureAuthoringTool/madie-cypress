@@ -44,7 +44,7 @@ const addGlucoseLaboratoryResult = (date: string, code: string, result: string, 
     QDMElements.addAttribute()
 }
 
-describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', () => {
+describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

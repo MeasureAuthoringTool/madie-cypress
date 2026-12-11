@@ -10,7 +10,7 @@ let CqlLibraryName = 'DeleteCMSIDLib' + Date.now()
 let harpUser = ''
 let harpUserALT = ''
 
-describe('Delete CMS ID for QI-Core Measure', () => {
+describe('Delete CMS ID for QI-Core Measure', { tags: '@service' }, () => {
     before('Login', () => {
         harpUserALT = OktaLogin.getUser(true)
         harpUser = OktaLogin.setupUserSession(false)

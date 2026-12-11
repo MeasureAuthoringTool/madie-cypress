@@ -31,7 +31,7 @@ const testCase2: TestCase = {
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Test case list page - Action Center icons for measure owner', () => {
+describe('Test case list page - Action Center icons for measure owner', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measure.name
         measureData.cqlLibraryName = measure.cqlLibraryName
@@ -133,7 +133,7 @@ describe('Test case list page - Action Center icons for measure owner', () => {
     })
 })
 
-describe('Test case list page - Action Center icons for versioned measure', () => {
+describe('Test case list page - Action Center icons for versioned measure', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measure.name
         measureData.cqlLibraryName = measure.cqlLibraryName
@@ -219,7 +219,7 @@ describe('Test case list page - Action Center icons for versioned measure', () =
     })
 })
 
-describe('Test case list page - Action Center icons for non-owner', () => {
+describe('Test case list page - Action Center icons for non-owner', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measure.name
         measureData.cqlLibraryName = measure.cqlLibraryName

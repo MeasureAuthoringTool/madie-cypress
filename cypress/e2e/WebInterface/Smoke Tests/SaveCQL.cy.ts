@@ -24,7 +24,7 @@ const measureCQL_valid =
     'define "numeratorExclusion":\n' +
     '    "num"'
 
-describe('Save CQL on CQL Editor Page', () => {
+describe('Save CQL on CQL Editor Page', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6)
         return OktaLogin.SessionLogin()

@@ -8,7 +8,7 @@ import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { LibraryCQL } from '../../../../Shared/LibraryCQL'
 
-describe('Admin user profile Shared Libraries', () => {
+describe('Admin user profile Shared Libraries', { tags: ['@ui', '@admin'] }, () => {
     let libraryName = ''
     let libraryOwner = ''
     let libraryOwnerDisplayName = ''

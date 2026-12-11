@@ -8,7 +8,7 @@ import { Utilities } from "../../../../Shared/Utilities"
 let measureName = 'ScoringRule' + Date.now()
 let CqlLibraryName = 'ScoringRuleLib' + Date.now()
 
-describe('Measure Group', () => {
+describe('Measure Group', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

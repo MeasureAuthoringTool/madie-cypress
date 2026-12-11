@@ -18,7 +18,7 @@ const testCaseSeries = 'SBTestSeries'
 const secondTestCaseTitle = 'DENEXPass DisorderVisualCortexAfterOneCatSurg'
 const measureCQL = QdmCql.qdmProportionListPositiveProcedurePerformed
 
-describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', () => {
+describe('Measure Creation: Proportion ListQDMPositiveProcedurePerformed', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

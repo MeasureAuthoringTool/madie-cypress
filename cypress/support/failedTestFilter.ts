@@ -58,10 +58,12 @@ function titlesForCurrentSpec(testsBySpec: Map<string, Set<string>>): Set<string
   const relativeSpec = normalizeSpecPath(Cypress.spec.relative || '')
   const specName = normalizeSpecPath(Cypress.spec.name || '')
 
-  return testsBySpec.get(relativeSpec) ||
+  return (
+    testsBySpec.get(relativeSpec) ||
     testsBySpec.get(specName) ||
     Array.from(testsBySpec.entries()).find(([spec]) => spec.endsWith(`/${specName}`))?.[1] ||
     new Set()
+  )
 }
 
 const failedTestsBySpec = decodeFailedTestsBySpec(failedTestsBase64)
@@ -76,20 +78,35 @@ if (failedTestTitles.size) {
 
   const fullTitle = (title: string) => [...suiteStack, title].filter(Boolean).join(' ')
 
+  const callbackIndex = (args: any[]): number => {
+    for (let index = args.length - 1; index >= 0; index -= 1) {
+      if (typeof args[index] === 'function') {
+        return index
+      }
+    }
+    return -1
+  }
+
   const wrapDescribe = (describeFn: any) => {
-    const wrapped = function (title: string, fn?: Mocha.Func) {
-      if (typeof fn !== 'function') {
-        return describeFn(title, fn)
+    const wrapped = function (...args: any[]) {
+      const index = callbackIndex(args)
+      if (index === -1) {
+        return describeFn(...args)
       }
 
-      return describeFn(title, function (this: Mocha.Suite) {
+      const title = args[0]
+      const fn = args[index] as Mocha.Func
+      const wrappedArgs = [...args]
+      wrappedArgs[index] = function (this: Mocha.Suite) {
         suiteStack.push(title)
         try {
           return fn.apply(this)
         } finally {
           suiteStack.pop()
         }
-      })
+      }
+
+      return describeFn(...wrappedArgs)
     }
 
     wrapped.only = describeFn.only ? wrapDescribe(describeFn.only.bind(describeFn)) : undefined
@@ -99,30 +116,48 @@ if (failedTestTitles.size) {
   }
 
   const wrapIt = (itFn: any) => {
-    const wrapped = function (title: string, fn?: Mocha.Func) {
+    const wrapped = function (...args: any[]) {
+      const index = callbackIndex(args)
+      if (index === -1) {
+        return itFn(...args)
+      }
+
+      const title = args[0]
       const shouldRun = failedTestTitles.has(fullTitle(title))
       if (!shouldRun) {
         // Do not register filtered-out rerun tests at all. Marking them pending
         // makes the rerun report look incomplete even though the rerun did finish.
         return undefined
       }
-      return itFn(title, fn)
+      return itFn(...args)
     }
 
     wrapped.only = itFn.only
-      ? function (title: string, fn?: Mocha.Func) {
+      ? function (...args: any[]) {
+          const index = callbackIndex(args)
+          if (index === -1) {
+            return itFn.only(...args)
+          }
+
+          const title = args[0]
           const shouldRun = failedTestTitles.has(fullTitle(title))
           if (!shouldRun) {
             return undefined
           }
-          return itFn.only(title, fn)
+          return itFn.only(...args)
         }
       : undefined
-    wrapped.skip = function (title: string, fn?: Mocha.Func) {
+    wrapped.skip = function (...args: any[]) {
+      const index = callbackIndex(args)
+      if (index === -1) {
+        return itFn.skip(...args)
+      }
+
+      const title = args[0]
       if (!failedTestTitles.has(fullTitle(title))) {
         return undefined
       }
-      return itFn.skip(title, fn)
+      return itFn.skip(...args)
     }
 
     return wrapped

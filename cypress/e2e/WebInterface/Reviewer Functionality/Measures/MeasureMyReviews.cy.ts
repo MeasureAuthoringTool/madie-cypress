@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10192: Proven in DEV. Enable when My Reviews is available in TEST.
-describe.skip('MAT-10192 My Reviews', () => {
+describe.skip('MAT-10192 My Reviews', { tags: ['@ui', '@reviewer'] }, () => {
     let createdMeasureCount = 0
 
     const createReviewMeasure = (

@@ -39,7 +39,7 @@ const qdmMeasureBody = (overrides: Record<string, unknown> = {}) => ({
     ...overrides
 })
 
-describe('Measure Service: QDM Measure', () => {
+describe('Measure Service: QDM Measure', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 
@@ -140,7 +140,7 @@ describe('Measure Service: QDM Measure', () => {
     })
 })
 
-describe('QDM Measure: Transmission format', () => {
+describe('QDM Measure: Transmission format', { tags: '@service' }, () => {
 
     measureName = 'QDMTransmissionFormat' + Date.now()
     CQLLibraryName = 'QDMTransmissionFormatLib' + Date.now()

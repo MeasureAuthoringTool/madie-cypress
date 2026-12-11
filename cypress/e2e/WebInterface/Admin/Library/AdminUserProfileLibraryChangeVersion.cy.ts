@@ -8,7 +8,7 @@ import { TestData } from '../../../../Shared/TestData'
 const libraryDisabledTooltip =
     'To change the version number, select exactly one library that you own or have shared access to, is the latest version in its library set, does not have a draft version, and is not a component of a composite library.'
 
-describe('Admin user profile Change Version Library action', () => {
+describe('Admin user profile Change Version Library action', { tags: ['@ui', '@admin'] }, () => {
     let libraryName = ''
     let owner = ''
     let sharedUser = ''

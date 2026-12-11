@@ -23,7 +23,7 @@ const requestInvalidMeasureGroup = (body: Cypress.RequestBody): Cypress.Chainabl
     })
 }
 
-describe('Validations: Population Criteria: Return Types -- Boolean', () => {
+describe('Validations: Population Criteria: Return Types -- Boolean', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and save CQL, in the UI', () => {
 
@@ -78,7 +78,7 @@ describe('Validations: Population Criteria: Return Types -- Boolean', () => {
     })
 })
 
-describe('Validations: Population Criteria: Return Types -- Non-Boolean', () => {
+describe('Validations: Population Criteria: Return Types -- Non-Boolean', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and save CQL, in the UI', () => {
 

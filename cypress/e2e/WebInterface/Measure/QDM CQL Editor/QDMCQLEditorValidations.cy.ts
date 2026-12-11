@@ -177,7 +177,7 @@ let measureCQL_with_Concept_Constructor = 'library ProportionPatient174232550682
     'Code \'B18.1\' from "ICD-10-CM"\n' +
     '} display \'Type B viral hepatitis'
 
-describe('Validate errors/warnings/success messages on CQL editor component on save', () => {
+describe('Validate errors/warnings/success messages on CQL editor component on save', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 

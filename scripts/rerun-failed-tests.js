@@ -16,6 +16,8 @@ const rerunMetadataFile =
   ''
 const browser = process.env.CYPRESS_RERUN_BROWSER || 'chrome'
 const headed = process.env.CYPRESS_RERUN_HEADED !== 'false'
+const parallelThreads = Number(process.env.CYPRESS_RERUN_PARALLEL_THREADS || 1)
+const grepTags = process.env.CYPRESS_RERUN_GREP_TAGS || ''
 
 if (!summaryFile) {
   console.error('Missing failure summary file. Set FAILED_TEST_SUMMARY or pass it as the first argument.')
@@ -111,6 +113,9 @@ function runCypress(specs, extraExpose = {}) {
   for (const [key, value] of Object.entries(extraExpose)) {
     exposePairs.push(`${key}=${value}`)
   }
+  if (grepTags) {
+    exposePairs.push(`grepTags=${grepTags}`, 'grepOmitFiltered=true')
+  }
 
   const args = [
     'cypress',
@@ -134,6 +139,28 @@ function runCypress(specs, extraExpose = {}) {
   console.log(`Running ${specs.length} spec(s):`)
   for (const spec of specs) {
     console.log(`  - ${spec}`)
+  }
+
+  if (parallelThreads > 1) {
+    if (Object.keys(extraExpose).length && !extraExpose.failedTestsBase64) {
+      throw new Error('Parallel reruns support failed-test targeting only.')
+    }
+
+    const parallelArgs = [
+      'cypress-parallel', '-s', 'cy:run:staged-rerun', '-t', String(parallelThreads),
+      '--spec', ...specs, '-p', 'cypress/parallel-reporter-config.json'
+    ]
+    const result = spawnSync(npx, parallelArgs, {
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        NO_COLOR: '1',
+        CYPRESS_STAGE_CONFIG: configFile,
+        CYPRESS_STAGE_TAGS: grepTags,
+        CYPRESS_FAILED_TESTS_BASE64: extraExpose.failedTestsBase64 || ''
+      }
+    })
+    return result.status || 0
   }
 
   const result = spawnSync(npx, args, {

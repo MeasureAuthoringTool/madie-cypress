@@ -45,7 +45,7 @@ const assertShiftedTestCase = (testCaseNumber: number, title: string, expectedDa
     })
 }
 
-describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
+describe('Shift Test Case Dates tests - Qi-Core Measure', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -140,7 +140,7 @@ describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
     })
 })
 
-describe('Shift Test Case Dates tests - Qi-Core Measure', () => {
+describe('Shift Test Case Dates tests - Qi-Core Measure', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

@@ -58,7 +58,7 @@ let measureCQL = 'library CVEpisodeWithStratification version \'0.0.000\'\n' +
     ' where Enc.type in "Preventive Care Services - Established Office Visit, 18 and Up"'
 
 
-describe('Qi Core CQL Functions', () => {
+describe('Qi Core CQL Functions', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -221,7 +221,7 @@ describe('Qi Core CQL Functions', () => {
     })
 })
 
-describe('Qi-Core CQL Functions - Measure ownership Validations', () => {
+describe('Qi-Core CQL Functions - Measure ownership Validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

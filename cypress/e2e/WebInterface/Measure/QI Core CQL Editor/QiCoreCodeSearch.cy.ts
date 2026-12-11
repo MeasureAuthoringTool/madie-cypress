@@ -73,7 +73,7 @@ let measureCQLWithCode =
     'define fluent function "isFinishedEncounter"(Enc Encounter):\n' +
     "   (Enc E where E.status = 'finished') is not null"
 
-describe('Qi Core Code Search fields', () => {
+describe('Qi Core Code Search fields', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         const now = Date.now()
         measureName = 'QiCoreCodeSearch' + now
@@ -342,7 +342,7 @@ describe('Qi Core Code Search fields', () => {
     })
 })
 
-describe('Error Message on Codes tab', () => {
+describe('Error Message on Codes tab', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         const now = Date.now()
         measureName = 'QiCoreCodeSearch' + now
@@ -384,7 +384,7 @@ describe('Error Message on Codes tab', () => {
     })
 })
 
-describe('Edit and Delete Codes from Saved Codes grid', () => {
+describe('Edit and Delete Codes from Saved Codes grid', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         const now = Date.now()
         measureName = 'QiCoreCodeSearch' + now
@@ -513,7 +513,7 @@ describe('Edit and Delete Codes from Saved Codes grid', () => {
     })
 })
 
-describe('Qi-Core Code Search - Measure ownership Validations', () => {
+describe('Qi-Core Code Search - Measure ownership Validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         const now = Date.now()
         measureName = 'QiCoreCodeSearch' + now

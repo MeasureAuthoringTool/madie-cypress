@@ -61,7 +61,7 @@ const assertMeasureGroupHumanReadableContent = (bodyText: string, cqlLibraryName
     )
 }
 
-describe('QI-Core Measure Export', () => {
+describe('QI-Core Measure Export', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {
@@ -190,7 +190,7 @@ describe('QI-Core Measure Export', () => {
     })
 })
 
-describe('QI-Core Measure Export: Validating contents of Human Readable file, before versioning', () => {
+describe('QI-Core Measure Export: Validating contents of Human Readable file, before versioning', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {
@@ -421,7 +421,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, be
     })
 })
 
-describe('QI-Core Measure Export: Validating contents of Human Readable file, after versioning', () => {
+describe('QI-Core Measure Export: Validating contents of Human Readable file, after versioning', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {

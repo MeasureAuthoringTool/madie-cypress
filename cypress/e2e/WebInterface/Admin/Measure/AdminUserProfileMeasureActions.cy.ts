@@ -13,7 +13,7 @@ let profileUser = ''
 let measureName = ''
 let cqlLibraryName = ''
 
-describe('Admin user profile measure actions', () => {
+describe('Admin user profile measure actions', { tags: ['@ui', '@admin'] }, () => {
     beforeEach(() => {
         const uniqueSuffix = Date.now()
         measureName = `AdminProfileActions${uniqueSuffix}`
@@ -121,7 +121,7 @@ describe('Admin user profile measure actions', () => {
     })
 })
 
-describe('Admin user profile unrelated Owned Measure selections', () => {
+describe('Admin user profile unrelated Owned Measure selections', { tags: ['@ui', '@admin'] }, () => {
     let firstMeasureName = ''
     let secondMeasureName = ''
     let firstLibraryName = ''

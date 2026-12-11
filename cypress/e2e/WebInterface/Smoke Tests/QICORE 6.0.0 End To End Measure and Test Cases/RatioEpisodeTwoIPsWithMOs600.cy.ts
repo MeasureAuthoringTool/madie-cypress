@@ -40,7 +40,7 @@ const measureCQL =
     'define function "Numerator Observation"(TheEncounter Encounter):\n' +
     '  Count([MedicationRequest: "Hypoglycemics"])'
 
-describe('Measure Creation and Testing: Ratio Episode Two IPs w/ MOs', () => {
+describe('Measure Creation and Testing: Ratio Episode Two IPs w/ MOs', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

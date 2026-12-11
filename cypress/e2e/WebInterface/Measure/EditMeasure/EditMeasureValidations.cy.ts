@@ -11,7 +11,7 @@ let CqlLibraryName = ''
 const measureCQL = MeasureCQL.ICFCleanTest_CQL
 const acceptedMeasureNameValues = ['(', ')', '<', '>', '%', '#', '&', '-', '/', "'", ':', ',', '%ZZ', '%3', '9%']
 
-describe('Edit Measure Validations', () => {
+describe('Edit Measure Validations', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         measureName = 'TestMeasure' + Date.now() + randValue
         CqlLibraryName = 'MeasureTypeTestLibrary' + Date.now() + randValue
@@ -126,7 +126,7 @@ describe('Edit Measure Validations', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         measureName = 'TestMeasure' + Date.now() + randValue

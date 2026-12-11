@@ -42,7 +42,7 @@ const populations: MeasureGroups = {
     numerator: 'Surgical Absence of Cervix'
 }
 
-describe('Test case list page - Action Center icons for measure owner', () => {
+describe('Test case list page - Action Center icons for measure owner', { tags: '@ui' }, () => {
     let measure = buildMeasure()
 
     beforeEach('Create measure and login', () => {
@@ -133,7 +133,7 @@ describe('Test case list page - Action Center icons for measure owner', () => {
     })
 })
 
-describe('Test case list page - Action Center icons for versioned measure', () => {
+describe('Test case list page - Action Center icons for versioned measure', { tags: '@ui' }, () => {
     let measure = buildMeasure()
 
     beforeEach('Create measure and login', () => {
@@ -204,7 +204,7 @@ describe('Test case list page - Action Center icons for versioned measure', () =
     })
 })
 
-describe('Test case list page - Action Center icons for non-owner', () => {
+describe('Test case list page - Action Center icons for non-owner', { tags: '@ui' }, () => {
     let measure = buildMeasure()
 
     beforeEach('Create measure and login', () => {

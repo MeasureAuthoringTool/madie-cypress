@@ -33,7 +33,7 @@ const { deleteDownloadsFolderBeforeAll } = require('cypress-delete-downloads-fol
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test Cases : Export Test Case', () => {
+describe('QDM Test Cases : Export Test Case', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create Measure, Measure Group, Test case and Log in', () => {
@@ -123,7 +123,7 @@ describe('QDM Test Cases : Export Test Case', () => {
     })
 })
 
-describe('Export Test cases by Non Measure Owner', () => {
+describe('Export Test cases by Non Measure Owner', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create Measure, Measure Group, Test case and log in as non-owner', () => {

@@ -136,7 +136,7 @@ const measureCQL =
     '      where BCGnotGiven.negationRationale in "Unavailability of Bacillus Calmette Guerin for urology care"\n' +
     '  )'
 
-describe('Measure with Negation Rationale', () => {
+describe('Measure with Negation Rationale', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

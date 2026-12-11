@@ -63,7 +63,7 @@ const createTestCaseViaApi = (jsonValue?: string, secondTestCase?: boolean): voi
     )
 }
 
-describe('Create Test Case Validations', () => {
+describe('Create Test Case Validations', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         createMeasureViaApi()
         OktaLogin.Login()
@@ -129,7 +129,7 @@ describe('Create Test Case Validations', () => {
     })
 })
 
-describe('Edit Test Case Validations', () => {
+describe('Edit Test Case Validations', { tags: '@ui' }, () => {
     beforeEach('Create measure, test case, and login', () => {
         createMeasureViaApi()
         createTestCaseViaApi(validTestCaseJson)
@@ -184,7 +184,7 @@ describe('Edit Test Case Validations', () => {
     })
 })
 
-describe('Attempting to create a test case without a title', () => {
+describe('Attempting to create a test case without a title', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         createRatioMeasureViaApi()
         OktaLogin.Login()
@@ -210,7 +210,7 @@ describe('Attempting to create a test case without a title', () => {
     })
 })
 
-describe('Editing a test case without a title', () => {
+describe('Editing a test case without a title', { tags: '@ui' }, () => {
     beforeEach('Create measure, test case, and login', () => {
         createRatioMeasureViaApi()
         createTestCaseViaApi(validTestCaseJson)
@@ -342,7 +342,7 @@ describe('Editing a test case without a title', () => {
     })
 })
 
-describe('Duplicate Test Case Title and Group validations', () => {
+describe('Duplicate Test Case Title and Group validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test case and Login', () => {
         createCohortMeasureViaApi()
         createTestCaseViaApi()
@@ -391,7 +391,7 @@ describe('Duplicate Test Case Title and Group validations', () => {
     })
 })
 
-describe('Edit Duplicate Test Case Title and Group validations', () => {
+describe('Edit Duplicate Test Case Title and Group validations', { tags: '@ui' }, () => {
     beforeEach('Create measure, two test cases, and login', () => {
         createCohortMeasureViaApi()
         createTestCaseViaApi()

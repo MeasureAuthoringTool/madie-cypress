@@ -24,7 +24,7 @@ const measureCQL = QiCore6Cql.cqlCMS1017
 const testCase = TestCaseJson.fromCMS1017NumPass
 let harpUser = ''
 
-describe('Admin API - Reset test case expected values', () => {
+describe('Admin API - Reset test case expected values', { tags: '@service' }, () => {
     afterEach('Clean up', () => {
         return Utilities.deleteVersionedMeasure(measure.name, measure.libraryName).then(() => {
             return Utilities.deleteMeasure(measure.name, measure.libraryName, false, false, 2)

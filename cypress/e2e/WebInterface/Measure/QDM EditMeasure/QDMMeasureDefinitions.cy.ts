@@ -12,7 +12,7 @@ let measureCQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Measure Definition', () => {
+describe('QDM Measure Definition', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, add Cohort group and Login', () => {
 
@@ -58,7 +58,7 @@ describe('QDM Measure Definition', () => {
     })
 })
 
-describe('QDM Measure Definition ownership validation', () => {
+describe('QDM Measure Definition ownership validation', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, add Cohort group and Login', () => {
 

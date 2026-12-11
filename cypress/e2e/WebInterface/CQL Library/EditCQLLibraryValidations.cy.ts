@@ -18,7 +18,7 @@ const openCreatedLibraryFromAllLibraries = (): void => {
     CQLLibrariesPage.searchForLibraryByName(CQLLibraryNameAlt)
 }
 
-describe('Edit CQL Library validations', () => {
+describe('Edit CQL Library validations', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library and Login', () => {
         newCQLLibraryName = createUniqueLibraryName()
 
@@ -147,7 +147,7 @@ describe('Edit CQL Library validations', () => {
     })
 })
 
-describe('CQL Library Validations -- User ownership', () => {
+describe('CQL Library Validations -- User ownership', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         CQLLibraryNameAlt = createUniqueLibraryName()
         CQLLibraryPage.createCQLLibraryAPI(CQLLibraryNameAlt, CQLLibraryPublisherAlt)

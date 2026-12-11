@@ -4,7 +4,7 @@ import { CqlBuilderLookupResponse, TestData } from "../../../Shared/TestData"
 
 const cql = QiCore6Cql.EpisodeWithStrat
 
-describe('CQL Builder Lookups: QI Core', () => {
+describe('CQL Builder Lookups: QI Core', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 

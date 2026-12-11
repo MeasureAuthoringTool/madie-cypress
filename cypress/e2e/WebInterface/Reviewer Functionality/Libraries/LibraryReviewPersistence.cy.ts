@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10151: Enable when LibraryReviewStatus persistence is available in TEST.
-describe.skip('MAT-10151 Library review persistence', () => {
+describe.skip('MAT-10151 Library review persistence', { tags: ['@ui', '@reviewer'] }, () => {
     let ownedFhirLibraryName = ''
     let ownedQdmLibraryName = ''
 

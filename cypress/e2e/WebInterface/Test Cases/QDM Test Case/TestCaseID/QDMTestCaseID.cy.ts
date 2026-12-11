@@ -70,7 +70,7 @@ const versionNumber = '1.0.000'
 
 const saveCqlForTestCaseCoverage = () => TestData.saveMeasureCql(`${qdmTestCaseIdCql}\n`).then(TestData.expectSavedMeasureCql)
 
-describe('QDM Test Case sorting by Test Case number', () => {
+describe('QDM Test Case sorting by Test Case number', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 
@@ -227,7 +227,7 @@ describe('QDM Test Case sorting by Test Case number', () => {
     })
 })
 
-describe('QDM Measure - Test case number on a Draft Measure', () => {
+describe('QDM Measure - Test case number on a Draft Measure', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Test case & Login', () => {
 
@@ -311,7 +311,7 @@ describe('QDM Measure - Test case number on a Draft Measure', () => {
     })
 })
 
-describe('QDM Test Case - Deleting all test cases resets test case counter', () => {
+describe('QDM Test Case - Deleting all test cases resets test case counter', { tags: '@ui' }, () => {
 
     let qdmMeasureName = measureName + timestamp
     let qdmCqlLibraryName = CqlLibraryName + timestamp

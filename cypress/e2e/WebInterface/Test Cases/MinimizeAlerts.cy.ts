@@ -14,7 +14,7 @@ const CqlLibraryName = 'MinimizeAlertsLib' + now
 const errorCql = QiCore6Cql.intentionalErrorCql
 const tc = TestCaseJson.fromCMS1272Strata1
 
-describe('Minimize Alerts - Measure with a CQL error', () => {
+describe('Minimize Alerts - Measure with a CQL error', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: errorCql
@@ -112,7 +112,7 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
     })
 })
 
-describe('Minimize Alerts - Non-owner can also minimize to review the test cases', () => {
+describe('Minimize Alerts - Non-owner can also minimize to review the test cases', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: errorCql

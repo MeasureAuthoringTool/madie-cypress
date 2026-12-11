@@ -20,7 +20,7 @@ const testCase: TestCase = {
 const qiCoreMeasureCQL = MeasureCQL.QiCoreCQLSDE.replace('QiCoreCQLLibrary1739988331418', measureName)
 const testCaseLizzyHealth = TestCaseJson.TestCaseJson_Valid_not_Lizzy_Health
 
-describe('QiCore Test Cases : RAV Sub tab validations', () => {
+describe('QiCore Test Cases : RAV Sub tab validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Measure Group, Test case and Log in', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, qiCoreMeasureCQL)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(

@@ -43,7 +43,7 @@ function generateMeasureCQLWithErrors(libraryName: string): string {
     )
 }
 
-describe('Measure Versioning validations', () => {
+describe('Measure Versioning validations', { tags: '@ui' }, () => {
     let newCqlLibraryName = ''
 
     beforeEach('Create Measure and Login', () => {
@@ -122,7 +122,7 @@ describe('Measure Versioning validations', () => {
     })
 })
 
-describe('Measure Versioning when the measure has test case with errors', () => {
+describe('Measure Versioning when the measure has test case with errors', { tags: '@ui' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -222,7 +222,7 @@ describe('Measure Versioning when the measure has test case with errors', () => 
     })
 })
 
-describe('Create Test case for Qi Core Versioned Measure', () => {
+describe('Create Test case for Qi Core Versioned Measure', { tags: '@ui' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -274,7 +274,7 @@ describe('Create Test case for Qi Core Versioned Measure', () => {
     })
 })
 
-describe('Edit and Delete Test case for Qi Core Versioned Measure', () => {
+describe('Edit and Delete Test case for Qi Core Versioned Measure', { tags: '@ui' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -338,7 +338,7 @@ describe('Edit and Delete Test case for Qi Core Versioned Measure', () => {
     })
 })
 
-describe('Non Measure owner unable to create Version', () => {
+describe('Non Measure owner unable to create Version', { tags: '@ui' }, () => {
     before('Create Measure with regular user and Login as Alt user', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         let newMeasureName = 'VersionValidationsE' + Date.now() + randValue

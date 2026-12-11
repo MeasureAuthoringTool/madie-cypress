@@ -19,7 +19,7 @@ let CqlLibraryName = 'QDMShiftDatesLib' + now
 
 const measureData: CreateMeasureOptions = {}
 
-describe('MADiE Shift Test Case Dates tests for QDM Measure', () => {
+describe('MADiE Shift Test Case Dates tests for QDM Measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure, test cases and Login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

@@ -12,7 +12,7 @@ let measureName = 'MeasureGroupTabs' + now
 let CqlLibraryName = 'MeasureGroupTabsLib' + now
 let measureCQL = MeasureCQL.SBTEST_CQL.replace('SimpleFhirLibrary', measureName)
 
-describe('Validating Population tabs', () => {
+describe('Validating Population tabs', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -297,7 +297,7 @@ describe('Validating Population tabs', () => {
     })
 })
 
-describe('Validating Reporting tabs', () => {
+describe('Validating Reporting tabs', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -435,7 +435,7 @@ describe('Validating Reporting tabs', () => {
     })
 })
 
-describe('Supplemental data elements and Risk Adjustment variables on Measure group page', () => {
+describe('Supplemental data elements and Risk Adjustment variables on Measure group page', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, Measure Group and login', () => {
 

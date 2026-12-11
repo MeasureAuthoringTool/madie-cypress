@@ -10,7 +10,7 @@ import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
 const libraryName = 'MinimizeAlertsLib' + Date.now()
 const errorCql = QiCore6Cql.intentionalErrorCql
 
-describe('Minimize Alerts - Library with a CQL error', () => {
+describe('Minimize Alerts - Library with a CQL error', { tags: '@ui' }, () => {
     beforeEach('Create Library and Login', () => {
         CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore6, { cql: errorCql })
         OktaLogin.SessionLogin()
@@ -68,7 +68,7 @@ describe('Minimize Alerts - Library with a CQL error', () => {
     })
 })
 
-describe('Minimize Alerts - Non-owner can also minimize to review the Library', () => {
+describe('Minimize Alerts - Non-owner can also minimize to review the Library', { tags: '@ui' }, () => {
     beforeEach('Create Library and Login', () => {
         CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore6, { cql: errorCql })
         OktaLogin.Login()

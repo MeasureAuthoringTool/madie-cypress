@@ -1,6 +1,6 @@
 # Staged Cypress CI and tagging scope
 
-Status: proposal; no implementation or Jenkins configuration changed by this document.
+Status: inventory baseline, grep registration, complete service/UI lane migration with a strict coverage audit, clear admin/reviewer resource tags, a DEV pilot, and a full staged DEV selection with phase-local retries are implemented. Full resource classification, reviewer re-enablement, cross-job coordination, and production rollout remain proposed.
 
 ## Goal and acceptance criteria
 
@@ -12,7 +12,8 @@ The reported HTTP 429s occur when service tests run in parallel. This is the ope
 
 - The active CI definition is the root `Jenkinsfile`. GitHub workflows in this repository do not run the Cypress regression. Jenkins presents a long `TEST_SCRIPT` choice list and `MANUAL_SPEC_LIST`; there is no staged-regression choice today.
 - `test:all:services:tests` runs `cypress/e2e/Services/**/*.cy.ts` in one Cypress process. `test:all:ui:tests` runs `WebInterface` serially. `cy:parallel:test:all:tests` gives **all** `cypress/e2e/**/*.cy.ts` files to `cypress-parallel -t 3`, including service specs. Existing three-worker UI-only choices cover smoke or Section 508 subsets, not all UI specs.
-- Current discovery is by path, not tags. `@cypress/grep` is absent from `package.json`, the lockfile, `cypress.config.ts`, and support registration. The spec inventory currently includes 39 `Services` and 292 `WebInterface` `.cy.ts` files. `cypress/lighthouse/lighthouse.cy.ts` sits outside both directories and needs an explicit inclusion or exclusion decision before the coverage gate is enabled.
+- Lane migration is complete for all `Services` and `WebInterface` specs. `cypress/lighthouse/lighthouse.cy.ts` is explicitly tagged `@staged-excluded`: it remains outside the standard staged regression because the existing regression selection does not include that out-of-tree suite. The strict audit accepts this explicit exclusion and will still fail any untagged runnable test.
+- Run `npm run ci:staged:tag-audit` during migration to report missing, duplicate, or path-inconsistent lane tags. Use its `--strict` mode only after all included specs are tagged; it then becomes the staged preflight gate.
 - `cypress.config.ts` registers local tasks and returns the environment-specific config from `cypress/plugins/index.js`. The new grep node plugin must be composed with that returned config and proven with `npm run compile` and a focused run; do not replace the existing plugin return or task setup.
 - The Cypress support entry point reserves one primary **and one alternate** user for each spec, even if the spec does not use the alternate. Each pool has three slots. The file locks in `cypress/plugins/` coordinate processes that share this workspace. Reviewer reservation uses the primary lock file for `harpUser2` or reviewer-only `harpUser4`; reviewer suites must release their reservation. Admin credentials are shared and have no equivalent account lock.
 - The initial Jenkins run is wrapped in `catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE')`. Its separate rerun stage may rerun failed specs twice, and the `post` block sets the final result from failure summaries. `scripts/resolve-spec-list.js` extracts spec lists from `--spec` or `-d` script arguments, so a composite npm script will not automatically produce a correct planned-spec list. Existing failure extraction and rerun scripts are not stage-aware.
@@ -20,12 +21,16 @@ The reported HTTP 429s occur when service tests run in parallel. This is the ope
 
 ## Execution design
 
-Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, TEST config, timeout wrapper, and `cypress-parallel` reporter integration. Make a new standard Jenkins parameter choice such as `test:staged:service-then-ui`; route it to dedicated Jenkins stages rather than `npm run "$TEST_SCRIPT"`. Keep the existing targeted choices available during migration. Set the staged choice as the default once validated; simplify the rest of the dropdown in a later, separate change.
+Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, timeout wrapper, and `cypress-parallel` reporter integration. The temporary pilot is selected with `test:staged:service-then-ui`, defaults to DEV, and uses an explicit 12-spec manifest: eight serial service specs, three ordinary UI specs across three workers, and one serial admin spec.
+
+`test:staged:full` derives its manifest from the checked-in lane and resource tags: one serial service phase, a three-worker ordinary UI phase, and a serial admin phase. Reviewer and `@exclusive` specs are intentionally held out of this command until the known reviewer DEV failure is corrected and the constrained reviewer phase is validated. The generated staged summary records the held-out count. Keep the existing targeted choices available during migration. Set the staged choice as the default only after the full selection and later reviewer phase have been validated.
+
+Use the Jenkins `build:container-only` selection when a branch change needs to publish a new Cypress image before its test command is available in the job UI. It always rebuilds and pushes the image, skips all test and report stages, and posts a build-only result. `BUILD_CONTAINER` is ignored for that selection.
 
 | Step | Selection | Workers | Gate |
 | --- | --- | ---: | --- |
 | Preflight | Validate tag coverage, account capacity, environment, and planned spec manifest | 1 | Stop on missing, duplicate, or conflicting routing. |
-| Service | Eligible `@service` specs, including a service smoke tag if present | 1 | Finish required tests and any approved service-only rerun before UI. Preserve nonzero exit and failed/missing-spec status. |
+| Service | Eligible `@service` specs, including a service smoke tag if present | 1 | Finish required tests and any approved service-only rerun before UI. Preserve failed/missing-spec status while continuing to later phases until fail-fast is enabled. |
 | UI ordinary | Eligible `@ui` specs that can share the normal account pools | 3 | Run only after service succeeds; fail on missing/failed specs. |
 | UI constrained | Reviewer, shared-admin, or truly exclusive UI specs identified during audit | 1 | Run after the ordinary UI collection, or in an independently guarded lane after service. Count them as part of the complete UI suite. |
 | Reporting | Stage-specific initial, rerun, manifest, and artifact files | 1 | Final result reflects every stage and runner exit code. |
@@ -58,11 +63,11 @@ stage('Stage 2: UI') {
 }
 ```
 
-Implement both stages under the existing prepared Docker environment. The Stage 1 gate must explicitly account for the current `catchError` and rerun behavior: either finish service-only reruns inside Stage 1 before deciding success, or make the first service failure fail Stage 1 immediately. The latter is the safest first rollout. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate. Keep report paths and planned spec manifests distinct by stage; do not clean Stage 1 results before archiving them.
+The staged runner uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts. Until fail-fast is explicitly enabled, phases remain sequential but later UI phases still run after an earlier phase fails; the overall build fails after all phases complete. The legacy global Jenkins rerun stage is skipped for every `test:staged:*` selection. Do not let the current global rerun or `post` summary turn a failed or incomplete phase into a successful build.
 
 ## Tag contract and selection
 
-Use `@cypress/grep` as the proposed tag implementation. Each runnable test inherits **exactly one** execution lane, `@service` or `@ui`. `@smoke` is optional cadence metadata; it does not replace an execution lane. Account/resource tags can be `@reviewer`, `@admin`, and `@exclusive` after auditing the actual scenarios. An optional `@pair` describes a test that switches to the alternate user; it does not assign a particular account or worker. Never tag with `@worker1` or a specific HARP account because allocation is dynamic.
+Use `@cypress/grep` as the proposed tag implementation. Each runnable staged test inherits **exactly one** execution lane, `@service` or `@ui`. A test deliberately outside staged regression must use `@staged-excluded` and have an explicit scope decision. `@smoke` is optional cadence metadata; it does not replace an execution lane. Account/resource tags can be `@reviewer`, `@admin`, and `@exclusive` after auditing the actual scenarios. Functionality tags describe the product area for targeted runs and reporting; they do not change worker routing. An optional `@pair` describes a test that switches to the alternate user; it does not assign a particular account or worker. Never tag with `@worker1` or a specific HARP account because allocation is dynamic.
 
 Prefer lane tags on a top-level `describe` when all nested tests share the lane, and test-level tags for a mixed suite. Use arrays for multiple tags, for example `tags: ['@ui', '@smoke']`. Classify by the behavior under test: UI specs may call APIs for setup and still belong to `@ui`; service specs belong to `@service` only when they test service behavior. Do not move tests between lanes solely to improve runtime.
 
@@ -75,10 +80,11 @@ Treat `grepFilterSpecs=true` as an optimization only after proving it does not o
 ### Smoke eligibility and feature coverage
 
 `@smoke` identifies a compact, high-signal release-health collection; it does
-not identify every test currently located in a `Smoke Tests` directory. Tests
-without `@smoke` remain required in their `@service` or `@ui` regression lane.
-Do not remove or weaken regression coverage merely because a test is not a
-smoke candidate.
+not identify every test currently located in a `Smoke Tests` directory. It runs
+as its own UI phase. The later full UI-regression phase explicitly excludes
+`@smoke` so the same test is not executed twice; complete coverage is the union
+of the smoke and non-smoke UI selections. Do not remove or weaken regression
+coverage merely because a test is not a smoke candidate.
 
 Apply `@smoke` only to a stable happy-path workflow whose failure means the
 deployed product is not fundamentally usable. A smoke test should prove a
@@ -130,11 +136,11 @@ The UI worker sketch selects all `@ui` tests. Before enabling it, use the manife
 
 ## Implementation slices and proof
 
-1. **Inventory and baseline.** List all service, UI, and out-of-tree specs; classify account requirements and known shared-state tests. Capture present spec/test counts, Jenkins parameter use, baseline reports, and 429 response evidence. Decide whether `cypress/lighthouse/lighthouse.cy.ts` belongs in the staged run. Identify any other jobs targeting TEST or applying reset data.
+1. **Inventory and baseline.** List all service, UI, and out-of-tree specs; classify account requirements and known shared-state tests. Capture present spec/test counts, Jenkins parameter use, baseline reports, and 429 response evidence. Lighthouse is explicitly excluded from staged regression. Identify any other jobs targeting TEST or applying reset data.
 2. **Tag infrastructure.** Add the pinned `@cypress/grep` dependency and lockfile, register it with the existing config/support paths, and add a tag coverage audit. Prove a small service, ordinary UI, alternate-user, reviewer, and admin sample with no test-behavior changes. Check interaction with `failedTestFilter.ts` before enabling staged reruns.
 3. **Tag migration.** Apply `@service` and `@ui` to all included tests. Add `@smoke` and account/resource tags only where verified. Make the manifest audit pass with zero omissions and zero double-lane tests. Run the ordinary UI collection only after constrained specs are excluded by explicit manifest/spec selection.
-4. **Jenkins staged route.** Add one standard dropdown choice and a new branch in `Jenkinsfile`. Service runs in one process; a strict service result gates the three-worker UI stage. Keep existing manual/targeted commands working. Implement separate stage result files, artifact archive, and missing-spec checks. Avoid broad `cy:parallel:test:all:tests` in the new route.
-5. **Retry integration.** First rollout may fail fast on initial service failure. If retaining retries, make them stage-local and account for runner errors and missing specs. Never allow UI to start when service initially failed unless the team explicitly chooses service reruns as an accepted gate. Keep reviewer/admin/exclusive reruns in their serial lane.
+4. **Jenkins staged route.** Add one standard dropdown choice and a new branch in `Jenkinsfile`. Service runs in one process before the three-worker UI stage; preserve every phase result and fail the build only after all phases complete until fail-fast is enabled. Keep existing manual/targeted commands working. Implement separate stage result files, artifact archive, and missing-spec checks. Avoid broad `cy:parallel:test:all:tests` in the new route.
+5. **Retry integration.** The pilot retains two phase-local retry attempts. Never allow UI to start when service still fails after its accepted retries. Keep reviewer/admin/exclusive reruns in their serial lane.
 6. **Validation and rollout.** Run `npm run compile`, `npm run quality:no-focused-tests`, and `git diff --check`; verify tag audit and manifest checks. Run representative focused specs, one complete serial service stage, and one three-worker UI smoke pilot in TEST. Then run the complete staged selection and compare planned vs executed tests, account allocation logs, 429 responses, artifacts, and Jenkins result. Update stable guidelines only after the behavior is proven.
 
 ## Out of scope for this slice
@@ -143,7 +149,6 @@ Changing test assertions or UI/service behavior, rewriting login/session helpers
 
 ## Known decisions to resolve during inventory
 
-- Whether the existing Jenkins policy should accept a service rerun as a pass, or require the first serial run to pass. The initial implementation should fail fast until that policy is explicit.
-- Whether Lighthouse and any future out-of-tree specs belong in the standard regression.
+- Whether any future out-of-tree spec should join staged regression or use `@staged-excluded`.
 - Which exact reviewer/admin/shared-state specs need the constrained serial lane; tag names alone cannot prove isolation.
 - Whether a Jenkins lockable resource is already available for the shared TEST environment; if not, use the team's existing cross-job coordination mechanism before concurrent TEST jobs are allowed.

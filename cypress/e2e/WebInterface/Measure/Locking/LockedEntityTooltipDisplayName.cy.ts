@@ -49,7 +49,7 @@ const openUnlockedSecondTestCaseInView = (): void => {
     TestCasesPage.clickEditforCreatedTestCase(true)
 }
 
-describe('Locked Measure, Library, and Test Case tooltips display user name', () => {
+describe('Locked Measure, Library, and Test Case tooltips display user name', { tags: '@ui' }, () => {
     beforeEach(() => {
         harpUserALT = OktaLogin.getUser(true)
         qicoreMeasureName = `LockTooltipMeasure${Date.now()}`

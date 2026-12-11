@@ -11,7 +11,7 @@ import { Utilities } from '../../../Shared/Utilities'
 
 const reportingTimingUrl = 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-reportingTiming'
 
-describe('Reporting Timing measure bundle extension', () => {
+describe('Reporting Timing measure bundle extension', { tags: '@service' }, () => {
     const measureName = `ReportingTimingBundle${Date.now()}`
     const cqlLibraryName = `ReportingTimingBundleLibrary${Date.now()}`
 

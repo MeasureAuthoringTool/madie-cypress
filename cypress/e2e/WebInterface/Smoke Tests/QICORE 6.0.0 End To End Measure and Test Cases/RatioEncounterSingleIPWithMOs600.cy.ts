@@ -25,7 +25,7 @@ const opts: CreateMeasureOptions = {
 }
 
 // covers both RatioEpisodeSingleIPNoMO and RatioEpisodeTwoIPsWithMOs
-describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', () => {
+describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
         MeasureGroupPage.CreateRatioMeasureGroupAPI(

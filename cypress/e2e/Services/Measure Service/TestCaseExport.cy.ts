@@ -49,7 +49,7 @@ const expectSuccessfulExport = (testCaseNumbers: number[] = [0]): void => {
     })
 }
 
-describe('QI-Core Single Test Case Export', () => {
+describe('QI-Core Single Test Case Export', { tags: '@service' }, () => {
     beforeEach('Create measure, test case, login, and make an edit to the test case', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
@@ -73,7 +73,7 @@ describe('QI-Core Single Test Case Export', () => {
     })
 })
 
-describe('QI-Core Multiple Test Case Export', () => {
+describe('QI-Core Multiple Test Case Export', { tags: '@service' }, () => {
     beforeEach('Create measure, test case, login, and make an edit to the test cases', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)

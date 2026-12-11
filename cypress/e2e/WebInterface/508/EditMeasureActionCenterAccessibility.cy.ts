@@ -179,7 +179,7 @@ const openReviewerScenarioMeasure = () => {
 }
 
 const testActionCenterAccessibility = (measureState: MeasureState) => {
-    describe(`${measureState} edit-measure action center accessibility`, () => {
+    describe(`${measureState} edit-measure action center accessibility`, { tags: '@ui' }, () => {
         before(`Create a scenario-owned ${measureState} measure`, () => createScenarioMeasure(measureState))
 
         beforeEach(`Open the ${measureState} measure on the edit page`, () => openScenarioMeasure())
@@ -236,7 +236,7 @@ const testActionCenterAccessibility = (measureState: MeasureState) => {
 }
 
 // Reviewer functionality is not available in TEST.
-describe.skip('reviewer edit-measure action center accessibility', () => {
+describe.skip('reviewer edit-measure action center accessibility', { tags: ['@ui', '@reviewer'] }, () => {
     beforeEach('Create, assign, and open a reviewer-owned draft measure', () => openReviewerScenarioMeasure())
 
     afterEach('Delete the reviewer-assigned measure and release the reviewer user', () => {

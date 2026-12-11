@@ -18,7 +18,7 @@ const testCase: TestCase = {
     group: 'SBTestSeries',
 }
 
-describe('QDM Test Cases : RAV Sub tab validations', () => {
+describe('QDM Test Cases : RAV Sub tab validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Measure Group, Test case and Log in', () => {
         const createMeasure: CreateMeasureOptions = {
             ecqmTitle: measureName,

@@ -126,7 +126,7 @@ const qdmTestCaseListBody = (count = 3): Record<string, unknown>[] => {
     }))
 }
 
-describe('Test Case population values based on Measure Group population definitions', () => {
+describe('Test Case population values based on Measure Group population definitions', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and measure group', () => {
 
@@ -195,7 +195,7 @@ describe('Test Case population values based on Measure Group population definiti
     })
 })
 
-describe('Measure Service: Test Case Endpoints: Create and Edit', () => {
+describe('Measure Service: Test Case Endpoints: Create and Edit', { tags: '@service' }, () => {
 
     let randValue = (Math.floor((Math.random() * 2000) + 3))
     let cqlLibraryNameDeux = cqlLibraryName + randValue + 2
@@ -276,7 +276,7 @@ describe('Measure Service: Test Case Endpoints: Create and Edit', () => {
     })
 })
 
-describe('Measure Service: Test Case Endpoints: Validations', () => {
+describe('Measure Service: Test Case Endpoints: Validations', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -373,7 +373,7 @@ describe('Measure Service: Test Case Endpoints: Validations', () => {
     })
 })
 
-describe('Measure Service: Test Case Endpoints: Attempt to edit when user is not owner', () => {
+describe('Measure Service: Test Case Endpoints: Attempt to edit when user is not owner', { tags: '@service' }, () => {
     let randValue = (Math.floor((Math.random() * 2000) + 3))
     let cqlLibraryNameDeux = cqlLibraryName + randValue + 2
     let newTCJson = TestCaseJson.QDMTestCaseJson_for_update
@@ -424,7 +424,7 @@ describe('Measure Service: Test Case Endpoints: Attempt to edit when user is not
     })
 })
 
-describe('Measure Service: Removed test case import endpoint', () => {
+describe('Measure Service: Removed test case import endpoint', { tags: '@service' }, () => {
     beforeEach('Create Measure and measure group', () => {
 
         let randTCNameValue = (Math.floor((Math.random() * 2000) + 3))

@@ -13,7 +13,7 @@ let CQLLibraryName = ''
 let updatedCQLLibraryName = ''
 const validCql = LibraryCQL.validCQL4QICORELib
 
-describe('Unshare CQL Library using Action Center buttons', () => {
+describe('Unshare CQL Library using Action Center buttons', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'UnshareLibrary' + Date.now()
 
@@ -180,7 +180,7 @@ describe('Unshare CQL Library using Action Center buttons', () => {
     })
 })
 
-describe('Unshare CQL Library using Action Center buttons - Multiple instances', () => {
+describe('Unshare CQL Library using Action Center buttons - Multiple instances', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'UnshareLibrary' + Date.now()
         updatedCQLLibraryName = 'SpecialUnshare' + Date.now()

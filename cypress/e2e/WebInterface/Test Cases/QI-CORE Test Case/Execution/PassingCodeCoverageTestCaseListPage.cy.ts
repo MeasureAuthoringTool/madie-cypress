@@ -31,7 +31,7 @@ const makeTestCaseExecutable = (secondTestCase = false): void => {
     TestCasesPage.openTestCasesTab(TestCasesPage.testCaseListPassingPercTab)
 }
 
-describe('Code Coverage Highlighting', () => {
+describe('Code Coverage Highlighting', { tags: '@ui' }, () => {
     beforeEach('Create Measure', function () {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(

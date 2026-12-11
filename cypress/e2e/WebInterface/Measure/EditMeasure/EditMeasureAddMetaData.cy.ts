@@ -17,7 +17,7 @@ let newMeasureName = ''
 const measureCql = QiCore6Cql.cqlCMS125
 let harpUserALT = ''
 
-describe('Edit Measure: Add Meta Data', () => {
+describe('Edit Measure: Add Meta Data', { tags: '@ui' }, () => {
 
     before('Create Measure', () => {
 
@@ -261,7 +261,7 @@ describe('Edit Measure: Add Meta Data', () => {
     })
 })
 
-describe('Verify Measure Id and Version Id', () => {
+describe('Verify Measure Id and Version Id', { tags: '@ui' }, () => {
 
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue + 5
@@ -294,7 +294,7 @@ describe('Verify Measure Id and Version Id', () => {
     })
 })
 
-describe('Generate CMS ID for QI-Core Measure', () => {
+describe('Generate CMS ID for QI-Core Measure', { tags: '@ui' }, () => {
 
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue + 6
@@ -340,7 +340,7 @@ describe('Generate CMS ID for QI-Core Measure', () => {
     })
 })
 
-describe('Generate CMS ID for QDM Measure', () => {
+describe('Generate CMS ID for QDM Measure', { tags: '@ui' }, () => {
 
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue + 9
@@ -390,7 +390,7 @@ describe('Generate CMS ID for QDM Measure', () => {
     })
 })
 
-describe('Generate CMS ID - Non Measure and Shared Measure Owner validations', () => {
+describe('Generate CMS ID - Non Measure and Shared Measure Owner validations', { tags: '@ui' }, () => {
 
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue + 8

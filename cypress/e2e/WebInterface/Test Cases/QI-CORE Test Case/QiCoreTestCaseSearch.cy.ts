@@ -21,7 +21,7 @@ let testCaseTitle2nd = 'Second TC - Title for Auto Test'
 let testCaseDescription2nd = 'SecondTC-DENOMFail' + Date.now()
 let testCaseSeries2nd = 'SecondTC-SBTestSeries'
 
-describe('Non Boolean Population Basis Expected values', () => {
+describe('Non Boolean Population Basis Expected values', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(
             measureName,

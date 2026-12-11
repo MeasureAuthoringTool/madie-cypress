@@ -7,7 +7,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 import { MadieObject, Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile library View and Edit navigation', () => {
+describe('Admin user profile library View and Edit navigation', { tags: ['@ui', '@admin'] }, () => {
     let libraryName = ''
     let libraryOwner = ''
     let sharedProfileUser = ''
