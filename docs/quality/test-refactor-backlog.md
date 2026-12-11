@@ -231,7 +231,7 @@ Largest current concentrations:
 - Repeated full `OktaLogin.Login()` calls in UI specs that do not validate authentication or switch users. `DeleteCQLLibrary.cy.ts` confirmed the session-cached path is applicable; audit other candidates individually.
 - Import, highlighting, and editor specs with forced interactions.
 - Remaining service-tail fixture plumbing.
-- The approved temporary global exception suppression in `cypress/support/e2e.ts`; it remains excluded from the audit and should be removed only after the product cancellation exception is resolved.
+- The approved temporary global exception handler; it remains excluded from the audit and should be removed only after the product cancellation exception is resolved.
 
 ## Completed Priority
 
