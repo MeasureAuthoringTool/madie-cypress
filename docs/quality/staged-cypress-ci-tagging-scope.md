@@ -30,7 +30,7 @@ Use the Jenkins `build:container-only` selection when a branch change needs to p
 | Step | Selection | Workers | Gate |
 | --- | --- | ---: | --- |
 | Preflight | Validate tag coverage, account capacity, environment, and planned spec manifest | 1 | Stop on missing, duplicate, or conflicting routing. |
-| Service | Eligible `@service` specs, including a service smoke tag if present | 1 | Finish required tests and any approved service-only rerun before UI. Preserve nonzero exit and failed/missing-spec status. |
+| Service | Eligible `@service` specs, including a service smoke tag if present | 1 | Finish required tests and any approved service-only rerun before UI. Preserve failed/missing-spec status while continuing to later phases until fail-fast is enabled. |
 | UI ordinary | Eligible `@ui` specs that can share the normal account pools | 3 | Run only after service succeeds; fail on missing/failed specs. |
 | UI constrained | Reviewer, shared-admin, or truly exclusive UI specs identified during audit | 1 | Run after the ordinary UI collection, or in an independently guarded lane after service. Count them as part of the complete UI suite. |
 | Reporting | Stage-specific initial, rerun, manifest, and artifact files | 1 | Final result reflects every stage and runner exit code. |
@@ -63,7 +63,7 @@ stage('Stage 2: UI') {
 }
 ```
 
-The staged runner uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts; service must pass after those attempts before UI starts. The legacy global Jenkins rerun stage is skipped for every `test:staged:*` selection. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate.
+The staged runner uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts. Until fail-fast is explicitly enabled, phases remain sequential but later UI phases still run after an earlier phase fails; the overall build fails after all phases complete. The legacy global Jenkins rerun stage is skipped for every `test:staged:*` selection. Do not let the current global rerun or `post` summary turn a failed or incomplete phase into a successful build.
 
 ## Tag contract and selection
 
@@ -139,7 +139,7 @@ The UI worker sketch selects all `@ui` tests. Before enabling it, use the manife
 1. **Inventory and baseline.** List all service, UI, and out-of-tree specs; classify account requirements and known shared-state tests. Capture present spec/test counts, Jenkins parameter use, baseline reports, and 429 response evidence. Lighthouse is explicitly excluded from staged regression. Identify any other jobs targeting TEST or applying reset data.
 2. **Tag infrastructure.** Add the pinned `@cypress/grep` dependency and lockfile, register it with the existing config/support paths, and add a tag coverage audit. Prove a small service, ordinary UI, alternate-user, reviewer, and admin sample with no test-behavior changes. Check interaction with `failedTestFilter.ts` before enabling staged reruns.
 3. **Tag migration.** Apply `@service` and `@ui` to all included tests. Add `@smoke` and account/resource tags only where verified. Make the manifest audit pass with zero omissions and zero double-lane tests. Run the ordinary UI collection only after constrained specs are excluded by explicit manifest/spec selection.
-4. **Jenkins staged route.** Add one standard dropdown choice and a new branch in `Jenkinsfile`. Service runs in one process; a strict service result gates the three-worker UI stage. Keep existing manual/targeted commands working. Implement separate stage result files, artifact archive, and missing-spec checks. Avoid broad `cy:parallel:test:all:tests` in the new route.
+4. **Jenkins staged route.** Add one standard dropdown choice and a new branch in `Jenkinsfile`. Service runs in one process before the three-worker UI stage; preserve every phase result and fail the build only after all phases complete until fail-fast is enabled. Keep existing manual/targeted commands working. Implement separate stage result files, artifact archive, and missing-spec checks. Avoid broad `cy:parallel:test:all:tests` in the new route.
 5. **Retry integration.** The pilot retains two phase-local retry attempts. Never allow UI to start when service still fails after its accepted retries. Keep reviewer/admin/exclusive reruns in their serial lane.
 6. **Validation and rollout.** Run `npm run compile`, `npm run quality:no-focused-tests`, and `git diff --check`; verify tag audit and manifest checks. Run representative focused specs, one complete serial service stage, and one three-worker UI smoke pilot in TEST. Then run the complete staged selection and compare planned vs executed tests, account allocation logs, 429 responses, artifacts, and Jenkins result. Update stable guidelines only after the behavior is proven.
 

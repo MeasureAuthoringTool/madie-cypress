@@ -187,9 +187,13 @@ for (const phase of phases) {
   outcomes.push(outcome)
   writeStagedSummary(outcomes)
   if (!outcome.passed) {
-    console.error(`Staged CI stopped: ${phase.name} did not pass after its phase-local retries.`)
-    process.exit(1)
+    console.error(`Staged CI continuing: ${phase.name} did not pass after its phase-local retries.`)
   }
+}
+
+if (outcomes.some((outcome) => !outcome.passed)) {
+  console.error(`Staged CI ${manifestName} completed with failed phase(s).`)
+  process.exit(1)
 }
 
 console.log(`Staged CI ${manifestName} completed successfully.`)
