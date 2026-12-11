@@ -187,6 +187,10 @@ pipeline {
         // Initial failures list and human-readable failure details
         sh '''
           cd "$WORKSPACE"
+          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+            echo "Staged CI writes phase-local failure details; skipping legacy combined failure extraction."
+            exit 0
+          fi
           PLANNED_SPECS_FILE="$WORKSPACE/planned-specs-$BUILD_NUMBER.txt" \
           node scripts/extract-failure-details.js \
             "$WORKSPACE/failures-$BUILD_NUMBER.txt" \
@@ -198,6 +202,11 @@ pipeline {
         // Initial per-run Mochawesome bundle
         sh '''
           cd "$WORKSPACE"
+          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+            echo "Staged CI archives a Mochawesome bundle per phase; skipping the legacy combined bundle."
+            : > "$WORKSPACE/mochawesome-initial-$BUILD_NUMBER.tar.gz"
+            exit 0
+          fi
           if ls "$WORKSPACE"/cypress/results/*.json >/dev/null 2>&1; then
             npm run combine:reports
             npm run generateOne:report
@@ -391,6 +400,7 @@ pipeline {
     }
 
     stage('Reports') {
+      when { expression { params.TEST_SCRIPT != 'test:staged:service-then-ui' } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -454,6 +464,9 @@ pipeline {
           String urlDetailsR1   = "${env.BUILD_URL}artifact/failure-details-rerun1-${bn}.html"
           String urlDetailsR2   = "${env.BUILD_URL}artifact/failure-details-rerun2-${bn}.html"
           String urlTrend       = "${env.BUILD_URL}artifact/failure-trend-${bn}.md"
+          String initialReportLabel = 'initial'
+          String rerun1ReportLabel = 'rerun1'
+          String rerun2ReportLabel = 'rerun2'
           String normalizedSummary = ''
 
           if (fileExists(slackSummaryPath)) {
@@ -491,6 +504,16 @@ pipeline {
             outcome = stagedPassed ?
               '✅ All staged phases passed.' :
               '❌ A staged phase failed, was incomplete, or did not produce an outcome file.'
+            normalizedSummary = 'Phase-local Mochawesome reports, failure details, retry metadata, and outcomes are available under artifacts/staged-ci/.'
+            urlInit = "${env.BUILD_URL}artifact/artifacts/staged-ci/service/initial/mochawesome-report/index.html"
+            urlR1 = "${env.BUILD_URL}artifact/artifacts/staged-ci/ui/initial/mochawesome-report/index.html"
+            urlR2 = "${env.BUILD_URL}artifact/artifacts/staged-ci/constrained-ui/initial/mochawesome-report/index.html"
+            urlDetailsInit = "${env.BUILD_URL}artifact/artifacts/staged-ci/service/initial/failure-details.html"
+            urlDetailsR1 = "${env.BUILD_URL}artifact/artifacts/staged-ci/ui/initial/failure-details.html"
+            urlDetailsR2 = "${env.BUILD_URL}artifact/artifacts/staged-ci/constrained-ui/initial/failure-details.html"
+            initialReportLabel = 'service'
+            rerun1ReportLabel = 'ordinary UI'
+            rerun2ReportLabel = 'constrained UI'
           }
 
           String msg = """\
@@ -505,14 +528,14 @@ Counts:
 ${normalizedSummary ? normalizedSummary + "\n" : ""}
 
 Reports:
-• initial: ${urlInit}
-• rerun1 : ${urlR1}
-• rerun2 : ${urlR2}
+• ${initialReportLabel}: ${urlInit}
+• ${rerun1ReportLabel}: ${urlR1}
+• ${rerun2ReportLabel}: ${urlR2}
 
 Failure details:
-• initial: ${urlDetailsInit}
-• rerun1 : ${urlDetailsR1}
-• rerun2 : ${urlDetailsR2}
+• ${initialReportLabel}: ${urlDetailsInit}
+• ${rerun1ReportLabel}: ${urlDetailsR1}
+• ${rerun2ReportLabel}: ${urlDetailsR2}
 
 Failure trend:
 • summary: ${urlTrend}
