@@ -48,23 +48,8 @@ describe('MADiE Shift Test Case Dates tests for QDM Measure', () => {
         MeasuresPage.actionCenter('edit')
 
         // add SDE to test case coverage
-        cy.wait(2000)
-        cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
-        cy.get(EditMeasurePage.measureGroupsTab).click()
-        cy.wait(2000)
-        cy.get(MeasureGroupPage.leftPanelSupplementalDataTab).click()
-        cy.get(MeasureGroupPage.supplementalDataDefinitionSelect).click()
-        cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Ethnicity').click()
-        cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Payer').click()
-        cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Race').click()
-        cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).scrollIntoView().contains('SDE Sex').click()
-
-        //Save Supplemental data
-        cy.get('[data-testid="measure-Supplemental Data-save"]').click({ force: true })
-        cy.get(EditMeasurePage.successMessage).should(
-            'contain.text',
-            'Measure Supplemental Data have been Saved Successfully'
-        )
+        EditMeasurePage.openPopulationCriteriaTab(MeasureGroupPage.leftPanelSupplementalDataTab)
+        MeasureGroupPage.includeSdeData()
 
         //Navigate to Test Cases page and add Test Case details
         cy.get(EditMeasurePage.testCasesTab).should('be.visible')

@@ -52,7 +52,9 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         cy.get(MeasuresPage.measureVersionTypeDropdown).click()
         cy.get(MeasuresPage.measureVersionMajor).click()
         cy.get(MeasuresPage.confirmMeasureVersionNumber).type('1.0.000')
-        cy.get(MeasuresPage.measureVersionContinueBtn).click()
+        cy.intercept({ method: 'PUT', pathname: '/api/measures/*/version' }).as('versionMeasure')
+        cy.get(MeasuresPage.measureVersionContinueBtn).should('be.enabled').click()
+        cy.wait('@versionMeasure', { timeout: 30000 }).its('response.statusCode').should('eq', 200)
 
         cy.get('[data-testid="toast-success"]', { timeout: 18500 }).should(
             'contain.text',
@@ -74,7 +76,6 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
     })
 
     it('User cannot create a draft for a measure / version, whom already has been drafted', () => {
-        let currentUser = Cypress.expose('selectedUser')
         let versionNumber = '1.0.000'
         updatedMeasuresPageName = 'UpdatedMeasuresPageOne' + Date.now()
 
@@ -83,7 +84,9 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         cy.get(MeasuresPage.measureVersionTypeDropdown).click()
         cy.get(MeasuresPage.measureVersionMajor).click()
         cy.get(MeasuresPage.confirmMeasureVersionNumber).type('1.0.000')
-        cy.get(MeasuresPage.measureVersionContinueBtn).click()
+        cy.intercept({ method: 'PUT', pathname: '/api/measures/*/version' }).as('versionMeasure')
+        cy.get(MeasuresPage.measureVersionContinueBtn).should('be.enabled').click()
+        cy.wait('@versionMeasure', { timeout: 30000 }).its('response.statusCode').should('eq', 200)
 
         cy.get('[data-testid="toast-success"]', { timeout: 18500 }).should(
             'contain.text',
@@ -97,25 +100,21 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         cy.get(MeasuresPage.updateDraftedMeasuresTextBox).clear().type(updatedMeasuresPageName)
 
         //intercept draft id once measure is drafted
-        cy.readFile('cypress/fixtures/' + currentUser + '/measureId')
-            .should('exist')
-            .then((fileContents) => {
-                cy.intercept('POST', '/api/measures/' + fileContents + '/draft').as('draft')
-            })
-        cy.get(MeasuresPage.createDraftContinueBtn).wait(2000).click()
+        TestData.readMeasureId().then((fileContents) => {
+            cy.intercept('POST', '/api/measures/' + fileContents + '/draft').as('draft')
+        })
+        cy.get(MeasuresPage.createDraftContinueBtn).should('be.visible').and('be.enabled').click()
         cy.wait('@draft', { timeout: 60000 }).then((request) => {
-            cy.writeFile('cypress/fixtures/' + currentUser + '/measureDraftId', request?.response?.body.id)
+            return TestData.writeFixture('measureDraftId', request?.response?.body.id)
         })
         cy.get('[data-testid="toast-success"]', { timeout: 18500 }).should(
             'contain.text',
             'New draft created successfully.'
         )
-        cy.readFile('cypress/fixtures/' + currentUser + '/measureDraftId')
-            .should('exist')
-            .then((fileDraftContents) => {
-                cy.reload(true)
-                cy.scrollTo('top')
-                Utilities.waitForElementVisible('[data-testid=measure-action-' + fileDraftContents + ']', 30000)
+        TestData.readFixture('measureDraftId').then((fileDraftContents) => {
+            cy.reload(true)
+            cy.scrollTo('top')
+            Utilities.waitForElementVisible('[data-testid=measure-action-' + fileDraftContents + ']', 30000)
                 cy.get('[data-testid=measure-action-' + fileDraftContents + ']').should('be.visible')
                 Utilities.waitForElementEnabled('[data-testid=measure-action-' + fileDraftContents + ']', 30000)
                 cy.get('[data-testid=measure-action-' + fileDraftContents + ']').should('be.enabled')

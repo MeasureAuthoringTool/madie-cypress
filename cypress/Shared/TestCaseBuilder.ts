@@ -175,6 +175,7 @@ export class TestCaseBuilder {
         cy.get(TestCaseBuilder.applyButton).click()
         // The Builder disables Apply before its local dirty state settles; changing
         // attributes sooner opens the Discard Changes dialog.
+        // quality-audit-ignore fixed waits - no rendered state distinguishes the transient local dirty-state settlement
         cy.wait(1000)
         Utilities.waitForElementDisabled(TestCaseBuilder.applyButton, 8500)
     }

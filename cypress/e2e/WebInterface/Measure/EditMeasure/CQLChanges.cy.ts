@@ -58,7 +58,6 @@ describe('CQL Changes and how that impacts test cases, observations and populati
         'Updating CQL to be erroneous, after initial CQL, PC, and Test Case has been setup, causes errors and the errors' +
             ' flag to be set to the mismatch flag. Correcting the CQL removes the errors flag',
         () => {
-            let currentUser = Cypress.expose('selectedUser')
             //Click on Edit Measure
             MeasuresPage.actionCenter('edit')
 
@@ -166,25 +165,9 @@ describe('CQL Changes and how that impacts test cases, observations and populati
             cy.get(TestCasesPage.runTestButton).should('be.disabled')
 
             //verify that the errors flag indicates the mismatch CQL PC return type error
-            //log out of UI
-
-            //log into backend
-            OktaLogin.setupUserSession(false)
-            cy.getCookie('accessToken').then((accessToken) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/measureId')
-                    .should('exist')
-                    .then((id) => {
-                        cy.request({
-                            url: '/api/measures/' + id,
-                            headers: {
-                                authorization: 'Bearer ' + accessToken?.value
-                            },
-                            method: 'GET'
-                        }).then((response) => {
-                            expect(response.status).to.eql(200)
-                            expect(response.body.errors[0]).to.equal('MISMATCH_CQL_POPULATION_RETURN_TYPES')
-                        })
-                    })
+            TestData.readMeasure().then((response) => {
+                expect(response.status).to.eql(200)
+                expect(response.body.errors[0]).to.equal('MISMATCH_CQL_POPULATION_RETURN_TYPES')
             })
 
             //log back in
@@ -213,7 +196,6 @@ describe('CQL Changes and how that impacts test cases, observations and populati
         'Updating CQL to be errorneous, after initial CQL, PC, and Test Case has been setup, causes errors and the errors' +
             ' flag to be set to the mismatch flag. Correcting the PC selections to match CQL expectations removes the errors flag',
         () => {
-            let currentUser = Cypress.expose('selectedUser')
             //Click on Edit Measure
             MeasuresPage.actionCenter('edit')
 
@@ -310,27 +292,9 @@ describe('CQL Changes and how that impacts test cases, observations and populati
             cy.get(TestCasesPage.runTestButton).should('be.disabled')
 
             //verify that the errors flag indicates the mismatch CQL PC return type error
-            //log out of UI
-
-            //log into backend
-
-            OktaLogin.setupUserSession(false)
-
-            cy.getCookie('accessToken').then((accessToken) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/measureId')
-                    .should('exist')
-                    .then((id) => {
-                        cy.request({
-                            url: '/api/measures/' + id,
-                            headers: {
-                                authorization: 'Bearer ' + accessToken?.value
-                            },
-                            method: 'GET'
-                        }).then((response) => {
-                            expect(response.status).to.eql(200)
-                            expect(response.body.errors[0]).to.equal('MISMATCH_CQL_POPULATION_RETURN_TYPES')
-                        })
-                    })
+            TestData.readMeasure().then((response) => {
+                expect(response.status).to.eql(200)
+                expect(response.body.errors[0]).to.equal('MISMATCH_CQL_POPULATION_RETURN_TYPES')
             })
 
             //log back in
@@ -357,25 +321,9 @@ describe('CQL Changes and how that impacts test cases, observations and populati
             )
 
             //verify that the errors flag contains no errors / has been cleared
-            //log out of UI
-
-            //log into backend
-            OktaLogin.setupUserSession(false)
-            cy.getCookie('accessToken').then((accessToken) => {
-                cy.readFile('cypress/fixtures/' + currentUser + '/measureId')
-                    .should('exist')
-                    .then((id) => {
-                        cy.request({
-                            url: '/api/measures/' + id,
-                            headers: {
-                                authorization: 'Bearer ' + accessToken?.value
-                            },
-                            method: 'GET'
-                        }).then((response) => {
-                            expect(response.status).to.eql(200)
-                            expect(response.body.errors).is.empty
-                        })
-                    })
+            TestData.readMeasure().then((response) => {
+                expect(response.status).to.eql(200)
+                expect(response.body.errors).is.empty
             })
         }
     )

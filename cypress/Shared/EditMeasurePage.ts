@@ -503,6 +503,7 @@ export class EditMeasurePage {
                 cy.get(MeasuresPage.versionMeasuresSelectionButton).click()
                 cy.get(MeasuresPage.measureVersionMajor).click()
                 // please leave this in place. it needs a short pause here for the modal to present new fields
+                // quality-audit-ignore fixed waits - the version modal has no committed readiness state after changing version type
                 cy.wait(1000)
 
                 cy.get('#new-version')
