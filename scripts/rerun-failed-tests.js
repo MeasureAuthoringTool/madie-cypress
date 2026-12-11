@@ -17,6 +17,7 @@ const rerunMetadataFile =
 const browser = process.env.CYPRESS_RERUN_BROWSER || 'chrome'
 const headed = process.env.CYPRESS_RERUN_HEADED !== 'false'
 const parallelThreads = Number(process.env.CYPRESS_RERUN_PARALLEL_THREADS || 1)
+const grepTags = process.env.CYPRESS_RERUN_GREP_TAGS || ''
 
 if (!summaryFile) {
   console.error('Missing failure summary file. Set FAILED_TEST_SUMMARY or pass it as the first argument.')
@@ -112,6 +113,9 @@ function runCypress(specs, extraExpose = {}) {
   for (const [key, value] of Object.entries(extraExpose)) {
     exposePairs.push(`${key}=${value}`)
   }
+  if (grepTags) {
+    exposePairs.push(`grepTags=${grepTags}`, 'grepOmitFiltered=true')
+  }
 
   const args = [
     'cypress',
@@ -152,6 +156,7 @@ function runCypress(specs, extraExpose = {}) {
         ...process.env,
         NO_COLOR: '1',
         CYPRESS_STAGE_CONFIG: configFile,
+        CYPRESS_STAGE_TAGS: grepTags,
         CYPRESS_FAILED_TESTS_BASE64: extraExpose.failedTestsBase64 || ''
       }
     })

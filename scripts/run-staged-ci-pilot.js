@@ -122,6 +122,7 @@ function runRetry(phase, summary, attempt) {
     RERUN_TARGETING_FILE: targeting,
     CYPRESS_RERUN_CONFIG: configFile,
     CYPRESS_RERUN_BROWSER: browser,
+    CYPRESS_RERUN_GREP_TAGS: phase.tags,
     CYPRESS_RERUN_HEADED: 'true',
     CYPRESS_RERUN_PARALLEL_THREADS: String(phase.workers)
   })
