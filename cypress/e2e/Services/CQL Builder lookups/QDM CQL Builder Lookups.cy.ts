@@ -1,5 +1,5 @@
-import { Utilities } from "../../../Shared/Utilities"
-import {OktaLogin} from "../../../Shared/OktaLogin";
+import { OktaLogin } from "../../../Shared/OktaLogin"
+import { CqlBuilderLookupResponse, TestData } from "../../../Shared/TestData"
 
 let cql= 'library CohortListQDMPositiveEncounterPerformed1723119423497 version \'0.0.000\'\n' +
     '\n' +
@@ -141,28 +141,20 @@ describe('CQL Builder Lookups: QDM', () => {
 
     it('Verify QDM CQL is parsed correctly', () => {
 
-        cy.getCookie('accessToken').then((accessToken) => {
-
-            cy.request({
-                failOnStatusCode: false,
-                url: '/api/qdm/cql-builder-lookups',
-                method: 'PUT',
-                headers: {
-                    Authorization: 'Bearer ' + accessToken?.value,
-                    'Content-Type': 'text/plain'
-                },
-                body: cql
-            }).then((response) => {
-
-                expect(response.status).to.eql(200)
-                expect(response.body.parameters).to.have.lengthOf(2)
-                expect(response.body.definitions).to.have.lengthOf(11)
-                expect(response.body.functions).to.have.lengthOf(25)
-                expect(response.body.fluentFunctions).to.have.lengthOf(1)
-
-            })
-
+        TestData.requestWithAccessToken<CqlBuilderLookupResponse>({
+            failOnStatusCode: false,
+            url: '/api/qdm/cql-builder-lookups',
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: cql
+        }).then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.parameters).to.have.lengthOf(2)
+            expect(response.body.definitions).to.have.lengthOf(11)
+            expect(response.body.functions).to.have.lengthOf(25)
+            expect(response.body.fluentFunctions).to.have.lengthOf(1)
         })
-
     })
 })
