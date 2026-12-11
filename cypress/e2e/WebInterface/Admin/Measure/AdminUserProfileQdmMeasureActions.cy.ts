@@ -6,7 +6,7 @@ import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile QDM Measure actions', { tags: '@ui' }, () => {
+describe('Admin user profile QDM Measure actions', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let profileOwner = ''

@@ -8,7 +8,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10413 / MAT-10421 QDM and assigned-reviewer parity. Enable after Commenting is available in TEST.
-describe.skip('Measure commenting context parity', { tags: '@ui' }, () => {
+describe.skip('Measure commenting context parity', { tags: ['@ui', '@reviewer'] }, () => {
     let measureName = ''
 
     const createMeasure = (model: SupportedModels): void => {

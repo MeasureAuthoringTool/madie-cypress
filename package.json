@@ -36,6 +36,7 @@
         "test:specific:files:parallel:headless": "node scripts/run-spec-list.js test cy:run:test",
         "test:specific:failed-tests": "node scripts/rerun-failed-tests.js",
         "test:staged:service-then-ui": "node scripts/run-staged-ci-pilot.js",
+        "test:staged:full": "node scripts/run-staged-ci-pilot.js full",
         "dev:specific:file": "NO_COLOR=1 env -u ELECTRON_RUN_AS_NODE cypress run --env configFile=dev --spec \"$SPEC\" --browser chrome",
         "dev:specific:files:parallel": "node scripts/run-spec-list.js dev cy:run:dev:headed",
         "compile": "tsc --noEmit",

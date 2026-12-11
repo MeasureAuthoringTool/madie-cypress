@@ -8,7 +8,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10417: Complete DEV validation before enabling when LibraryReviewStatus is available in TEST.
-describe.skip('Regular user clears library review status', { tags: '@ui' }, () => {
+describe.skip('Regular user clears library review status', { tags: ['@ui', '@reviewer'] }, () => {
     const markLibraryReadyAsRegularUser = (libraryNumber: number): void => {
         OktaLogin.Login()
         CQLLibrariesPage.openLibrariesList()

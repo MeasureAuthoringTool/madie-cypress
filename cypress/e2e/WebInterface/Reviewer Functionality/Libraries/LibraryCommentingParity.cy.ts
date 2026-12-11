@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10467 / MAT-10470 QDM and shared-editor parity. Enable after Commenting is available in TEST.
-describe.skip('Library commenting parity', { tags: '@ui' }, () => {
+describe.skip('Library commenting parity', { tags: ['@ui', '@reviewer'] }, () => {
     let libraryName = ''
 
     beforeEach(() => {

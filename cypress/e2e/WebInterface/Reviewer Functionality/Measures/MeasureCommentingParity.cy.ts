@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10236 / MAT-10470 QDM and shared-editor parity. Enable after Commenting is available in TEST.
-describe.skip('Measure commenting parity', { tags: '@ui' }, () => {
+describe.skip('Measure commenting parity', { tags: ['@ui', '@reviewer'] }, () => {
     let measureName = ''
 
     beforeEach(() => {

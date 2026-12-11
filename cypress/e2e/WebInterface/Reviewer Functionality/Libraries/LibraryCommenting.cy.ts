@@ -9,7 +9,7 @@ import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10303 / MAT-10419 / MAT-10418 / MAT-10422 / MAT-10467 / MAT-10468 / MAT-10470 / MAT-10483:
 // Enable after Commenting is available in TEST.
-describe.skip('Library commenting', { tags: '@ui' }, () => {
+describe.skip('Library commenting', { tags: ['@ui', '@reviewer'] }, () => {
     let readyLibraryName = ''
     let readyQdmLibraryName = ''
     let notReadyLibraryName = ''

@@ -8,7 +8,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10415: Complete DEV validation before enabling when MeasureReviewStatus is available in TEST.
-describe.skip('Regular user clears measure review status', { tags: '@ui' }, () => {
+describe.skip('Regular user clears measure review status', { tags: ['@ui', '@reviewer'] }, () => {
     const markMeasureReadyAsRegularUser = (measureNumber: number): void => {
         OktaLogin.Login()
         MeasuresPage.selectMeasureForReview(measureNumber)

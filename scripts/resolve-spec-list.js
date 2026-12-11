@@ -49,8 +49,10 @@ if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specif
   process.exit(0)
 }
 
-if (scriptName === 'test:staged:service-then-ui') {
-  const { allSpecs } = require('./staged-ci-pilot-manifest')
+if (scriptName === 'test:staged:service-then-ui' || scriptName === 'test:staged:full') {
+  const { allSpecs } = scriptName === 'test:staged:full'
+    ? require('./staged-ci-full-manifest')
+    : require('./staged-ci-pilot-manifest')
   writeSpecs(allSpecs)
   process.exit(0)
 }

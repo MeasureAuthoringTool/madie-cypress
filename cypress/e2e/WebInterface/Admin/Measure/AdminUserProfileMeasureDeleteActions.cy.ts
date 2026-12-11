@@ -8,7 +8,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { MeasureDraftBody, TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile measure delete action states', { tags: '@ui' }, () => {
+describe('Admin user profile measure delete action states', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let measureOwner = ''

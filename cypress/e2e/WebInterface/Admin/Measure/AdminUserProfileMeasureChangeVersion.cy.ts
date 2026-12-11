@@ -10,7 +10,7 @@ import { Utilities } from '../../../../Shared/Utilities'
 const measureDisabledTooltip =
     'To change the version number, select exactly one measure that you own or have shared access to, is the latest version in its measure set, does not have a draft version, and is not a component of a composite measure.'
 
-describe('Admin user profile Change Version Measure action', { tags: '@ui' }, () => {
+describe('Admin user profile Change Version Measure action', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let owner = ''

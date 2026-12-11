@@ -28,7 +28,7 @@ pipeline {
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
         'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
-        'test:staged:service-then-ui'
+        'test:staged:service-then-ui','test:staged:full'
       ],
       description: 'Choose the Test script to run',
       name: 'TEST_SCRIPT'
@@ -187,7 +187,7 @@ pipeline {
         // Initial failures list and human-readable failure details
         sh '''
           cd "$WORKSPACE"
-          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+          if [[ "${TEST_SCRIPT}" == test:staged:* ]]; then
             echo "Staged CI writes phase-local failure details; skipping legacy combined failure extraction."
             exit 0
           fi
@@ -202,7 +202,7 @@ pipeline {
         // Initial per-run Mochawesome bundle
         sh '''
           cd "$WORKSPACE"
-          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+          if [[ "${TEST_SCRIPT}" == test:staged:* ]]; then
             echo "Staged CI archives a Mochawesome bundle per phase; skipping the legacy combined bundle."
             exit 0
           fi
@@ -218,7 +218,7 @@ pipeline {
 
         // Ensure rerun lists exist
         sh '''
-          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+          if [[ "${TEST_SCRIPT}" == test:staged:* ]]; then
             echo "Staged CI does not create legacy rerun placeholders."
             exit 0
           fi
@@ -245,7 +245,7 @@ pipeline {
           set -e
           cd "$WORKSPACE"
 
-          if [ "${TEST_SCRIPT}" = "test:staged:service-then-ui" ]; then
+          if [[ "${TEST_SCRIPT}" == test:staged:* ]]; then
             echo "Staged CI performs retries within each phase; skipping legacy global retries."
             exit 0
           fi
@@ -401,7 +401,7 @@ pipeline {
     }
 
     stage('Reports') {
-      when { expression { params.TEST_SCRIPT != 'test:staged:service-then-ui' } }
+      when { expression { !params.TEST_SCRIPT.startsWith('test:staged:') } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -505,7 +505,7 @@ pipeline {
             }
           }
 
-          if (params.TEST_SCRIPT == 'test:staged:service-then-ui') {
+          if (params.TEST_SCRIPT.startsWith('test:staged:')) {
             List<String> stagedPhases = ['service', 'ui', 'constrained-ui']
             boolean stagedPassed = stagedPhases.every { phase ->
               String outcomePath = "${ws}/artifacts/staged-ci/${phase}/outcome.json"

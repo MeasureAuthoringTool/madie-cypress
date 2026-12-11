@@ -9,7 +9,7 @@ import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile Shared Measure actions', { tags: '@ui' }, () => {
+describe('Admin user profile Shared Measure actions', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let measureOwner = ''
@@ -114,7 +114,7 @@ describe('Admin user profile Shared Measure actions', { tags: '@ui' }, () => {
     })
 })
 
-describe('Admin user profile unrelated Shared Measure selections', { tags: '@ui' }, () => {
+describe('Admin user profile unrelated Shared Measure selections', { tags: ['@ui', '@admin'] }, () => {
     let firstMeasureName = ''
     let secondMeasureName = ''
     let firstLibraryName = ''

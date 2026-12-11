@@ -7,7 +7,7 @@ import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10161: Active for initial DEV proof. Change to describe.skip before committing for TEST.
-describe.skip('MAT-10161 All Reviews and My Reviews search', { tags: '@ui' }, () => {
+describe.skip('MAT-10161 All Reviews and My Reviews search', { tags: ['@ui', '@reviewer'] }, () => {
     let createdMeasureCount = 0
 
     const createReviewMeasure = (

@@ -1,6 +1,6 @@
 # Staged Cypress CI and tagging scope
 
-Status: inventory baseline, grep registration, complete service/UI lane migration with a strict coverage audit, a small DEV pilot manifest, phase-local retries, and the temporary Jenkins route are implemented. Resource-tag classification, cross-job coordination, and production rollout remain proposed.
+Status: inventory baseline, grep registration, complete service/UI lane migration with a strict coverage audit, clear admin/reviewer resource tags, a DEV pilot, and a full staged DEV selection with phase-local retries are implemented. Full resource classification, reviewer re-enablement, cross-job coordination, and production rollout remain proposed.
 
 ## Goal and acceptance criteria
 
@@ -21,7 +21,9 @@ The reported HTTP 429s occur when service tests run in parallel. This is the ope
 
 ## Execution design
 
-Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, timeout wrapper, and `cypress-parallel` reporter integration. The temporary pilot is selected with `test:staged:service-then-ui`, defaults to DEV, and uses an explicit 12-spec manifest: eight serial service specs, three ordinary UI specs across three workers, and one serial admin spec. The known-failing reviewer spec is deliberately excluded from this pilot. Keep the existing targeted choices available during migration. Set the staged choice as the default only after full tagging and validation.
+Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, timeout wrapper, and `cypress-parallel` reporter integration. The temporary pilot is selected with `test:staged:service-then-ui`, defaults to DEV, and uses an explicit 12-spec manifest: eight serial service specs, three ordinary UI specs across three workers, and one serial admin spec.
+
+`test:staged:full` derives its manifest from the checked-in lane and resource tags: one serial service phase, a three-worker ordinary UI phase, and a serial admin phase. Reviewer and `@exclusive` specs are intentionally held out of this command until the known reviewer DEV failure is corrected and the constrained reviewer phase is validated. The generated staged summary records the held-out count. Keep the existing targeted choices available during migration. Set the staged choice as the default only after the full selection and later reviewer phase have been validated.
 
 | Step | Selection | Workers | Gate |
 | --- | --- | ---: | --- |
@@ -59,11 +61,11 @@ stage('Stage 2: UI') {
 }
 ```
 
-The pilot uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts; service must pass after those attempts before UI starts. The legacy global Jenkins rerun stage is skipped only for this staged selection. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate.
+The staged runner uses `scripts/run-staged-ci-pilot.js` under the existing prepared Docker environment. It keeps phase-local initial reports, rerun reports, failure summaries, and outcome files in `artifacts/staged-ci/`. Each phase allows the existing two retry attempts; service must pass after those attempts before UI starts. The legacy global Jenkins rerun stage is skipped for every `test:staged:*` selection. Do not let the current global rerun or `post` summary turn a failed or incomplete service stage into a successful gate.
 
 ## Tag contract and selection
 
-Use `@cypress/grep` as the proposed tag implementation. Each runnable staged test inherits **exactly one** execution lane, `@service` or `@ui`. A test deliberately outside staged regression must use `@staged-excluded` and have an explicit scope decision. `@smoke` is optional cadence metadata; it does not replace an execution lane. Account/resource tags can be `@reviewer`, `@admin`, and `@exclusive` after auditing the actual scenarios. An optional `@pair` describes a test that switches to the alternate user; it does not assign a particular account or worker. Never tag with `@worker1` or a specific HARP account because allocation is dynamic.
+Use `@cypress/grep` as the proposed tag implementation. Each runnable staged test inherits **exactly one** execution lane, `@service` or `@ui`. A test deliberately outside staged regression must use `@staged-excluded` and have an explicit scope decision. `@smoke` is optional cadence metadata; it does not replace an execution lane. Account/resource tags can be `@reviewer`, `@admin`, and `@exclusive` after auditing the actual scenarios. Functionality tags describe the product area for targeted runs and reporting; they do not change worker routing. An optional `@pair` describes a test that switches to the alternate user; it does not assign a particular account or worker. Never tag with `@worker1` or a specific HARP account because allocation is dynamic.
 
 Prefer lane tags on a top-level `describe` when all nested tests share the lane, and test-level tags for a mixed suite. Use arrays for multiple tags, for example `tags: ['@ui', '@smoke']`. Classify by the behavior under test: UI specs may call APIs for setup and still belong to `@ui`; service specs belong to `@service` only when they test service behavior. Do not move tests between lanes solely to improve runtime.
 
@@ -76,10 +78,11 @@ Treat `grepFilterSpecs=true` as an optimization only after proving it does not o
 ### Smoke eligibility and feature coverage
 
 `@smoke` identifies a compact, high-signal release-health collection; it does
-not identify every test currently located in a `Smoke Tests` directory. Tests
-without `@smoke` remain required in their `@service` or `@ui` regression lane.
-Do not remove or weaken regression coverage merely because a test is not a
-smoke candidate.
+not identify every test currently located in a `Smoke Tests` directory. It runs
+as its own UI phase. The later full UI-regression phase explicitly excludes
+`@smoke` so the same test is not executed twice; complete coverage is the union
+of the smoke and non-smoke UI selections. Do not remove or weaken regression
+coverage merely because a test is not a smoke candidate.
 
 Apply `@smoke` only to a stable happy-path workflow whose failure means the
 deployed product is not fundamentally usable. A smoke test should prove a

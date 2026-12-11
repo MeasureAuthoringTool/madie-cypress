@@ -236,7 +236,7 @@ const testActionCenterAccessibility = (measureState: MeasureState) => {
 }
 
 // Reviewer functionality is not available in TEST.
-describe.skip('reviewer edit-measure action center accessibility', { tags: '@ui' }, () => {
+describe.skip('reviewer edit-measure action center accessibility', { tags: ['@ui', '@reviewer'] }, () => {
     beforeEach('Create, assign, and open a reviewer-owned draft measure', () => openReviewerScenarioMeasure())
 
     afterEach('Delete the reviewer-assigned measure and release the reviewer user', () => {

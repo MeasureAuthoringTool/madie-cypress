@@ -9,7 +9,7 @@ type ReviewerLibraryStatus = 'READY_FOR_REVIEW' | 'IN_PROGRESS' | 'COMPLETE'
 
 // MAT-10189: Run in DEV, then skip before committing until LibraryReviewStatus
 // is enabled in TEST.
-describe.skip('MAT-10189 Reviewer library Review action', { tags: '@ui' }, () => {
+describe.skip('MAT-10189 Reviewer library Review action', { tags: ['@ui', '@reviewer'] }, () => {
     const createdLibraryNumbers: number[] = []
 
     const createReviewLibrary = (

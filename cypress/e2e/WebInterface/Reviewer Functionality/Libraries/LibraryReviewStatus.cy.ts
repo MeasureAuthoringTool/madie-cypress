@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10149: Enable when LibraryReviewStatus is available in TEST.
-describe.skip('MAT-10149 Library Review action', { tags: '@ui' }, () => {
+describe.skip('MAT-10149 Library Review action', { tags: ['@ui', '@reviewer'] }, () => {
     let ownedFhirLibraryName = ''
     let sharedQdmLibraryName = ''
 

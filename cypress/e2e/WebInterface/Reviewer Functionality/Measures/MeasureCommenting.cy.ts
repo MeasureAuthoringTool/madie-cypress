@@ -8,7 +8,7 @@ import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10233 / MAT-10235 / MAT-10236 / MAT-10413 / MAT-10421 / MAT-10456 / MAT-10470 / MAT-10483:
 // Enable after Commenting is available in TEST.
-describe.skip('Measure commenting', { tags: '@ui' }, () => {
+describe.skip('Measure commenting', { tags: ['@ui', '@reviewer'] }, () => {
     let readyMeasureName = ''
     let readyQdmMeasureName = ''
     let notReadyMeasureName = ''

@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10197: Proven in DEV. Enable when assigned-reviewer tooltips are available in TEST.
-describe.skip('MAT-10197 Library review assigned-reviewer tooltips', { tags: '@ui' }, () => {
+describe.skip('MAT-10197 Library review assigned-reviewer tooltips', { tags: ['@ui', '@reviewer'] }, () => {
     let libraryName = ''
     let createdLibrary = false
 

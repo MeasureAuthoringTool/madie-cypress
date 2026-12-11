@@ -12,7 +12,7 @@ let cqlLibraryName = ''
 let harpUserALT = ''
 let transferred = false
 
-describe('Measure Transfer performed by Admin user', { tags: '@ui' }, () => {
+describe('Measure Transfer performed by Admin user', { tags: ['@ui', '@admin'] }, () => {
     beforeEach('Create Measure', () => {
         const now = Date.now()
         measureName = 'MeasureTransfer' + now

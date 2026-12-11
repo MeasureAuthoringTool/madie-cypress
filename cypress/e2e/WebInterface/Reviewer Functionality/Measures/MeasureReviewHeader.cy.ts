@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10143: Enable when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10143 Measure Review Status header', { tags: '@ui' }, () => {
+describe.skip('MAT-10143 Measure Review Status header', { tags: ['@ui', '@reviewer'] }, () => {
     let readyFhirMeasureName = ''
     let readySharedQdmMeasureName = ''
     let notReadyQdmMeasureName = ''
@@ -92,7 +92,7 @@ describe.skip('MAT-10143 Measure Review Status header', { tags: '@ui' }, () => {
 })
 
 // MAT-10185: Enable when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10185 Measure Review Status header updates', { tags: '@ui' }, () => {
+describe.skip('MAT-10185 Measure Review Status header updates', { tags: ['@ui', '@reviewer'] }, () => {
     let measureName = ''
 
     const createMeasureWithReviewStatus = (

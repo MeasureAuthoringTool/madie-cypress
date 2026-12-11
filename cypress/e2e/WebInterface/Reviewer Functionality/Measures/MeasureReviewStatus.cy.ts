@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10138: Enable when MeasureReviewStatus is available in TEST.
-describe.skip('MAT-10138 Measure Review action', { tags: '@ui' }, () => {
+describe.skip('MAT-10138 Measure Review action', { tags: ['@ui', '@reviewer'] }, () => {
     let ownedFhirMeasureName = ''
     let sharedQdmMeasureName = ''
 

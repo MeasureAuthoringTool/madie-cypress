@@ -7,7 +7,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { MeasureDraftBody, TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile Compare Measure Versions', { tags: '@ui' }, () => {
+describe('Admin user profile Compare Measure Versions', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let draftMeasureName = ''
     let cqlLibraryName = ''

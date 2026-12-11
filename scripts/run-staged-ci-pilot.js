@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Runs the small staged-CI tagging pilot. This is deliberately independent of
+ * Runs a staged-CI manifest. This is deliberately independent of
  * Jenkins' legacy global rerun stage: each lane retains its own report and
  * failed-test retry list, and UI cannot begin until the service lane passes.
  */
@@ -9,7 +9,11 @@
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
-const { phases } = require('./staged-ci-pilot-manifest')
+const manifestName = process.argv[2] || 'pilot'
+const manifest = manifestName === 'full'
+  ? require('./staged-ci-full-manifest')
+  : require('./staged-ci-pilot-manifest')
+const { phases } = manifest
 
 const rootDir = path.resolve(__dirname, '..')
 const configFile = process.env.CYPRESS_STAGE_CONFIG || 'dev'
@@ -132,11 +136,14 @@ function writePhaseOutcome(phaseName, outcome) {
 }
 
 function writeStagedSummary(outcomes) {
-  const lines = ['# Staged Cypress CI pilot', '']
+  const lines = [`# Staged Cypress CI ${manifestName}`, '']
   for (const outcome of outcomes) {
     const retryCount = Math.max(0, outcome.attempts.length - 1)
     const status = outcome.passed ? 'passed' : 'failed'
     lines.push(`- ${outcome.name}: ${status}; ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}`)
+  }
+  if (manifest.heldOut?.length) {
+    lines.push('', `Held out from this run: ${manifest.heldOut.length} reviewer/exclusive spec(s).`)
   }
   fs.writeFileSync(path.join(reportRoot, 'summary.md'), `${lines.join('\n')}\n`)
   fs.writeFileSync(path.join(reportRoot, 'summary.json'), JSON.stringify({ outcomes }, null, 2) + '\n')
@@ -184,4 +191,4 @@ for (const phase of phases) {
   }
 }
 
-console.log('Staged CI pilot completed successfully.')
+console.log(`Staged CI ${manifestName} completed successfully.`)

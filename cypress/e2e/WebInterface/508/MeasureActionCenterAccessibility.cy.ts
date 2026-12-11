@@ -57,7 +57,7 @@ const openMeasureList = (): Cypress.Chainable<JQuery<HTMLElement>> => {
 }
 
 // MAT-10344
-describe('Measure action center accessibility', { tags: '@ui' }, () => {
+describe('Measure action center accessibility', { tags: ['@ui', '@reviewer'] }, () => {
     beforeEach('Open the measure list', () => {
         OktaLogin.SessionLogin()
         return openMeasureList().then(() => Accessibility.injectAxe())
@@ -99,7 +99,7 @@ describe.skip('Reviewer measure action-center accessibility', { tags: '@ui' }, (
     })
 })
 
-describe('Versioned measure action-center tooltips', { tags: '@ui' }, () => {
+describe('Versioned measure action-center tooltips', { tags: ['@ui', '@reviewer'] }, () => {
     let versionedMeasureName = ''
 
     beforeEach('Create, version, and locate a measure', () => {
@@ -132,7 +132,7 @@ describe('Versioned measure action-center tooltips', { tags: '@ui' }, () => {
     })
 })
 
-describe('Multiple QI-Core measure action-center tooltips', { tags: '@ui' }, () => {
+describe('Multiple QI-Core measure action-center tooltips', { tags: ['@ui', '@reviewer'] }, () => {
     let measureNamePrefix = ''
 
     beforeEach('Create and locate two QI-Core measures', () => {
@@ -162,7 +162,7 @@ describe('Multiple QI-Core measure action-center tooltips', { tags: '@ui' }, () 
     })
 })
 
-describe('QDM and QI-Core action-center tooltips without a CMS ID', { tags: '@ui' }, () => {
+describe('QDM and QI-Core action-center tooltips without a CMS ID', { tags: ['@ui', '@reviewer'] }, () => {
     let measureNamePrefix = ''
 
     beforeEach('Create a QDM and QI-Core measure without a CMS ID', () => {
@@ -205,7 +205,7 @@ describe('QDM and QI-Core action-center tooltips without a CMS ID', { tags: '@ui
     })
 })
 
-describe('QDM and QI-Core action-center tooltips with a CMS ID', { tags: '@ui' }, () => {
+describe('QDM and QI-Core action-center tooltips with a CMS ID', { tags: ['@ui', '@reviewer'] }, () => {
     let measureNamePrefix = ''
 
     beforeEach('Create a QDM with a CMS ID and a QI-Core measure', () => {
@@ -254,7 +254,7 @@ describe('QDM and QI-Core action-center tooltips with a CMS ID', { tags: '@ui' }
     })
 })
 
-describe('Same measure-set version comparison action-center tooltips', { tags: '@ui' }, () => {
+describe('Same measure-set version comparison action-center tooltips', { tags: ['@ui', '@reviewer'] }, () => {
     let versionedMeasureName = ''
     let draftMeasureName = ''
     let cqlLibraryName = ''
@@ -313,7 +313,7 @@ describe('Same measure-set version comparison action-center tooltips', { tags: '
     })
 })
 
-describe('Measure action center tooltip states', { tags: '@ui' }, () => {
+describe('Measure action center tooltip states', { tags: ['@ui', '@reviewer'] }, () => {
     let draftMeasureName = ''
 
     beforeEach('Create and locate a draft measure', () => {

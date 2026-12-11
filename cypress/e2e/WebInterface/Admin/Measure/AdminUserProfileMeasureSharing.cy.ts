@@ -22,7 +22,7 @@ const assertShareDialogControls = (title: string, instructions: string[]): void 
         })
 }
 
-describe('Admin user profile Measure Sharing and Unsharing', { tags: '@ui' }, () => {
+describe('Admin user profile Measure Sharing and Unsharing', { tags: ['@ui', '@admin'] }, () => {
     let qicoreMeasureName = ''
     let qdmMeasureName = ''
     let qicoreLibraryName = ''

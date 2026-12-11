@@ -8,7 +8,7 @@ import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10295: Proven in DEV. Enable when LibraryReviewStatus is available in TEST.
-describe.skip('MAT-10295 My Reviews Review action for libraries', { tags: '@ui' }, () => {
+describe.skip('MAT-10295 My Reviews Review action for libraries', { tags: ['@ui', '@reviewer'] }, () => {
     let createdLibraryCount = 0
 
     const createReviewLibrary = (

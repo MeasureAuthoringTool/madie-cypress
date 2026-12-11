@@ -13,7 +13,7 @@ const expectValueSetRequest = (alias: `@${string}`, expectedSort?: string): void
     })
 }
 
-describe('Admin Value Set Management', { tags: '@ui' }, () => {
+describe('Admin Value Set Management', { tags: ['@ui', '@admin'] }, () => {
     beforeEach(() => {
         cy.session('admin-value-set-management', () => {
             return cy.setAccessTokenCookieAdmin()

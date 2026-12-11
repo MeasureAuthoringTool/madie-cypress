@@ -9,7 +9,7 @@ import { Utilities } from '../../../../Shared/Utilities'
 // MAT-10184: Proven in DEV; skipped until Manage Review is available in TEST.
 // The current Manage Review comment is rendered read-only; this suite verifies
 // the developer-supplied comment rather than entering a reviewer comment.
-describe.skip('MAT-10184 Manage Review dialog', { tags: '@ui' }, () => {
+describe.skip('MAT-10184 Manage Review dialog', { tags: ['@ui', '@reviewer'] }, () => {
     const developerComment = 'Measure developer comment for Manage Review'
 
     const openManageReviewFromAllReviews = (): void => {

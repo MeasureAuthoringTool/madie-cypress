@@ -7,7 +7,7 @@ import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 
-describe('Admin user profile Owned Libraries', { tags: '@ui' }, () => {
+describe('Admin user profile Owned Libraries', { tags: ['@ui', '@admin'] }, () => {
     let libraryName = ''
     let libraryOwner = ''
     let createdLibraryCount = 1
