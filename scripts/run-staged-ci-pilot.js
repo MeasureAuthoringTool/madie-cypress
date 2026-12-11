@@ -34,10 +34,37 @@ function cleanResults() {
 }
 
 function archiveResults(phaseName, attemptName) {
-  const target = path.join(reportRoot, phaseName, attemptName, 'results')
-  fs.mkdirSync(path.dirname(target), { recursive: true })
+  const attemptDir = path.join(reportRoot, phaseName, attemptName)
+  const target = path.join(attemptDir, 'results')
+  fs.mkdirSync(attemptDir, { recursive: true })
   if (fs.existsSync(resultDir)) {
     fs.cpSync(resultDir, target, { recursive: true })
+    generateHtmlReport(attemptDir)
+  }
+}
+
+function generateHtmlReport(attemptDir) {
+  const reportFiles = fs.readdirSync(resultDir)
+    .filter(file => file.endsWith('.json'))
+    .map(file => path.join(resultDir, file))
+
+  if (!reportFiles.length) {
+    return
+  }
+
+  const mergedReport = path.join(attemptDir, 'mochawesome.json')
+  const htmlReportDir = path.join(attemptDir, 'mochawesome-report')
+  const mergeStatus = run(npx, ['mochawesome-merge', ...reportFiles, '--output', mergedReport])
+  if (mergeStatus !== 0) {
+    throw new Error(`Could not merge Mochawesome reports for ${attemptDir}.`)
+  }
+
+  const reportStatus = run(npx, [
+    'marge', mergedReport, '--reportDir', htmlReportDir,
+    '--reportFilename', 'index', '--inline', '--saveJson'
+  ])
+  if (reportStatus !== 0) {
+    throw new Error(`Could not generate the Mochawesome HTML report for ${attemptDir}.`)
   }
 }
 
