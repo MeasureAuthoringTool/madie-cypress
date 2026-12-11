@@ -40,6 +40,8 @@
         "check:cypress-version": "npm outdated cypress",
         "quality:audit": "node scripts/quality-audit.js",
         "quality:no-focused-tests": "node scripts/quality-audit.js --fail-on \"focused tests\"",
+        "ci:staged:inventory": "node scripts/staged-ci-inventory.js",
+        "ci:staged:tag-audit": "node scripts/staged-ci-tag-audit.js",
         "format": "prettier --write",
         "format:check": "prettier --check",
         "combine:reports": "npx mochawesome-merge 'cypress/results/*.json' > mochawesome.json",
@@ -120,6 +122,7 @@
     },
     "devDependencies": {
         "@cypress-audit/lighthouse": "^1.4.2",
+        "@cypress/grep": "7.0.0",
         "@types/node": "^24.1.0",
         "axe-core": "^4.13.0",
         "cy-verify-downloads": "^0.3.0",

@@ -7,8 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
-// MAT-10196: Proven in DEV. Enable when My Reviews is available in TEST.
-describe.skip('MAT-10196 My Reviews libraries', () => {
+describe('MAT-10196 My Reviews libraries', { tags: ['@ui', '@reviewer'] }, () => {
     let createdLibraryCount = 0
     type DisplayReviewStatus = 'Ready' | 'In Progress' | 'Complete'
 

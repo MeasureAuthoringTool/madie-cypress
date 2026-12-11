@@ -10,7 +10,7 @@ let measureTwo = ''
 let CqlLibraryTwo = ''
 const now = Date.now()
 
-describe('Delete Measure', () => {
+describe('Delete Measure', { tags: '@ui' }, () => {
     beforeEach('Create measure and Login', () => {
         measureOne = 'DeleteMeasure1' + now
         CqlLibraryOne = 'DeleteLibrary1' + now
@@ -36,7 +36,7 @@ describe('Delete Measure', () => {
     })
 })
 
-describe('Delete Measure ownership validation', () => {
+describe('Delete Measure ownership validation', { tags: ['@ui', '@pair'] }, () => {
     beforeEach('Create measure and Login as ALT User', () => {
         measureTwo = 'DeleteMeasure2' + now
         CqlLibraryTwo = 'DeleteLibrary2' + now
