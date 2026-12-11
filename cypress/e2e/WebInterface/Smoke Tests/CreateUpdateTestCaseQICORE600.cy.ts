@@ -61,7 +61,7 @@ const qiCore6MeasureCQL =
     '\t[Procedure: "Hysterectomy with No Residual Cervix"] NoCervixHysterectomy\n' +
     "\t\twhere NoCervixHysterectomy.status = 'completed'\n"
 
-describe('Create and Update Test Case for Qi Core 6 Measure', () => {
+describe('Create and Update Test Case for Qi Core 6.0.0 Measure', () => {
     beforeEach('Create Qi Core 6 Measure and login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: qiCore6MeasureCQL
