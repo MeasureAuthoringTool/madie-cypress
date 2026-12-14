@@ -31,8 +31,11 @@ export class AdminUserProfilePage {
     public static readonly selectedLibrary = '[data-testid="selected-library"]'
     public static readonly currentVersionValue = '[data-testid="current-version-value"]'
     public static readonly newVersionNumberInput = '[data-testid="new-version-number-input"]'
+    public static readonly intendedFinalVersionNumberInput = '[data-testid="intended-final-version-number-input"]'
     public static readonly newVersionNumberTooltip = '[data-testid="new-version-number-tooltip"]'
-    public static readonly versionChangeCriteria = '[data-testid="version-change-criteria"]'
+    public static readonly versionChangeSummary = '[data-testid="version-change-summary"]'
+    public static readonly versionChangeSummaryDraftVersion = '[data-testid="version-change-summary-draft-version"]'
+    public static readonly versionChangeSummaryFinalVersion = '[data-testid="version-change-summary-final-version"]'
     public static readonly measureVersionsToggle = '[data-testid="measure-versions-toggle"]'
     public static readonly measureVersionsPanel = '[data-testid="measure-versions-panel"]'
     public static readonly libraryVersionsToggle = '[data-testid="library-versions-toggle"]'
@@ -133,12 +136,6 @@ export class AdminUserProfilePage {
         this.assertChangeVersionDialogClosed()
     }
 
-    public static saveChangeVersion(newVersion: string): void {
-        cy.get(this.newVersionNumberInput).type(newVersion)
-        cy.get(this.changeVersionSaveButton).click()
-        cy.get(this.changeVersionDialog).should('be.visible')
-    }
-
     public static submitChangeVersion(): void {
         cy.get(this.changeVersionSaveButton).should('be.enabled').click()
     }
@@ -155,10 +152,29 @@ export class AdminUserProfilePage {
         cy.get(this.newVersionNumberInput).should('be.visible').clear().type(version).blur()
     }
 
+    public static enterIntendedFinalVersionNumberAndBlur(version: string): void {
+        cy.get(this.intendedFinalVersionNumberInput).should('be.visible').clear().type(version).blur()
+    }
+
     public static assertNewVersionValidationError(message: string): void {
         cy.get(this.newVersionNumberInput).should('have.attr', 'aria-invalid', 'true')
         cy.contains(this.changeVersionDialogForm, message).should('be.visible')
         cy.get(this.changeVersionSaveButton).should('be.disabled')
+    }
+
+    public static assertIntendedFinalVersionValidationError(message: string): void {
+        cy.get(this.intendedFinalVersionNumberInput).should('have.attr', 'aria-invalid', 'true')
+        cy.contains(this.changeVersionDialogForm, message).should('be.visible')
+        cy.get(this.changeVersionSaveButton).should('be.disabled')
+    }
+
+    public static assertChangeVersionSummary(recordType: 'measure' | 'library', draftVersion: string, finalVersion: string): void {
+        cy.get(this.versionChangeSummary)
+            .should('be.visible')
+            .and('contain.text', `After saving, this ${recordType} will have a version of ${draftVersion} in a Draft state`)
+            .and('contain.text', `You will still need to version the ${recordType} again to create version ${finalVersion}.`)
+        cy.get(this.versionChangeSummaryDraftVersion).should('have.text', draftVersion)
+        cy.get(this.versionChangeSummaryFinalVersion).should('have.text', finalVersion)
     }
 
     public static assertChangeVersionSaveEnabled(): void {
@@ -201,21 +217,10 @@ export class AdminUserProfilePage {
         cy.contains(this.changeVersionDialogForm, 'Indicates required field').should('be.visible')
         cy.get(selectedRecordSelector).should('contain.text', recordName)
         cy.contains(this.changeVersionDialogForm, 'Version-change criteria:').should('be.visible')
-        cy.get(this.versionChangeCriteria).should('contain.text', 'Enter a version number that comes before your intended final version.')
-        cy.get(this.versionChangeCriteria).should(
-            'contain.text',
-            `The version number you enter must not be one that has been used previously for this ${recordType}.`
-        )
-        cy.get(this.versionChangeCriteria).should(
-            'contain.text',
-            `After this version # change is complete, you may version the draft ${recordType} again to produce the intended final version.`
-        )
         cy.get(this.newVersionNumberTooltip).should('be.visible')
-        cy.get(this.changeVersionDialogForm).contains('Enter a version number that comes before your intended final version.').should(
-            'be.visible'
-        )
         this.assertChangeVersionCurrentVersion(version)
         cy.get(this.newVersionNumberInput).should('have.value', '')
+        cy.get(this.intendedFinalVersionNumberInput).should('have.value', '')
         cy.get(this.changeVersionCancelButton).should('be.visible')
         cy.get(this.changeVersionSaveButton).should('be.visible')
     }
