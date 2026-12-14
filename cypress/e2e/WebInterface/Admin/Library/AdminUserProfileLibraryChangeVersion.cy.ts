@@ -1,7 +1,7 @@
 import { AdminUserProfilePage } from '../../../../Shared/AdminUserProfilePage'
 import { CQLLibraryPage } from '../../../../Shared/CQLLibraryPage'
 import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
-import { LibraryCQL } from '../../../../Shared/LibraryCQL'
+import { QiCore6Cql } from '../../../../Shared/FHIRMeasuresCQL'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 
@@ -48,7 +48,7 @@ describe('Admin user profile Change Version Library action', () => {
 
     const createFinalLibrary = (): void => {
         createdLibraryNumbers.push(0)
-        CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore4, { cql: LibraryCQL.validCQL4QICORELib })
+        CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore6, { cql: QiCore6Cql.CQL_For_Cohort_Six })
         TestData.versionCqlLibrary('1.0.000').its('status').should('eq', 200)
     }
 
@@ -62,7 +62,7 @@ describe('Admin user profile Change Version Library action', () => {
             (libraryId) => ({
                 id: libraryId,
                 cqlLibraryName: libraryName,
-                model: SupportedModels.qiCore4
+                model: SupportedModels.qiCore6
             }),
             {},
             sourceLibraryNumber
@@ -120,8 +120,8 @@ describe('Admin user profile Change Version Library action', () => {
     describe('disabled Change Version availability', () => {
         it('disables Change Version for a draft Library', () => {
             createdLibraryNumbers.push(0)
-            CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore4, {
-                cql: LibraryCQL.validCQL4QICORELib
+            CQLLibraryPage.createLibraryAPI(libraryName, SupportedModels.qiCore6, {
+                cql: QiCore6Cql.CQL_For_Cohort_Six
             })
             openLibraries()
             AdminUserProfilePage.selectLibraryByName(libraryName)
@@ -174,6 +174,14 @@ describe('Admin user profile Change Version Library action', () => {
         AdminUserProfilePage.openChangeVersionDialog()
     }
 
+    const openEligibleLibraryVersionHistoryDialog = (): void => {
+        createLibraryVersionHistory(2)
+        openLibraries()
+        AdminUserProfilePage.selectLibraryByName(libraryName)
+        assertLibraryEnabled()
+        AdminUserProfilePage.openChangeVersionDialog()
+    }
+
     describe('Change Version dialog', () => {
         it('displays the Change Version Library dialog details', () => {
             openEligibleLibraryDialog()
@@ -193,10 +201,63 @@ describe('Admin user profile Change Version Library action', () => {
             AdminUserProfilePage.assertChangeVersionCurrentVersion('1.0.000')
         })
 
-        it('keeps the Change Version Library dialog open when Save is clicked', () => {
-            openEligibleLibraryDialog()
-            AdminUserProfilePage.saveChangeVersion('0.5.000')
-            AdminUserProfilePage.assertChangeVersionCurrentVersion('1.0.000')
+    })
+
+    describe('Change Version validation', () => {
+        it('validates both version fields and enables Save with a valid version pair', () => {
+            openEligibleLibraryVersionHistoryDialog()
+            AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.00')
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be in the format #.#.###')
+            AdminUserProfilePage.enterNewVersionNumberAndBlur('2.0.000')
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be lower than existing version number')
+            AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.000')
+            AdminUserProfilePage.assertNewVersionValidationError(
+                'New Draft Version # must not be a version that has been used previously for this library'
+            )
+            AdminUserProfilePage.enterNewVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.0.00')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'Intended Final Version # must be in the format #.#.###'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.0.000')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'Intended Final Version # must not be a version that has been used previously for this library'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'New Draft Version # must be lower than the Intended Final Version #'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('2.5.000')
+            AdminUserProfilePage.assertChangeVersionSummary('library', '1.5.000', '2.5.000')
+            AdminUserProfilePage.assertChangeVersionSaveEnabled()
+        })
+    })
+
+    describe('Change Version save', () => {
+        it('reverts an Owned Library version, refreshes the list, and persists a draft', () => {
+            openEligibleLibraryVersionHistoryDialog()
+            AdminUserProfilePage.enterNewVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('2.5.000')
+            AdminUserProfilePage.assertChangeVersionSaveEnabled()
+            cy.intercept('PUT', '**/correct-version*').as('correctLibraryVersion')
+
+            AdminUserProfilePage.submitChangeVersion()
+
+            cy.wait('@correctLibraryVersion').then((interception) => {
+                expect(interception.response?.statusCode).to.eq(200)
+                expect(interception.request.query).to.include({
+                    inCorrectVersion: '2.0.000',
+                    draftVersion: '1.5.000'
+                })
+            })
+            cy.get(AdminUserProfilePage.changeVersionSuccessToast)
+                .should('be.visible')
+                .and('contain.text', 'Version # changed successfully')
+            AdminUserProfilePage.assertChangeVersionDialogClosed()
+            cy.get(AdminUserProfilePage.ownedLibrariesTab).should('have.attr', 'aria-selected', 'true')
+            cy.contains(`${AdminUserProfilePage.librariesTable} tbody tr`, libraryName)
+                .should('contain.text', '1.5.000')
+                .and('contain.text', 'Draft')
         })
     })
 
