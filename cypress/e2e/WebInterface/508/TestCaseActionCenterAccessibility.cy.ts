@@ -112,7 +112,7 @@ const assertTooltips = (state: TooltipState) => {
 }
 
 // MAT-10354
-describe('Test Case Action Center accessibility', { tags: '@ui' }, () => {
+describe('Test Case Action Center accessibility', { tags: '@accessibility' }, () => {
     before('Create isolated valid and invalid test cases', createScenario)
 
     beforeEach('Open the populated Test Case List', openTestCaseList)

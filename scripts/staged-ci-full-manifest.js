@@ -57,6 +57,7 @@ function resourceTagsIn(file) {
 
 const service = []
 const ui = []
+const accessibility = []
 const admin = []
 const heldOut = []
 
@@ -74,12 +75,14 @@ for (const file of walk(e2eRoot).sort()) {
   }
   if (resources[0] === '@admin') admin.push(relative)
   else if (resources[0]) heldOut.push({ spec: relative, reason: resources[0] })
+  else if (relative.startsWith('cypress/e2e/WebInterface/508/')) accessibility.push(relative)
   else ui.push(relative)
 }
 
 const phases = [
   { name: 'service', tags: '@service', workers: 1, specs: service },
   { name: 'ui', tags: '@ui+-@reviewer+-@admin+-@exclusive', workers: 3, specs: ui },
+  { name: 'accessibility', tags: '@accessibility+-@reviewer+-@admin+-@exclusive', workers: 3, specs: accessibility },
   { name: 'constrained-ui', tags: '@ui+@admin', workers: 1, specs: admin }
 ]
 

@@ -42,7 +42,7 @@ const openScenarioTestCaseList = () => {
 }
 
 // MAT-10565
-describe('Test Case List accessibility', { tags: '@ui' }, () => {
+describe('Test Case List accessibility', { tags: '@accessibility' }, () => {
     before('Create a scenario-owned measure and test case', createScenarioMeasure)
 
     beforeEach('Open the scenario Test Case List', openScenarioTestCaseList)

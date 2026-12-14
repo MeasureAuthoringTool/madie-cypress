@@ -31,7 +31,7 @@ const assertAndScanUmlsMenu = (connected: boolean) => {
 }
 
 // MAT-10343
-describe('UMLS header accessibility', { tags: '@ui' }, () => {
+describe('UMLS header accessibility', { tags: '@accessibility' }, () => {
     beforeEach('Log in and ensure the UMLS API connection is active', () => {
         OktaLogin.SessionLogin()
         return UmlsConnection.ensureConnected().then(() => Accessibility.injectAxe())

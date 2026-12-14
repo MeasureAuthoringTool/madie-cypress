@@ -8,7 +8,7 @@ const ts = require('typescript')
 const root = process.cwd()
 const strict = process.argv.includes('--strict')
 const specRoot = path.join(root, 'cypress')
-const laneTags = new Set(['@service', '@ui'])
+const laneTags = new Set(['@service', '@ui', '@accessibility'])
 const stagedExcludedTag = '@staged-excluded'
 
 function normalizePath(file) {
@@ -30,6 +30,7 @@ function walk(directory, files = []) {
 function expectedLane(file) {
     const relative = normalizePath(file)
     if (relative.startsWith('cypress/e2e/Services/')) return '@service'
+    if (relative.startsWith('cypress/e2e/WebInterface/508/')) return '@accessibility'
     if (relative.startsWith('cypress/e2e/WebInterface/')) return '@ui'
     return null
 }
