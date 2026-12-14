@@ -1,6 +1,6 @@
 import { OktaLogin } from '../../../Shared/OktaLogin'
 import { MeasureGroupPage } from '../../../Shared/MeasureGroupPage'
-import { CreateMeasurePage } from '../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../Shared/CreateMeasurePage'
 import { MeasureCQL } from '../../../Shared/MeasureCQL'
 import { Utilities } from '../../../Shared/Utilities'
 import { MeasureDraftBody, TestData } from '../../../Shared/TestData'
@@ -8,7 +8,7 @@ import { MeasureDraftBody, TestData } from '../../../Shared/TestData'
 let randValue = Math.floor(Math.random() * 1000 + 1)
 let newMeasureName = ''
 let newCqlLibraryName = ''
-let cohortMeasureCQL = MeasureCQL.CQL_For_Cohort
+let cohortMeasureCQL = MeasureCQL.CQL_For_Cohort_Six
 const now = require('dayjs')
 let mpStartDate = now().subtract('2', 'year').format('YYYY-MM-DD')
 let mpEndDate = now().format('YYYY-MM-DD')
@@ -20,7 +20,7 @@ let measureName = 'TestMeasure' + Date.now()
 const draftBody = (): MeasureDraftBody => ({
     measureName,
     cqlLibraryName: newCqlLibraryName,
-    model: 'QI-Core v4.1.1',
+    model: 'QI-Core v6.0.0',
     createdBy: harpUser,
     cql: cohortMeasureCQL,
     elmJson,
@@ -30,7 +30,11 @@ const draftBody = (): MeasureDraftBody => ({
 })
 
 const requestCurrentDraft = (options: Partial<Cypress.RequestOptions> = {}) => {
-    return TestData.requestMeasureDraft(draftBody(), 0, options)
+    return TestData.readMeasure().then((measureResponse) => {
+        expect(measureResponse.body.elmJson, 'source measure ELM JSON').to.be.a('string').and.not.be.empty
+        elmJson = measureResponse.body.elmJson
+        return TestData.requestMeasureDraft(draftBody(), 0, options)
+    })
 }
 
 const setCurrentMeasureId = (measureId: string): Cypress.Chainable<null> => {
@@ -61,12 +65,16 @@ describe('Version and Draft CQL Library', () => {
         newMeasureName = 'TestMeasure' + Date.now() + randValue
         newCqlLibraryName = 'MeasureTypeTestLibrary' + Date.now() + randValue
         //Create New Measure
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean'
+        })
         TestData.saveMeasureCql(`${cohortMeasureCQL}\n`).then((response) => {
             TestData.expectSavedMeasureCql(response)
         })
 
-        MeasureGroupPage.CreateCohortMeasureGroupAPI()
+        return MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
     })
 
     it('Add Draft to the Versioned measure', () => {
@@ -121,11 +129,15 @@ describe('Draftable API end point tests', () => {
         newMeasureName = 'TestMeasure' + Date.now() + randValue
         newCqlLibraryName = 'MeasureTypeTestLibrary' + Date.now() + randValue
         //Create New Measure
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: cohortMeasureCQL,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean'
+        })
         TestData.saveMeasureCql(`${cohortMeasureCQL}\n`).then((response) => {
             TestData.expectSavedMeasureCql(response)
         })
-        MeasureGroupPage.CreateCohortMeasureGroupAPI()
+        return MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
     })
     it('Draftable end point return measure set id that was used in request and false if the measure is not version', () => {
         OktaLogin.setupUserSession(false)

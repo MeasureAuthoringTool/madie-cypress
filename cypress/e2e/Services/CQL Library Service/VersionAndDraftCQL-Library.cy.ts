@@ -1,5 +1,6 @@
 import { CQLLibraryPage } from "../../../Shared/CQLLibraryPage"
 import { SupportedModels } from "../../../Shared/CreateMeasurePage"
+import { QiCore6Cql } from "../../../Shared/FHIRMeasuresCQL"
 import { LibraryCQL } from "../../../Shared/LibraryCQL"
 import { CqlLibraryBody, TestData } from "../../../Shared/TestData"
 
@@ -9,11 +10,11 @@ let cqlLibraryOne = ''
 let cqlLibraryTwo = ''
 
 const updatedCqlLibraryName = `UpdatedTestLibrary${Date.now()}`
-const model = 'QI-Core v4.1.1'
+const model = 'QI-Core v6.0.0'
 const cqlLibraryPublisher = 'SemanticBits'
 const versionNumber = '1.0.000'
 const invalidLibraryCql = LibraryCQL.invalidFhir4Lib
-const validCql = LibraryCQL.validCQL4QICORELib
+const validCql = QiCore6Cql.CQL_For_Cohort_Six
 const invalidDraftNameMessage =
     'Library name must start with an upper case letter, followed by alpha-numeric character(s) and must not contain spaces or other special characters except of underscore for QDM.'
 
@@ -65,10 +66,10 @@ describe('Version and Draft CQL Library', () => {
 
     before(() => {
         cqlLibraryOne = `TestLibrary1${Date.now()}`
-        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore4, { cql: validCql })
+        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore6, { cql: validCql })
 
         cqlLibraryTwo = `TestLibrary2${Date.now()}`
-        CQLLibraryPage.createLibraryAPI(cqlLibraryTwo, SupportedModels.qiCore4, {
+        CQLLibraryPage.createLibraryAPI(cqlLibraryTwo, SupportedModels.qiCore6, {
             cql: validCql,
             libraryNumber: 2,
             altUser: true
@@ -126,7 +127,7 @@ describe('Draft and Version Validations', () => {
         harpUserAlt = TestData.selectedUser('selectedAltUser')
 
         cqlLibraryOne = `TestLibraryOne${Date.now()}`
-        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore4, { cql: validCql })
+        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore6, { cql: validCql })
     })
 
     it('Verify the CQL Library updates are restricted after Version is created', () => {
@@ -155,7 +156,7 @@ describe('Version CQL Library without CQL', () => {
         harpUserAlt = TestData.selectedUser('selectedAltUser')
 
         cqlLibraryOne = `CQLLibraryWithoutCQL${Date.now()}`
-        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore4)
+        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore6)
     })
 
     it('User can not version CQL Library if there is no CQL', () => {
@@ -176,7 +177,7 @@ describe('Version CQL Library with invalid CQL', () => {
         harpUserAlt = TestData.selectedUser('selectedAltUser')
 
         cqlLibraryOne = `CQLLibraryWithInvalidCQL${Date.now()}`
-        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore4, {
+        CQLLibraryPage.createLibraryAPI(cqlLibraryOne, SupportedModels.qiCore6, {
             publisher: cqlLibraryPublisher,
             cql: invalidLibraryCql,
             cqlErrors: true

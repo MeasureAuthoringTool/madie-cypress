@@ -85,7 +85,7 @@ describe('Admin user profile Change Version Measure action', () => {
     const createFinalVersion = (qdm = false): void => {
         const cql = qdm
             ? `library ${cqlLibraryName} version '0.0.000'\nusing QDM version '5.6'\n\nparameter \"Measurement Period\" Interval<DateTime>\ncontext Patient\ndefine \"ipp\":\n  true\ndefine \"d\":\n  true`
-            : MeasureCQL.CQL_For_Cohort
+            : MeasureCQL.CQL_For_Cohort_Six
         if (qdm) {
             CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI({
                 ecqmTitle: measureName,
@@ -95,12 +95,21 @@ describe('Admin user profile Change Version Measure action', () => {
                 measureCql: cql
             })
         } else {
-            CreateMeasurePage.CreateQICoreMeasureAPI(measureName, cqlLibraryName, cql)
+            CreateMeasurePage.CreateMeasureAPI(measureName, cqlLibraryName, SupportedModels.qiCore6, {
+                measureCql: cql,
+                measureScoring: 'Cohort',
+                patientBasis: 'boolean'
+            })
         }
         trackDraftMeasure(0)
         TestData.saveMeasureCql(`${cql}\n`).then((response) => {
             TestData.expectSavedMeasureCql(response)
-            MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, qdm ? 'd' : undefined)
+            MeasureGroupPage.CreateCohortMeasureGroupAPI(
+                false,
+                false,
+                qdm ? 'd' : 'Initial PopulationOne',
+                'boolean'
+            )
             TestData.versionMeasure().then((versionResponse) => {
                 expect(versionResponse.status).to.eq(200)
                 trackVersionedMeasure(0)
@@ -355,42 +364,52 @@ define "Numerator":
         it('shows a required error and disables Save when New Version # loses focus empty', () => {
             openEligibleMeasureDialog()
             AdminUserProfilePage.blurNewVersionNumber()
-            AdminUserProfilePage.assertNewVersionValidationError('New version # is required.')
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # is required.')
         })
 
         it('shows a format error and disables Save for an invalid New Version #', () => {
             openEligibleMeasureDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.00')
-            AdminUserProfilePage.assertNewVersionValidationError('New version must be in the format #.#.###')
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be in the format #.#.###')
         })
 
         it('shows a lower-version error and disables Save for the current Measure version', () => {
             openEligibleMeasureDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.000')
-            AdminUserProfilePage.assertNewVersionValidationError(
-                'New version # must be lower than the intended final version number'
-            )
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be lower than existing version number')
         })
 
         it('shows a lower-version error and disables Save for a higher New Version #', () => {
             openEligibleMeasureDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('2.0.000')
-            AdminUserProfilePage.assertNewVersionValidationError(
-                'New version # must be lower than the intended final version number'
-            )
+            AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be lower than existing version number')
         })
 
         it('shows a duplicate-version error and disables Save for a prior Measure version', () => {
             openEligibleVersionHistoryDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.000')
             AdminUserProfilePage.assertNewVersionValidationError(
-                'New version # must not be one that has been used previously for this measure'
+                'New Draft Version # must not be a version that has been used previously for this measure'
             )
         })
 
-        it('enables Save for a lower unused New Version #', () => {
+        it('validates Intended Final Version # and enables Save with a valid version pair', () => {
             openEligibleVersionHistoryDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.0.00')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'Intended Final Version # must be in the format #.#.###'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.0.000')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'Intended Final Version # must not be a version that has been used previously for this measure'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError(
+                'New Draft Version # must be lower than the Intended Final Version #'
+            )
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('2.5.000')
+            AdminUserProfilePage.assertChangeVersionSummary('measure', '1.5.000', '2.5.000')
             AdminUserProfilePage.assertChangeVersionSaveEnabled()
         })
     })
@@ -399,6 +418,7 @@ define "Numerator":
         it('reverts an Owned Measure version, refreshes the list, and records history', () => {
             openEligibleVersionHistoryDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('2.5.000')
             AdminUserProfilePage.assertChangeVersionSaveEnabled()
             cy.intercept('PUT', '**/api/admin/measures/*/correct-version*').as('correctMeasureVersion')
             cy.intercept('PUT', '**/api/admin/userProfile/*/measures/searches*').as('measureListRefresh')
@@ -445,6 +465,7 @@ define "Numerator":
             assertMeasureEnabled()
             AdminUserProfilePage.openChangeVersionDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.5.000')
+            AdminUserProfilePage.enterIntendedFinalVersionNumberAndBlur('2.5.000')
             AdminUserProfilePage.assertChangeVersionSaveEnabled()
             cy.intercept('PUT', '**/api/admin/measures/*/correct-version*').as('correctSharedMeasureVersion')
             cy.intercept('PUT', '**/api/admin/userProfile/*/measures/searches*').as('sharedMeasureListRefresh')
