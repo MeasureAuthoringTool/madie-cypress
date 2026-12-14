@@ -1,7 +1,7 @@
 import { OktaLogin } from "../../../../Shared/OktaLogin"
 import { MeasuresPage } from "../../../../Shared/MeasuresPage"
 import { MeasureGroupPage } from "../../../../Shared/MeasureGroupPage"
-import { CreateMeasurePage } from "../../../../Shared/CreateMeasurePage"
+import { CreateMeasurePage, SupportedModels } from "../../../../Shared/CreateMeasurePage"
 import { MeasureCQL } from "../../../../Shared/MeasureCQL"
 import { Utilities } from "../../../../Shared/Utilities"
 import { EditMeasureActions, EditMeasurePage } from "../../../../Shared/EditMeasurePage"
@@ -15,29 +15,35 @@ let updatedMeasuresPageName = ''
 let updatedMeasuresPageNameSecond = ''
 let newMeasureName = ''
 let newCqlLibraryName = ''
-const cohortMeasureCQL = MeasureCQL.CQL_For_Cohort
+const qiCoreSixCohortMeasureCQL = MeasureCQL.CQL_For_Cohort_Six
+const qiCoreFourCohortMeasureCQL = MeasureCQL.CQL_For_Cohort
 
 const versionNumberFirst = '1.0.000'
 const versionNumberSecond = '2.0.000'
 
 describe('Draft and Version Validations -- add and cannot create draft of a draft that already exists tests', { tags: '@ui' }, () => {
 
-    beforeEach('Create Measure, add Cohort group and Login', () => {
+    describe('QI-Core 6.0.0 draft behavior', () => {
+        beforeEach('Create Measure, add Cohort group and Login', () => {
 
         newMeasureName = 'DraftVersionValidations' + Date.now()
         newCqlLibraryName = 'DraftVersionValidationsLib' + Date.now()
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, cohortMeasureCQL)
-        TestData.saveMeasureCql(cohortMeasureCQL).then(TestData.expectSavedMeasureCql)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI()
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: qiCoreSixCohortMeasureCQL,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean'
+        })
+        TestData.saveMeasureCql(qiCoreSixCohortMeasureCQL).then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
 
         OktaLogin.SessionLogin()
 
         MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
-    })
+            return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
+        })
 
-    it('Add Draft to the versioned measure', () => {
+        it('Add Draft to the versioned measure', () => {
     
         updatedMeasuresPageName = 'UpdatedTestMeasures1' + Date.now()
 
@@ -74,9 +80,9 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
 
         //verify that the CQL to ELM version is not empty
         cy.get(MeasuresPage.measureCQLToElmVersionTxtBox).should('not.be.empty')
-    })
+        })
 
-    it('User cannot create a draft for a measure / version, whom already has been drafted', () => {
+        it('User cannot create a draft for a measure / version, whom already has been drafted', () => {
 
         let versionNumber = '1.0.000'
         updatedMeasuresPageName = 'UpdatedMeasuresPageOne' + Date.now()
@@ -109,9 +115,24 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
             //Verify draft button is not visible
             cy.get('[data-testid=draft-measure-' + draftId + ']').should('not.exist')
         })
+        })
     })
 
-    it('Tooltip appears and user is unable to draft a 4.1.1 of a measure that has a 6.0.0 on measureSet', () => {
+    describe('QI-Core 4.1.1 to 6.0.0 migration restrictions', () => {
+        beforeEach('Create a QI-Core 4.1.1 measure for migration validation', () => {
+            newMeasureName = 'DraftVersionValidations' + Date.now()
+            newCqlLibraryName = 'DraftVersionValidationsLib' + Date.now()
+
+            CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, qiCoreFourCohortMeasureCQL)
+            TestData.saveMeasureCql(qiCoreFourCohortMeasureCQL).then(TestData.expectSavedMeasureCql)
+            MeasureGroupPage.CreateCohortMeasureGroupAPI()
+
+            OktaLogin.SessionLogin()
+            MeasuresPage.actionCenter('edit')
+            return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
+        })
+
+        it('Tooltip appears and user is unable to draft a 4.1.1 of a measure that has a 6.0.0 on measureSet', () => {
 
         updatedMeasuresPageName = 'UpdatedDVValidations' + Date.now()
 
@@ -187,7 +208,7 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         cy.get('[data-testid="draft-action-tooltip"]').should('have.attr', 'aria-label', 'You cannot draft a 4.1.1 measure when a 6.0.0 version is available')
     })
 
-    it('Change / update model from v4.1.1 - to - v6.0.0 with versioning and drafting but cannot draft from 6.0.0 - to - 4.1.1', () => {
+        it('Change / update model from v4.1.1 - to - v6.0.0 with versioning and drafting but cannot draft from 6.0.0 - to - 4.1.1', () => {
 
         updatedMeasuresPageName = 'UpdatedTestMeasures1' + Date.now()
         updatedMeasuresPageNameSecond = 'UpdatedTestMeasures2' + Date.now()
@@ -231,7 +252,7 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         //verify that the CQL to ELM version is not empty
         cy.get(MeasuresPage.measureCQLToElmVersionTxtBox).should('not.be.empty')
 
-        CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
+        CQLEditorPage.openMonacoCqlEditor()
         MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, 'library ' + newCqlLibraryName)
         MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, "using QICore version '6.0.0'")
         MonacoEditor.assertRenderedText(
@@ -271,5 +292,6 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
         cy.get(MeasuresPage.draftModalSelectionBox).click()
         cy.get(MeasuresPage.draftModalSelectionBox).should('not.contain.text', 'QI-Core v4.1.1')
         cy.get(MeasuresPage.draftModalSelectionBox).should('contain.text', 'QI-Core v6.0.0')
+        })
     })
 })
