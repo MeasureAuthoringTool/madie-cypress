@@ -356,6 +356,9 @@ export class TestData {
         return this.withAccessToken((accessToken) => {
             return cy.request({
                 ...options,
+                // The authorization header contains a bearer token. Keep this command out
+                // of Cypress output so a failed API call cannot expose the credential.
+                log: false,
                 headers: {
                     ...options.headers,
                     authorization: `Bearer ${accessToken}`
