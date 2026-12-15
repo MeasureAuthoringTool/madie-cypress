@@ -74,7 +74,8 @@ describe('Version and Draft CQL Library', () => {
             TestData.expectSavedMeasureCql(response)
         })
 
-        return MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        return cy.then(() => undefined)
     })
 
     it('Add Draft to the Versioned measure', () => {
@@ -137,7 +138,8 @@ describe('Draftable API end point tests', () => {
         TestData.saveMeasureCql(`${cohortMeasureCQL}\n`).then((response) => {
             TestData.expectSavedMeasureCql(response)
         })
-        return MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        return cy.then(() => undefined)
     })
     it('Draftable end point return measure set id that was used in request and false if the measure is not version', () => {
         OktaLogin.setupUserSession(false)
