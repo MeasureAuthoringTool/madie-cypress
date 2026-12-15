@@ -16,20 +16,21 @@ const phases = [
   },
   {
     name: 'ui',
-    tags: '@ui+-@reviewer+-@admin',
+    tags: '@ui+-@reviewer+-@exclusive',
     workers: 3,
     specs: [
       'cypress/e2e/WebInterface/Smoke Tests/LoginPageLayout.cy.ts',
       'cypress/e2e/WebInterface/Smoke Tests/DeleteMeasure.cy.ts',
-      'cypress/e2e/WebInterface/Smoke Tests/SaveCQL.cy.ts'
+      'cypress/e2e/WebInterface/Smoke Tests/SaveCQL.cy.ts',
+      'cypress/e2e/WebInterface/Admin/Library/AdminUserProfileLibrarySearch.cy.ts'
     ]
   },
   {
     name: 'constrained-ui',
-    tags: '@ui+@admin',
+    tags: '@ui+@reviewer',
     workers: 1,
     specs: [
-      'cypress/e2e/WebInterface/Admin/Library/AdminUserProfileLibrarySearch.cy.ts'
+      'cypress/e2e/WebInterface/Reviewer Functionality/Libraries/LibraryMyReviews.cy.ts'
     ]
   }
 ]

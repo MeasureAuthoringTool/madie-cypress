@@ -57,6 +57,12 @@ if (scriptName === 'test:staged:service-then-ui' || scriptName === 'test:staged:
   process.exit(0)
 }
 
+if (scriptName === 'cy:parallel:test:all:tests') {
+  const { allSpecs } = require('./full-regression-manifest')
+  writeSpecs(allSpecs)
+  process.exit(0)
+}
+
 const patterns = []
 const dashDRegex = /-d\s+'([^']+)'/g
 const specRegex = /--spec\s+'([^']+)'/g

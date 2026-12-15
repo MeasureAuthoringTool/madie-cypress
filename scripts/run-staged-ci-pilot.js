@@ -37,13 +37,15 @@ function cleanResults() {
   fs.mkdirSync(resultDir, { recursive: true })
 }
 
-function archiveResults(phaseName, attemptName) {
+function archiveResults(phaseName, attemptName, generateHtml = true) {
   const attemptDir = path.join(reportRoot, phaseName, attemptName)
   const target = path.join(attemptDir, 'results')
   fs.mkdirSync(attemptDir, { recursive: true })
   if (fs.existsSync(resultDir)) {
     fs.cpSync(resultDir, target, { recursive: true })
-    generateHtmlReport(attemptDir)
+    if (generateHtml) {
+      generateHtmlReport(attemptDir)
+    }
   }
 }
 
@@ -101,14 +103,14 @@ function runInitial(phase) {
       CYPRESS_STAGE_CONFIG: configFile,
       CYPRESS_STAGE_TAGS: phase.tags
     })
-    archiveResults(phase.name, 'initial')
+    archiveResults(phase.name, 'initial', false)
     return { status, hasReports: resultFilesExist() }
   }
   const status = run(npx, [
     'cypress', 'run', '--env', `configFile=${configFile}`, '--browser', browser,
     '--spec', phase.specs.join(','), '--expose', `grepTags=${phase.tags},grepOmitFiltered=true`
   ])
-  archiveResults(phase.name, 'initial')
+  archiveResults(phase.name, 'initial', false)
   return { status, hasReports: resultFilesExist() }
 }
 
@@ -141,13 +143,37 @@ function writeStagedSummary(outcomes) {
   for (const outcome of outcomes) {
     const retryCount = Math.max(0, outcome.attempts.length - 1)
     const status = outcome.passed ? 'passed' : 'failed'
-    lines.push(`- ${outcome.name}: ${status}; ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}`)
+    const counts = outcome.attempts.map((attempt) => {
+      if (!attempt.metrics) return `${attempt.name}: counts unavailable`
+      const { testsPassing, testsFailing, testsSkipped } = attempt.metrics
+      return `${attempt.name}: ${testsPassing} passed, ${testsFailing} failed, ${testsSkipped} skipped`
+    }).join('; ')
+    const retryNote = outcome.retryTwoSkipped ? `; retry 2 skipped (${outcome.retryTwoSkipped})` : ''
+    lines.push(`- ${outcome.name}: ${status}; ${counts}; ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}${retryNote}`)
   }
   if (manifest.heldOut?.length) {
     lines.push('', `Held out from this run: ${manifest.heldOut.length} reviewer/exclusive spec(s).`)
   }
+  if (manifest.excludedAccessibility?.length) {
+    lines.push(`Excluded from this run: ${manifest.excludedAccessibility.length} Section 508 spec(s).`)
+  }
   fs.writeFileSync(path.join(reportRoot, 'summary.md'), `${lines.join('\n')}\n`)
   fs.writeFileSync(path.join(reportRoot, 'summary.json'), JSON.stringify({ outcomes }, null, 2) + '\n')
+}
+
+function readMetrics(summaryPath) {
+  const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'))
+  const execution = summary.execution || {}
+  return {
+    testsPassing: Math.max(0, Number(execution.testsPassing) || 0),
+    testsFailing: Math.max(0, Number(execution.testsFailing) || 0),
+    testsSkipped: Math.max(0, Number(execution.testsSkipped) || 0),
+    failedSpecCount: Math.max(0, Number(summary.failedSpecCount) || 0)
+  }
+}
+
+function retryTwoShouldRun(initialMetrics, retryOneMetrics) {
+  return retryOneMetrics.failedSpecCount < initialMetrics.failedSpecCount || retryOneMetrics.failedSpecCount <= 10
 }
 
 function runPhase(phase) {
@@ -163,7 +189,16 @@ function runPhase(phase) {
   }
 
   let failureData = extractFailures(phase.name, 'initial')
+  const initialMetrics = readMetrics(failureData.summary)
+  attempts[0].metrics = initialMetrics
+  let finalMetrics = initialMetrics
+  let retryTwoSkipped = ''
   for (let attempt = 1; attempt <= maxRetries && result.status !== 0; attempt += 1) {
+    if (attempt === 2 && !retryTwoShouldRun(initialMetrics, finalMetrics)) {
+      retryTwoSkipped = 'retry 1 did not reduce failed specs'
+      console.log(`Skipping ${phase.name} retry 2: ${retryTwoSkipped}.`)
+      break
+    }
     result = runRetry(phase, failureData.summary, attempt)
     attempts.push({ name: `retry-${attempt}`, ...result })
     if (!result.hasReports) {
@@ -172,10 +207,20 @@ function runPhase(phase) {
       return outcome
     }
     failureData = extractFailures(phase.name, `retry-${attempt}`)
+    finalMetrics = readMetrics(failureData.summary)
+    attempts[attempts.length - 1].metrics = finalMetrics
   }
 
   const passed = result.status === 0
-  const outcome = { name: phase.name, passed, attempts }
+  const outcome = {
+    name: phase.name,
+    passed,
+    attempts,
+    initialMetrics,
+    finalMetrics,
+    finalAttempt: attempts[attempts.length - 1].name,
+    retryTwoSkipped
+  }
   writePhaseOutcome(phase.name, outcome)
   return outcome
 }

@@ -306,6 +306,7 @@ pipeline {
               FAILED_TEST_SUMMARY="$WORKSPACE/failure-summary-$BUILD_NUMBER.json" \
                 RERUN_TARGETING_FILE="$WORKSPACE/rerun-targeting-1-$BUILD_NUMBER.json" \
                 CYPRESS_RERUN_CONFIG=test \
+                CYPRESS_RERUN_PARALLEL_THREADS=3 \
                 timeout 4h npm run ${RERUN_SCRIPT}
               RERUN_STATUS=$?
               set -e
@@ -343,6 +344,17 @@ pipeline {
             exit 0
           fi
 
+          INITIAL_FAILURES=$(wc -l < "$WORKSPACE/failures-$BUILD_NUMBER.txt")
+          RERUN1_FAILURES=$(wc -l < "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt")
+          if [ "$RERUN1_FAILURES" -ge "$INITIAL_FAILURES" ]; then
+            echo "Rerun #1 did not reduce failed specs (${INITIAL_FAILURES} -> ${RERUN1_FAILURES}); skipping RERUN #2."
+            cp "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt" "$WORKSPACE/failures-rerun2-$BUILD_NUMBER.txt"
+            cp "$WORKSPACE/failure-details-rerun1-$BUILD_NUMBER.html" "$WORKSPACE/failure-details-rerun2-$BUILD_NUMBER.html"
+            cp "$WORKSPACE/failure-summary-rerun1-$BUILD_NUMBER.json" "$WORKSPACE/failure-summary-rerun2-$BUILD_NUMBER.json"
+            : > "$WORKSPACE/mochawesome-rerun2-$BUILD_NUMBER.tar.gz" || true
+            exit 0
+          fi
+
           echo '=== RERUN #2 ==='
           npm run delete:reports
           rm -f "$WORKSPACE/mochawesome.json" || true
@@ -367,6 +379,7 @@ pipeline {
               FAILED_TEST_SUMMARY="$WORKSPACE/failure-summary-rerun1-$BUILD_NUMBER.json" \
                 RERUN_TARGETING_FILE="$WORKSPACE/rerun-targeting-2-$BUILD_NUMBER.json" \
                 CYPRESS_RERUN_CONFIG=test \
+                CYPRESS_RERUN_PARALLEL_THREADS=3 \
                 timeout 4h npm run ${RERUN_SCRIPT}
               RERUN_STATUS=$?
               set -e
@@ -516,39 +529,47 @@ pipeline {
             outcome = stagedPassed ?
               '✅ All staged phases passed.' :
               '❌ A staged phase failed, was incomplete, or did not produce an outcome file.'
-            normalizedSummary = 'Phase-local Mochawesome reports, failure details, retry metadata, and outcomes are available under artifacts/staged-ci/.'
-            urlInit = "${env.BUILD_URL}artifact/artifacts/staged-ci/service/initial/mochawesome-report/index.html"
-            urlR1 = "${env.BUILD_URL}artifact/artifacts/staged-ci/ui/initial/mochawesome-report/index.html"
-            urlR2 = "${env.BUILD_URL}artifact/artifacts/staged-ci/constrained-ui/initial/mochawesome-report/index.html"
-            urlDetailsInit = "${env.BUILD_URL}artifact/artifacts/staged-ci/service/initial/failure-details.html"
-            urlDetailsR1 = "${env.BUILD_URL}artifact/artifacts/staged-ci/ui/initial/failure-details.html"
-            urlDetailsR2 = "${env.BUILD_URL}artifact/artifacts/staged-ci/constrained-ui/initial/failure-details.html"
-            initialReportLabel = 'service'
-            rerun1ReportLabel = 'ordinary UI'
-            rerun2ReportLabel = 'constrained UI'
             String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
             countsBlock = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            normalizedSummary = ''
             trendBlock = ''
             List<String> failedDetailLinks = []
             [
-              [name: 'service', label: initialReportLabel, url: urlDetailsInit],
-              [name: 'ui', label: rerun1ReportLabel, url: urlDetailsR1],
-              [name: 'constrained-ui', label: rerun2ReportLabel, url: urlDetailsR2]
+              [name: 'service', label: 'service'],
+              [name: 'ui', label: 'UI'],
+              [name: 'constrained-ui', label: 'reviewer UI']
             ].each { phase ->
               String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
-              if (fileExists(phaseOutcome) && !readFile(phaseOutcome).contains('"passed": true')) {
-                failedDetailLinks << "• ${phase.label}: ${phase.url}"
+              if (fileExists(phaseOutcome)) {
+                String outcomeText = readFile(phaseOutcome)
+                if (!outcomeText.contains('"passed": true')) {
+                  def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
+                  String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
+                  String failureDetailsUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/failure-details.html"
+                  failedDetailLinks << "• <${failureDetailsUrl}|${phase.label} final failure details>"
+                }
               }
             }
             failureDetailsBlock = failedDetailLinks ? "Failure details:\n${failedDetailLinks.join('\n')}" : ''
           }
+
+          String stagedMsg = """\
+${passed ? "All staged phases passed" : "Staged failures remain"}
+Outcome: ${outcome}
+
+<${env.BUILD_URL}|Open Jenkins build>
+
+${countsBlock}
+
+${failureDetailsBlock}
+""".stripIndent()
 
           String msg = params.TEST_SCRIPT == 'build:container-only' ? """\
 Container build completed
 Outcome: ✅ Cypress container was rebuilt and pushed. No tests were run.
 
 ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
-""".stripIndent() : """\
+""".stripIndent() : params.TEST_SCRIPT.startsWith('test:staged:') ? stagedMsg : """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
 

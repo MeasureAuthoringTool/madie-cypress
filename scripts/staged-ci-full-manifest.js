@@ -7,7 +7,7 @@ const ts = require('typescript')
 
 const rootDir = path.resolve(__dirname, '..')
 const e2eRoot = path.join(rootDir, 'cypress', 'e2e')
-const resourceTags = new Set(['@admin', '@reviewer', '@exclusive'])
+const constrainedTags = new Set(['@reviewer', '@exclusive'])
 
 function toRelative(file) {
   return path.relative(rootDir, file).split(path.sep).join('/')
@@ -47,7 +47,7 @@ function resourceTagsIn(file) {
   const visit = (node) => {
     if (ts.isCallExpression(node) && ['describe', 'context', 'it', 'specify', 'test'].includes(callName(node.expression))) {
       const options = node.arguments.length > 1 ? node.arguments[1] : undefined
-      for (const tag of tagsFromOptions(options)) if (resourceTags.has(tag)) tags.add(tag)
+  for (const tag of tagsFromOptions(options)) if (constrainedTags.has(tag)) tags.add(tag)
     }
     ts.forEachChild(node, visit)
   }
@@ -57,9 +57,9 @@ function resourceTagsIn(file) {
 
 const service = []
 const ui = []
-const accessibility = []
-const admin = []
+const reviewer = []
 const heldOut = []
+const excludedAccessibility = []
 
 for (const file of walk(e2eRoot).sort()) {
   const relative = toRelative(file)
@@ -69,21 +69,27 @@ for (const file of walk(e2eRoot).sort()) {
   }
   if (!relative.startsWith('cypress/e2e/WebInterface/')) continue
 
+  // Section 508 has its own Jenkins selections and does not participate in
+  // either full-regression route. Classify it before resource tags so an
+  // admin/reviewer accessibility spec cannot accidentally enter a UI lane.
+  if (relative.startsWith('cypress/e2e/WebInterface/508/')) {
+    excludedAccessibility.push(relative)
+    continue
+  }
+
   const resources = resourceTagsIn(file)
   if (resources.length > 1) {
     throw new Error(`${relative} has incompatible staged resource tags: ${resources.join(', ')}`)
   }
-  if (resources[0] === '@admin') admin.push(relative)
+  if (resources[0] === '@reviewer') reviewer.push(relative)
   else if (resources[0]) heldOut.push({ spec: relative, reason: resources[0] })
-  else if (relative.startsWith('cypress/e2e/WebInterface/508/')) accessibility.push(relative)
   else ui.push(relative)
 }
 
 const phases = [
   { name: 'service', tags: '@service', workers: 1, specs: service },
-  { name: 'ui', tags: '@ui+-@reviewer+-@admin+-@exclusive', workers: 3, specs: ui },
-  { name: 'accessibility', tags: '@accessibility+-@reviewer+-@admin+-@exclusive', workers: 3, specs: accessibility },
-  { name: 'constrained-ui', tags: '@ui+@admin', workers: 1, specs: admin }
+  { name: 'ui', tags: '@ui+-@reviewer+-@exclusive', workers: 3, specs: ui },
+  { name: 'constrained-ui', tags: '@ui+@reviewer', workers: 1, specs: reviewer }
 ]
 
 if (phases.some((phase) => phase.specs.length === 0)) {
@@ -93,5 +99,6 @@ if (phases.some((phase) => phase.specs.length === 0)) {
 module.exports = {
   phases,
   allSpecs: phases.flatMap((phase) => phase.specs),
-  heldOut
+  heldOut,
+  excludedAccessibility
 }

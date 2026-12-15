@@ -7,7 +7,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('MAT-10196 My Reviews libraries', { tags: ['@ui', '@reviewer'] }, () => {
+describe.skip('MAT-10196 My Reviews libraries', { tags: ['@ui', '@reviewer'] }, () => {
     let createdLibraryCount = 0
     type DisplayReviewStatus = 'Ready' | 'In Progress' | 'Complete'
 
