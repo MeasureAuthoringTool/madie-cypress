@@ -22,6 +22,13 @@ const assertJsonWarningToast = (): void => {
     cy.get(TestCasesPage.successMsg).should('contain.text', 'Test case updated successfully with warnings in JSON')
 }
 
+const openCreatedMeasureTestCases = (): Cypress.Chainable<JQuery<HTMLElement>> => {
+    MeasuresPage.searchForMeasureByName(measureName)
+    MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+    MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+    return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+}
+
 describe('Non Boolean Population Basis Expected values', () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
@@ -38,8 +45,7 @@ describe('Non Boolean Population Basis Expected values', () => {
         )
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+        return openCreatedMeasureTestCases()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -47,10 +53,6 @@ describe('Non Boolean Population Basis Expected values', () => {
     })
 
     it('Verify Expected values for non boolean population basis', () => {
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         cy.intercept('PUT', /\/api\/measures\/[^/]+\/test-cases\/[^/?]+(?:\?.*)?$/).as('createTestCaseJson')
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
         cy.wait('@createTestCaseJson').then(({ request }) => {
@@ -133,10 +135,6 @@ describe('Non Boolean Population Basis Expected values', () => {
             'Population details for this group saved successfully.'
         )
 
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 
         TestCasesPage.clickEditforCreatedTestCase()
@@ -178,10 +176,6 @@ describe('Non Boolean Population Basis Expected values', () => {
     })
 
     it('Verify Expected / Actual page dirty check with Non-Boolean Population Basis', () => {
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 
         TestCasesPage.clickEditforCreatedTestCase()
@@ -214,10 +208,6 @@ describe('Non Boolean Population Basis Expected values', () => {
     })
 
     it('Validate and save Non Boolean Expected values', () => {
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 
         TestCasesPage.clickEditforCreatedTestCase()
@@ -296,8 +286,7 @@ describe('Boolean Population Basis Expected Values', () => {
         )
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+        return openCreatedMeasureTestCases()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -347,10 +336,6 @@ describe('Boolean Population Basis Expected Values', () => {
             'contain.text',
             'Population details for this group saved successfully.'
         )
-
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
 
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 
@@ -434,10 +419,6 @@ describe('Boolean Population Basis Expected Values', () => {
             'Population details for this group saved successfully.'
         )
 
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 
         TestCasesPage.clickEditforCreatedTestCase()
@@ -478,8 +459,7 @@ describe('Expected values for second initial population', () => {
         )
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+        return openCreatedMeasureTestCases()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -524,10 +504,6 @@ describe('Expected values for second initial population', () => {
             'contain.text',
             'Population details for this group updated successfully.'
         )
-
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
 
         TestCasesPage.createTestCase(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson, false, true)
 

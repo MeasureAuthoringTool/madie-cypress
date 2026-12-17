@@ -118,9 +118,6 @@ describe('QDM CQM-Execution failure error validations: CQL Errors and missing gr
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
 
-        //navigate to the CQL Editor tab, for the measure
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: false })
-
         //Navigate to Test Case page
         cy.get(EditMeasurePage.testCasesTab).click()
 

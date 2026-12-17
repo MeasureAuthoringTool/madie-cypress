@@ -62,6 +62,9 @@ let measureCQL_withCode =
     'define "n":\n' +
     '\ttrue'
 
+const currentMeasureCqlWithCode = (): string =>
+    measureCQL_withCode.replace(/^library\s+\S+\s+version\s+'[^']'/, `library ${CqlLibraryName} version '0.0.000'`)
+
 describe('QDM Code Search fields', () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL, false)
@@ -476,7 +479,9 @@ describe('Error Message on Codes tab', () => {
         TestData.saveMeasureCql(measureCQL_withCode).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
 
         //Navigate to CQL builder
         CQLEditorPage.expandCQLBuilderPanel()
@@ -494,8 +499,8 @@ describe('Error Message on Codes tab', () => {
         cy.get(CQLEditorPage.savedCodesTab).should('be.visible')
 
         //Add errors to CQL
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-        cy.get(EditMeasurePage.cqlEditorSaveButton).click()
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCqlWithCode()}\ndefine "test":`)
+        CQLEditorPage.submitMonacoCqlForValidation()
 
         //Navigate to Codes tab
         // cy.get(CQLEditorPage.expandCQLBuilder).click()

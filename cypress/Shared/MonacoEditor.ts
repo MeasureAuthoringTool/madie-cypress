@@ -47,14 +47,14 @@ export class MonacoEditor {
     public static replace(editorSurfaceSelector: string, value: string): void {
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: 'topLeft' })
 
-        cy.realPress(['Control', 'A'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'A'] : ['Control', 'A'])
         cy.realType(value)
     }
 
     public static append(editorSurfaceSelector: string, value: string, focusPosition: 'topLeft' | 'center' = 'topLeft'): void {
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: focusPosition })
 
-        cy.realPress(['Control', 'End'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'ArrowDown'] : ['Control', 'End'])
         cy.realPress('Enter')
 
         if (value) {
@@ -84,7 +84,7 @@ export class MonacoEditor {
         }
 
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: 'topLeft' })
-        cy.realPress(['Control', 'F'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'F'] : ['Control', 'F'])
         cy.realType(lineText)
         cy.realPress('Escape')
         cy.realPress('Home')
@@ -104,7 +104,7 @@ export class MonacoEditor {
 
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: focusPosition })
 
-        cy.realPress(['Control', 'End'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'ArrowDown'] : ['Control', 'End'])
         this.insertTextViaCdp(`\n${value}`)
     }
 

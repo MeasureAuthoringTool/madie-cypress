@@ -9,7 +9,6 @@ import { Header } from '../../../../Shared/Header'
 import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
 import { TestCaseAction, TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { TestData } from '../../../../Shared/TestData'
-import { MonacoEditor } from '../../../../Shared/MonacoEditor'
 
 let measureName = 'QDMMeasureVV' + Date.now()
 let cqlLibraryName = 'QDMMeasureVVLib' + Date.now()
@@ -118,7 +117,7 @@ describe('Measure Versioning validations', () => {
 
         //Add CQL
         CQLEditorPage.openMonacoCqlEditor(30000, false)
-        MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, generateQDMCQLWithErrors(cqlLibraryName))
+        CQLEditorPage.replaceMonacoCqlDocument(generateQDMCQLWithErrors(cqlLibraryName))
         CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Navigate to Measures Page
@@ -147,7 +146,7 @@ describe('Measure Versioning validations', () => {
 
         //Add CQL
         CQLEditorPage.openMonacoCqlEditor(30000, false)
-        MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, versionMeasureCQL)
+        CQLEditorPage.replaceMonacoCqlDocument(versionMeasureCQL)
         CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
 
         cy.get(Header.measures).click()
@@ -345,6 +344,7 @@ describe('Non Measure owner unable to create Version', () => {
 
         //Navigate to All Measures tab
         cy.get(MeasuresPage.allMeasuresTab).click()
+        MeasuresPage.searchForMeasureByName(measureData.ecqmTitle)
 
         cy.readFile('cypress/fixtures/' + currentUser + '/measureId')
             .should('exist')
@@ -352,7 +352,6 @@ describe('Non Measure owner unable to create Version', () => {
                 cy.get('[data-testid="measure-name-' + fileContents + '_select"]')
                     .find('[class="px-1"]')
                     .find('[class=" cursor-pointer"]')
-                    .scrollIntoView()
                     .click()
                 cy.get('[data-testid=measure-action-' + fileContents + ']').should('be.visible')
                 cy.get('[data-testid=measure-action-' + fileContents + ']').should('be.enabled')

@@ -203,7 +203,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
         //Add CQL
         cy.get(EditMeasurePage.cqlEditorTab).click()
 
-        MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, `${measureCQL}\n`)
+        CQLEditorPage.replaceMonacoCqlDocument(`${measureCQL}\n// editor validation`)
 
         CQLEditorPage.submitMonacoCqlForValidation()
         CQLEditorPage.validateSuccessfulCQLUpdate()
