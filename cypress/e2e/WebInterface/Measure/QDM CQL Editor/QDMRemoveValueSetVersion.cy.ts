@@ -67,10 +67,7 @@ describe('Validating that the valueset version is removed and message appears, o
             expect(body.cql.match(/^context Patient\r?$/gm) ?? [], 'Patient context declarations').to.have.length(1)
 
             const updatedCql = body.cql.replace(/^context Patient\r?$/m, `${versionedValueSet}\ncontext Patient`)
-            MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, updatedCql)
-            // CDP replacement updates Monaco's text but requires a native edit
-            // event before the editor marks the document as changed.
-            MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+            CQLEditorPage.replaceMonacoCqlDocument(updatedCql)
         })
 
         cy.intercept('PUT', /\/api\/measures\/[^/?]+(?:\?.*)?$/).as('saveVersionedValueSet')
@@ -104,8 +101,7 @@ describe('Validating that the valueset version is removed and message appears, o
         TestData.readMeasure().then(({ status, body }) => {
             expect(status).to.eq(200)
             const updatedCql = body.cql.replace(/^context Patient\r?$/m, valueSetDeclaration + '\ncontext Patient')
-            MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, updatedCql)
-            MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+            CQLEditorPage.replaceMonacoCqlDocument(updatedCql)
         })
 
         cy.intercept('PUT', /\/api\/measures\/[^/?]+(?:\?.*)?$/).as('saveUnversionedValueSet')

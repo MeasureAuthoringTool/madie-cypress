@@ -72,7 +72,9 @@ describe('QDM Library Includes fields', () => {
     return TestData.saveCurrentMeasureCql().then((response) => {
       TestData.expectSavedMeasureCql(response)
       OktaLogin.SessionLogin()
-      MeasuresPage.actionCenter('edit')
+      MeasuresPage.searchForMeasureByName(measureName)
+      MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+      MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
       CQLEditorPage.openMonacoCqlEditor()
       CQLEditorPage.expandCQLBuilderPanel()
       return cy.get(CQLEditorPage.includesTab).should('be.visible')
@@ -513,8 +515,8 @@ describe('QDM Library Includes fields', () => {
     cy.get(CQLEditorPage.savedLibrariesTab).should('be.visible')
 
     //Add errors to CQL
-    MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-    cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled').click()
+    CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\ndefine "test":`)
+    CQLEditorPage.submitMonacoCqlForValidation()
 
     cy.get(CQLEditorPage.errorMsg).should('be.visible')
   })

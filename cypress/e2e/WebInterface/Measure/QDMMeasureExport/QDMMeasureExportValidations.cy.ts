@@ -129,7 +129,9 @@ describe('Error Message on Measure Export when the Measure has missing/invalid C
     })
 
     it('Verify error message on Measure Export when the Measure CQL has errors', () => {
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measureData.ecqmTitle)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureData.ecqmTitle)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
         CQLEditorPage.saveMonacoCql({
             appendText: invalidCqlDefinition.trimStart(),
             waitForDisabled: true

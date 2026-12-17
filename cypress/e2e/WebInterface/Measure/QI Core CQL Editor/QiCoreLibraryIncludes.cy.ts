@@ -5,7 +5,6 @@ import { Utilities } from '../../../../Shared/Utilities'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
-import { MonacoEditor } from '../../../../Shared/MonacoEditor'
 
 let measureName = 'QiCoreTestMeasure' + Date.now()
 let CqlLibraryName = 'QiCoreLibrary' + Date.now()
@@ -177,7 +176,7 @@ describe('Qi-Core Library Includes fields', () => {
         cy.get(CQLEditorPage.savedLibrariesTab).should('be.visible')
 
         cy.get(EditMeasurePage.cqlEditorTab).click()
-        MonacoEditor.replaceDocument(EditMeasurePage.monacoCqlEditor, brokenCql)
+        CQLEditorPage.replaceMonacoCqlDocument(brokenCql)
         CQLEditorPage.submitMonacoCqlForValidation()
 
         cy.get(CQLEditorPage.errorMsg).should('be.visible')

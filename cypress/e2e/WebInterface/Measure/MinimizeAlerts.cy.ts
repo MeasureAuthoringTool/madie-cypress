@@ -1,11 +1,12 @@
-import { CreateMeasurePage, SupportedModels } from "../../../Shared/CreateMeasurePage"
-import { OktaLogin } from "../../../Shared/OktaLogin"
-import { Utilities } from "../../../Shared/Utilities"
-import { EditMeasurePage } from "../../../Shared/EditMeasurePage"
-import { MeasuresPage } from "../../../Shared/MeasuresPage"
-import { CQLEditorPage } from "../../../Shared/CQLEditorPage"
-import { MeasureGroupPage } from "../../../Shared/MeasureGroupPage"
-import { QiCore6Cql } from "../../../Shared/FHIRMeasuresCQL"
+import { CreateMeasurePage, SupportedModels } from '../../../Shared/CreateMeasurePage'
+import { OktaLogin } from '../../../Shared/OktaLogin'
+import { Utilities } from '../../../Shared/Utilities'
+import { EditMeasurePage } from '../../../Shared/EditMeasurePage'
+import { MeasuresPage } from '../../../Shared/MeasuresPage'
+import { CQLEditorPage } from '../../../Shared/CQLEditorPage'
+import { MeasureGroupPage } from '../../../Shared/MeasureGroupPage'
+import { QiCore6Cql } from '../../../Shared/FHIRMeasuresCQL'
+import { TestData } from '../../../Shared/TestData'
 
 const now = Date.now()
 const measureName = 'MinimizeAlerts' + now
@@ -14,11 +15,23 @@ const errorCql = QiCore6Cql.intentionalErrorCql
 
 describe('Minimize Alerts - Measure with a CQL error', () => {
     beforeEach('Create Measure and Login', () => {
-        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, { measureCql: errorCql })
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ appendText: '\n', collapseEditor: true, waitForDisabled: true })
-        return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: errorCql
+        })
+        return TestData.readMeasure()
+            .then((response) => {
+                expect(response.status).to.eq(200)
+                return TestData.updateMeasure({ ...response.body, cqlErrors: true })
+            })
+            .then((response) => {
+                expect(response.status).to.eq(200)
+                expect(response.body.cqlErrors).to.eq(true)
+                OktaLogin.SessionLogin()
+                MeasuresPage.searchForMeasureByName(measureName)
+                MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+                MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+                return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible').click()
+            })
     })
 
     afterEach('Clean up and Logout', () => {
@@ -72,16 +85,29 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
 
 describe('Minimize Alerts - Non-owner can also minimize to review the measure', () => {
     beforeEach('Create Measure and Login', () => {
-        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, { measureCql: errorCql })
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ appendText: '\n', collapseEditor: true, waitForDisabled: true })
-
-        OktaLogin.AltLogin()
-        cy.get(MeasuresPage.allMeasuresTab).click()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.openMonacoCqlEditor()
-        return cy.get(CQLEditorPage.errorMsg).should('be.visible')
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: errorCql
+        })
+        return TestData.readMeasure()
+            .then((response) => {
+                expect(response.status).to.eq(200)
+                return TestData.updateMeasure({ ...response.body, cqlErrors: true })
+            })
+            .then((response) => {
+                expect(response.status).to.eq(200)
+                expect(response.body.cqlErrors).to.eq(true)
+                OktaLogin.SessionLogin()
+                MeasuresPage.searchForMeasureByName(measureName)
+                MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+                MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+                OktaLogin.AltLogin()
+                cy.get(MeasuresPage.allMeasuresTab).click()
+                MeasuresPage.searchForMeasureByName(measureName)
+                MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+                MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+                CQLEditorPage.openMonacoCqlEditor()
+                return cy.get(CQLEditorPage.errorMsg).should('be.visible')
+            })
     })
 
     afterEach('Clean up and Logout', () => {

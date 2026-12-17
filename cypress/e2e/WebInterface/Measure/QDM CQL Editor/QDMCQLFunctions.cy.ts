@@ -4,7 +4,6 @@ import { MeasuresPage } from "../../../../Shared/MeasuresPage"
 import { EditMeasurePage } from "../../../../Shared/EditMeasurePage"
 import { CQLEditorPage } from "../../../../Shared/CQLEditorPage"
 import { Utilities } from "../../../../Shared/Utilities"
-import { MonacoEditor } from "../../../../Shared/MonacoEditor"
 
 const date = Date.now()
 let measureName = 'QDMCQLFunctions' + date
@@ -75,6 +74,11 @@ let measureCQL = 'library NonPatientBasedRatioMeasureWithMultipleGroupsandStrati
     'define fluent function "Test"(): \n' +
     'true'
 
+const currentMeasureCql = (): string =>
+    measureCQL.replace(
+        /^library\s+\S+\s+version\s+'[^']+'/,
+        `library ${CqlLibraryName} version '0.0.000'`
+    )
 
 describe('QDM CQL Functions', () => {
 
@@ -184,7 +188,8 @@ describe('QDM CQL Functions', () => {
     it('Dirty check pops up when there are changes in CQL and Edit/Delete Function button is clicked', () => {
 
         //Make changes to CQL editor
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\n// dirty function change`)
+        cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled')
 
         //Click on Functions tab
         cy.get(CQLEditorPage.functionsTab).click()
@@ -236,8 +241,8 @@ describe('QDM CQL Functions', () => {
         cy.get(CQLEditorPage.savedFunctionsTab).should('be.visible')
 
         //Add errors to CQL
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-        cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled').click()
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\ndefine "test":`)
+        CQLEditorPage.submitMonacoCqlForValidation()
 
         cy.get(CQLEditorPage.errorMsg).should('be.visible')
     })
