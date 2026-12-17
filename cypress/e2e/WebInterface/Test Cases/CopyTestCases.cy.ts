@@ -7,8 +7,8 @@ import { MeasuresPage } from '../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../Shared/EditMeasurePage'
 import { MeasureCQL } from '../../../Shared/MeasureCQL'
 import { TestCaseJson } from '../../../Shared/TestCaseJson'
-import { CQLEditorPage } from '../../../Shared/CQLEditorPage'
 import { Header } from '../../../Shared/Header'
+import { TestData } from '../../../Shared/TestData'
 
 let measureName = 'QDMTestMeasure' + Date.now()
 let CqlLibraryName = 'TestLibrary' + Date.now()
@@ -27,6 +27,13 @@ let testCaseJson = TestCaseJson.TestCaseJson_Valid
 
 const measureDataQDM: CreateMeasureOptions = {}
 const measureDataQDM2: CreateMeasureOptions = {}
+
+const saveCopyMeasuresCql = () => {
+    return TestData.saveCurrentMeasureCql(1)
+        .then(TestData.expectSavedMeasureCql)
+        .then(() => TestData.saveCurrentMeasureCql(2))
+        .then(TestData.expectSavedMeasureCql)
+}
 
 describe('Copy QDM Test Cases', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
@@ -64,16 +71,10 @@ describe('Copy QDM Test Cases', { tags: '@ui' }, () => {
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureDataQDM2)
 
-        OktaLogin.Login()
-        MeasuresPage.actionCenter('edit', 1)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        cy.get(Header.mainMadiePageButton).click()
-
-        MeasuresPage.actionCenter('edit', 2)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        return cy.get(Header.mainMadiePageButton).click()
+        return saveCopyMeasuresCql().then(() => {
+            OktaLogin.Login()
+            return cy.get(Header.mainMadiePageButton).should('be.visible')
+        })
     })
 
     afterEach('Logout and clean up measures', () => {
@@ -134,15 +135,10 @@ describe('Copy Qi Core Test Cases', { tags: '@ui' }, () => {
         //Create 2nd Qi Core Measure
         CreateMeasurePage.CreateQICoreMeasureAPI(secondMeasureName, secondLibraryName, qiCoreMeasureCQL, 2)
 
-        OktaLogin.Login()
-        MeasuresPage.actionCenter('edit', 1)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-        cy.get(Header.mainMadiePageButton).click()
-
-        MeasuresPage.actionCenter('edit', 2)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        return cy.get(Header.mainMadiePageButton).click()
+        return saveCopyMeasuresCql().then(() => {
+            OktaLogin.Login()
+            return cy.get(Header.mainMadiePageButton).should('be.visible')
+        })
     })
 
     afterEach('Logout and clean up measures', () => {

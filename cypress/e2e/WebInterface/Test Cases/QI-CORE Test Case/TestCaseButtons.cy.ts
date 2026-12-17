@@ -68,9 +68,11 @@ describe('Test case list page - Action Center icons for measure owner', { tags: 
         )
 
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measure.name)
+        MeasuresPage.assertMeasureSearchRowContains(0, measure.name)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
 
-        return cy.get(EditMeasurePage.testCasesTab).click()
+        return TestCasesPage.openTestCasesTabAndWaitForList()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -158,11 +160,15 @@ describe('Test case list page - Action Center icons for versioned measure', { ta
             true
         )
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measure.name)
+        MeasuresPage.assertMeasureSearchRowContains(0, measure.name)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
         TestData.versionMeasure().its('status').should('eq', 200)
         cy.get(Header.measures).click()
-        MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.testCasesTab).click()
+        MeasuresPage.searchForMeasureByName(measure.name)
+        MeasuresPage.assertMeasureSearchRowContains(0, measure.name)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+        return TestCasesPage.openTestCasesTabAndWaitForList()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -229,9 +235,11 @@ describe('Test case list page - Action Center icons for non-owner', { tags: '@ui
             true
         )
         OktaLogin.AltLogin()
-        cy.get(MeasuresPage.allMeasuresTab).click()
-        MeasuresPage.actionCenter('edit')
-        return cy.get(EditMeasurePage.testCasesTab).click()
+        cy.get(MeasuresPage.allMeasuresTab).should('be.visible').click()
+        MeasuresPage.searchForMeasureByName(measure.name)
+        MeasuresPage.assertMeasureSearchRowContains(0, measure.name)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+        return TestCasesPage.openTestCasesTabAndWaitForList()
     })
 
     afterEach('Logout and Clean up Measures', () => {

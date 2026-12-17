@@ -1,12 +1,13 @@
 import { CQLLibraryPage } from "../../../Shared/CQLLibraryPage"
 import { SupportedModels } from "../../../Shared/CreateMeasurePage"
-import { MeasureCQL } from "../../../Shared/MeasureCQL"
+import { QiCore6Cql } from "../../../Shared/FHIRMeasuresCQL"
 import { OktaLogin } from "../../../Shared/OktaLogin"
 import { CqlLibraryBody, TestData } from "../../../Shared/TestData"
 
 let CQLLibraryName = ''
 const CQLLibraryPublisher = 'SemanticBits'
 const versionNumber = '1.0.000'
+const cqlLibraryModel = SupportedModels.qiCore6
 
 const deleteCurrentCqlLibrary = (
     options: Partial<Cypress.RequestOptions> = {}
@@ -35,7 +36,7 @@ const draftCurrentCqlLibrary = (): Cypress.Chainable<Cypress.Response<CqlLibrary
     return TestData.draftCqlLibrary<CqlLibraryBody>((libraryId) => ({
         id: libraryId,
         cqlLibraryName: CQLLibraryName,
-        model: 'QI-Core v4.1.1'
+        model: cqlLibraryModel
     }))
 }
 
@@ -81,8 +82,8 @@ describe('Delete CQL Library', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
 
         CQLLibraryName = 'DeleteCqlLibrary' + Date.now()
-        const measureCQLAlt = MeasureCQL.ICFCleanTestQICore.replace('SimpleFhirLibrary', CQLLibraryName)
-        CQLLibraryPage.createLibraryAPI(CQLLibraryName, SupportedModels.qiCore4, { publisher: CQLLibraryPublisher, cql: measureCQLAlt })
+        const measureCQLAlt = QiCore6Cql.CQL_For_Cohort_Six.replace('TestLibrary4664', CQLLibraryName)
+        CQLLibraryPage.createLibraryAPI(CQLLibraryName, cqlLibraryModel, { publisher: CQLLibraryPublisher, cql: measureCQLAlt })
     })
 
     it('Delete CQL Library - Draft Library - user does not own nor has Library been shared with user', () => {

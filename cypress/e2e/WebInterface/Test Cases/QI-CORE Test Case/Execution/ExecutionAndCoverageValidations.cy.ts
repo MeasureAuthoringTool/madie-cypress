@@ -30,7 +30,9 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
             TestData.expectSavedMeasureCql(response)
         })
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
         return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
     })
 
@@ -86,20 +88,7 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
 
         //create a test case that will fail:
 
-        TestCasesPage.returnToTestCasesList(TestCasesPage.newTestCaseButton)
-        MeasuresPage.openMeasureDetailsById()
-        TestCasesPage.createTestCase('FailingTestCase', testCase.description, testCase.group)
-        TestData.requestMeasureTestCase('GET').then((response) => {
-            expect(response.status).to.eq(200)
-            expect(response.body.title).to.eq('FailingTestCase')
-            return TestData.requestMeasureTestCase('PUT', { ...response.body, json: validTestCaseJson }).then(
-                (updatedResponse) => {
-                    expect(updatedResponse.status).to.eq(200)
-                    expect(updatedResponse.body.json).to.be.a('string').and.not.be.empty
-                }
-            )
-        })
-        MeasuresPage.openMeasureDetailsById()
+        TestCasesPage.createTestCase('FailingTestCase', testCase.description, testCase.group, validTestCaseJson, false, true)
         TestCasesPage.clickEditforCreatedTestCase()
         TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
         TestCasesPage.checkExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)

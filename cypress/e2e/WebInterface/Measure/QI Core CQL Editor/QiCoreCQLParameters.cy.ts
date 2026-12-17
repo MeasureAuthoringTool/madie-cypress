@@ -229,7 +229,8 @@ describe('Qi-Core CQL Parameters', { tags: '@ui' }, () => {
     it('Dirty check pops up when there are changes in CQL and Edit parameters button is clicked', () => {
 
         //Make changes to CQL editor
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\n// dirty parameter change`)
+        cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled')
 
         //Click on Parameters tab
         cy.get(CQLEditorPage.parametersTab).click()
@@ -258,7 +259,7 @@ describe('Qi-Core CQL Parameters', { tags: '@ui' }, () => {
             `${currentMeasureCql()}\ndefine "test":`
         )
         MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-        cy.get(EditMeasurePage.cqlEditorSaveButton).click()
+        CQLEditorPage.submitMonacoCqlForValidation()
 
         //Navigate to Parameters tab
         CQLEditorPage.expandCQLBuilderPanel()

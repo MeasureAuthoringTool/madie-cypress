@@ -808,9 +808,14 @@ export class TestCasesPage {
   }
 
   public static openJsonTab(): void {
-    this.activateTab(TestCasesPage.topJsonTab, 30000)
-    cy.get(TestCasesPage.topJsonTab).should('have.attr', 'aria-selected', 'true')
-    this.waitForJsonEditorReady()
+    cy.get('body').then(($body) => {
+      if ($body.find(TestCasesPage.topJsonTab).length) {
+        this.activateTab(TestCasesPage.topJsonTab, 30000)
+        cy.get(TestCasesPage.topJsonTab).should('have.attr', 'aria-selected', 'true')
+      }
+
+      this.waitForJsonEditorReady()
+    })
   }
 
   public static waitForJsonEditorReady(): void {

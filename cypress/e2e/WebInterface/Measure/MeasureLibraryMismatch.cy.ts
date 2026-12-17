@@ -11,6 +11,13 @@ const measureName = 'MismatchMeasure' + now
 const libraryName = 'MismatchMeasureLib' + now
 let measurePath = ''
 
+const openCreatedMeasureCqlEditor = () => {
+    MeasuresPage.searchForMeasureByName(measureName)
+    MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+    MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+    cy.get(EditMeasurePage.cqlEditorTab).should('be.visible').click()
+}
+
 /*
     Disclaimer: these tests are relying on existing, commonly used libraries 
     instead of being self-contained & making their own libraries as part of the test.
@@ -35,11 +42,9 @@ describe('Mismatch between measure model and library model -- error state', { ta
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 
@@ -62,11 +67,9 @@ describe('Mismatch between measure model and library model -- error state', { ta
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 
@@ -88,11 +91,9 @@ describe('Mismatch between measure model and library model -- error state', { ta
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 
@@ -114,11 +115,9 @@ describe('Mismatch between measure model and library model -- error state', { ta
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 
@@ -146,11 +145,9 @@ describe('Compatible mismatch with QiCore and FHIR -- no errors', { tags: '@ui' 
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 
@@ -165,11 +162,9 @@ describe('Compatible mismatch with QiCore and FHIR -- no errors', { tags: '@ui' 
 
         OktaLogin.SessionLogin()
 
-        MeasuresPage.actionCenter('edit')
+        openCreatedMeasureCqlEditor()
 
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-
-        MonacoEditor.replaceDocumentFromFile(cqlFile, EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile(cqlFile)
 
         CQLEditorPage.submitMonacoCqlForValidation()
 

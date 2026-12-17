@@ -1,4 +1,5 @@
-import { CreateMeasurePage, CreateMeasureOptions } from '../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, CreateMeasureOptions, SupportedModels } from '../../../Shared/CreateMeasurePage'
+import { QiCore6Cql } from '../../../Shared/FHIRMeasuresCQL'
 import { Utilities } from '../../../Shared/Utilities'
 import { MeasureCQL } from '../../../Shared/MeasureCQL'
 import { MeasureGroupPage } from '../../../Shared/MeasureGroupPage'
@@ -11,6 +12,7 @@ let savedElmJson = ''
 const qdmMeasureCQLVm = MeasureCQL.CQLQDMObservationRun
 const measureCQL = MeasureCQL.SBTEST_CQL
 const qdmMeasureCQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
+const comparisonMeasureCQL = QiCore6Cql.CQL_For_Cohort_Six
 const measureData: CreateMeasureOptions = {}
 
 describe('Measure Service: View Human Readable for Qi Core Draft Measure', { tags: '@service' }, () => {
@@ -158,9 +160,15 @@ describe('Measure Human Readable comparison', { tags: '@service' }, () => {
         let firstVersionedMeasureName = 'FirstVersioned' + newMeasureName + Date.now()
         let secondVersionedMeasureName = 'SecondVersioned' + newMeasureName + Date.now()
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCQLLibraryName, measureCQL)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'ipp', 'boolean')
-        TestData.saveMeasureCql(`${measureCQL}\n`).then((response) => {
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCQLLibraryName, SupportedModels.qiCore6, {
+            measureCql: comparisonMeasureCQL,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean',
+            mpStartDate: '2023-01-01',
+            mpEndDate: '2023-12-31'
+        })
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
+        TestData.saveMeasureCql(`${comparisonMeasureCQL}\n`).then((response) => {
             TestData.expectSavedMeasureCql(response)
             savedElmJson = response.body.elmJson
         })
@@ -168,22 +176,22 @@ describe('Measure Human Readable comparison', { tags: '@service' }, () => {
         const draftBody = (measureName: string): MeasureDraftBody => ({
             measureName,
             cqlLibraryName: newCQLLibraryName,
-            model: 'QI-Core v4.1.1',
+            model: SupportedModels.qiCore6,
             createdBy: OktaLogin.getUser(false),
-            cql: measureCQL,
+            cql: comparisonMeasureCQL,
             elmJson: savedElmJson,
             ecqmTitle: 'ecqmTitle',
             measurementPeriodStart: '2023-01-01T00:00:00.000Z',
             measurementPeriodEnd: '2023-12-31T00:00:00.000Z'
         })
 
-        TestData.versionMeasure().then((response) => {
+        return TestData.versionMeasure().then((response) => {
             expect(response.status).to.eql(200)
             expect(response.body.version).to.eql('1.0.000')
         }).then(() =>
             TestData.requestMeasureDraft(draftBody(firstVersionedMeasureName)).then((response) => {
                 expect(response.status).to.eql(201)
-                TestData.writeFixture('measureId1', response.body.id)
+                return TestData.writeFixture('measureId1', response.body.id)
             })
         ).then(() =>
             TestData.versionMeasure('major', 1).then((response) => {
@@ -193,7 +201,7 @@ describe('Measure Human Readable comparison', { tags: '@service' }, () => {
         ).then(() =>
             TestData.requestMeasureDraft(draftBody(secondVersionedMeasureName + 'Dif'), 1).then((response) => {
                 expect(response.status).to.eql(201)
-                TestData.writeFixture('measureId2', response.body.id)
+                return TestData.writeFixture('measureId2', response.body.id)
             })
         )
     })

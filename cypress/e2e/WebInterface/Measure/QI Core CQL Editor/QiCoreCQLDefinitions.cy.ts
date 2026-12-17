@@ -38,6 +38,12 @@ const measureCQL =
     'define fluent function "isFinishedEncounter"(Enc Encounter):\n' +
     "   (Enc E where E.status = 'finished') is not null "
 
+const currentMeasureCql = (cql: string): string =>
+    cql.replace(
+        /^library\s+\S+\s+version\s+'[^']+'/,
+        `library ${CqlLibraryName} version '0.0.000'`
+    )
+
 const measureCQL_withError =
     "library QiCoreLibrary1723824228401 version '0.0.000'\n" +
     "using QICore version '4.1.1'\n" +
@@ -416,8 +422,8 @@ describe('Qi-Core CQL Definitions Builder', { tags: '@ui' }, () => {
         cy.get(CQLEditorPage.savedDefinitionsTab).should('contain.text', 'Saved Definitions (2)')
 
         //Add errors to CQL
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-        cy.get(EditMeasurePage.cqlEditorSaveButton).click()
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql(measureCQL)}\ndefine "test":`)
+        CQLEditorPage.submitMonacoCqlForValidation()
 
         //Navigate to Definitions tab
         CQLEditorPage.expandCQLBuilderPanel()

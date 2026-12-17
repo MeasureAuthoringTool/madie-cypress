@@ -2,7 +2,6 @@ import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import { Utilities } from '../../../../Shared/Utilities'
-import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { Header } from '../../../../Shared/Header'
@@ -12,7 +11,13 @@ import { TestData } from '../../../../Shared/TestData'
 
 let measureName = 'QiCoreTestMeasure' + Date.now()
 let CqlLibraryName = 'QiCoreLibrary' + Date.now()
-let measureCQL = MeasureCQL.ICFCleanTest_CQL
+let measureCQL =
+    "library SimpleFhirLibrary version '0.0.004'\n" +
+    "using QICore version '4.1.0'\n" +
+    "include FHIRHelpers version '4.1.000' called FHIRHelpers\n" +
+    'context Patient\n' +
+    'define "Initial Population":\n' +
+    '  true'
 const unsavedCqlMarker = '// unsaved include change'
 const savedCqlComment = '// saved include change'
 
@@ -55,7 +60,7 @@ describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () 
         MeasuresPage.actionCenter('edit', 0)
 
         CQLEditorPage.openMonacoCqlEditor()
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        replaceCqlWithMarker(unsavedCqlMarker)
 
         //Click on Includes tab
         CQLEditorPage.expandCQLBuilderPanel()
@@ -81,14 +86,14 @@ describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () 
         cy.get(CQLLibraryPage.cqlLibraryDeleteDialogCancelBtn).click()
 
         // The delete flow discards unsaved CQL before opening its confirmation dialog.
-        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, unsavedCqlMarker)
         Utilities.waitForElementToNotExist(CQLLibraryPage.measureCQLGenericErrorsList, 5000)
         Utilities.waitForElementDisabled(EditMeasurePage.cqlEditorSaveButton, 5000)
 
         // Confirm the discarded state persists after reloading.
         cy.reload()
         CQLEditorPage.expandCQLBuilderPanel()
-        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, unsavedCqlMarker)
         Utilities.waitForElementToNotExist(CQLLibraryPage.measureCQLGenericErrorsList, 5000)
         Utilities.waitForElementDisabled(EditMeasurePage.cqlEditorSaveButton, 5000)
 
@@ -96,7 +101,7 @@ describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () 
         cy.get(Header.mainMadiePageButton).click()
         MeasuresPage.actionCenter('edit')
         CQLEditorPage.openMonacoCqlEditor()
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        replaceCqlWithMarker(unsavedCqlMarker)
 
         //Click on Includes tab
         CQLEditorPage.expandCQLBuilderPanel()
@@ -137,7 +142,7 @@ describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () 
             EditMeasurePage.monacoCqlEditor,
             'library ' + CqlLibraryName,
             'using QICore version',
-            'define "Surgical Absence of Cervix"'
+            'define "Initial Population"'
         )
 
         //Deletes the library from the Saved Libraries grid
@@ -190,7 +195,7 @@ describe('Qi-Core Library Includes - Delete functionality', { tags: '@ui' }, () 
             EditMeasurePage.monacoCqlEditor,
             'library ' + CqlLibraryName,
             'using QICore version',
-            'define "Surgical Absence of Cervix"'
+            'define "Initial Population"'
         )
 
         //Deletes the library from the Saved Libraries grid
@@ -244,8 +249,8 @@ describe('Qi-Core Library Includes - Edit functionality', { tags: '@ui' }, () =>
         Utilities.clickOnKeepWorking()
 
         //confirm contents in CQL editor still contains changes and save button is still available
-        MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
-        Utilities.waitForElementVisible(CQLLibraryPage.measureCQLGenericErrorsList, 5000)
+        MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, unsavedCqlMarker)
+        Utilities.waitForElementToNotExist(CQLLibraryPage.measureCQLGenericErrorsList, 5000)
         Utilities.waitForElementEnabled(EditMeasurePage.cqlEditorSaveButton, 5000)
 
         //attempt to edit and choose yes to discard changes
@@ -267,7 +272,7 @@ describe('Qi-Core Library Includes - Edit functionality', { tags: '@ui' }, () =>
         //confirm that CQL value is the same as it was prior to change and the save button is not available
         cy.reload()
         CQLEditorPage.expandCQLBuilderPanel()
-        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, unsavedCqlMarker)
         Utilities.waitForElementToNotExist(CQLLibraryPage.measureCQLGenericErrorsList, 5000)
         Utilities.waitForElementDisabled(EditMeasurePage.cqlEditorSaveButton, 5000)
 
@@ -314,7 +319,7 @@ describe('Qi-Core Library Includes - Edit functionality', { tags: '@ui' }, () =>
         )
 
         //Deletes the library include statement from the CQL
-        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, unsavedCqlMarker)
     })
 
     it('Qi Core: Edit Included Libraries functionality -- when changes to the CQL is saved', () => {
@@ -358,6 +363,6 @@ describe('Qi-Core Library Includes - Edit functionality', { tags: '@ui' }, () =>
         )
 
         //Deletes the library include statement from the CQL
-        MonacoEditor.assertRenderedTextDoesNotContain(EditMeasurePage.monacoCqlEditor, 'fgdfgfgdfg')
+        MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, savedCqlComment)
     })
 })

@@ -6,7 +6,6 @@ import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import { MonacoEditor } from '../../../../Shared/MonacoEditor'
 import { TestData } from '../../../../Shared/TestData'
-import { url } from 'inspector'
 
 let measureName = 'QDMTestingParameters' + Date.now()
 let CqlLibraryName = 'QDMParametersLibrary' + Date.now()
@@ -37,12 +36,17 @@ let measureCQL =
     'define fluent function "test"():\n' +
     '\ttrue\n'
 
+const currentMeasureCql = (): string =>
+    measureCQL.replace(/^library\s+\S+\s+version\s+'[^']'/, `library ${CqlLibraryName} version '0.0.000'`)
+
 describe('QDM CQL Parameters', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
 
         CQLEditorPage.expandCQLBuilderPanel()
         return cy.get(CQLEditorPage.parametersTab).should('be.visible')
@@ -178,7 +182,8 @@ describe('QDM CQL Parameters', { tags: '@ui' }, () => {
 
     it('Dirty check pops up when there are changes in CQL and Edit parameters button is clicked', () => {
         //Make changes to CQL editor
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\n// dirty parameter change`)
+        cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled')
 
         //Click on Parameters tab
         cy.get(CQLEditorPage.parametersTab).click()
@@ -200,8 +205,8 @@ describe('QDM CQL Parameters', { tags: '@ui' }, () => {
         cy.get(CQLEditorPage.savedParametersTab).should('contain.text', 'Saved Parameters (1)')
 
         //Add errors to CQL
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
-        cy.get(EditMeasurePage.cqlEditorSaveButton).click()
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql()}\ndefine "test":`)
+        CQLEditorPage.submitMonacoCqlForValidation()
 
         //Navigate to Parameters tab
         CQLEditorPage.expandCQLBuilderPanel()

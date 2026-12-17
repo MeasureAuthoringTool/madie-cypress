@@ -2,7 +2,6 @@ import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
-import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
@@ -45,7 +44,11 @@ describe('Non Boolean Population Basis Expected values', { tags: '@ui' }, () => 
             'Encounter'
         )
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
-        return OktaLogin.SessionLogin()
+        OktaLogin.SessionLogin()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+        return TestCasesPage.openTestCasesTabAndWaitForList()
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -53,13 +56,6 @@ describe('Non Boolean Population Basis Expected values', { tags: '@ui' }, () => 
     })
 
     it('Qi Core Test Case search and filter functionality', () => {
-        //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
-
-        //Navigate to Test Cases page and add Test Case details
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         TestCasesPage.createTestCase(
             testCaseTitle2nd,
             testCaseDescription2nd,
