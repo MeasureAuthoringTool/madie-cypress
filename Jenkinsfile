@@ -595,7 +595,16 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
           echo "Post summary/Slack failed: ${e}"
         }
       }
-      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json, artifacts/staged-ci/**/*", allowEmptyArchive: true, onlyIfSuccessful: false
+      script {
+        if (params.TEST_SCRIPT == 'test:staged:full') {
+          try {
+            sh 'npm run report:ci'
+          } catch (e) {
+            echo "CI report generation failed: ${e}"
+          }
+        }
+      }
+      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json, artifacts/staged-ci/**/*, ci-artifacts/*", allowEmptyArchive: true, onlyIfSuccessful: false
       cleanWs()
     }
   }
