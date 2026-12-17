@@ -46,6 +46,7 @@
         "quality:no-focused-tests": "node scripts/quality-audit.js --fail-on \"focused tests\"",
         "ci:staged:inventory": "node scripts/staged-ci-inventory.js",
         "ci:staged:tag-audit": "node scripts/staged-ci-tag-audit.js",
+        "report:ci": "node scripts/generate-ci-reports.js",
         "format": "prettier --write",
         "format:check": "prettier --check",
         "combine:reports": "npx mochawesome-merge 'cypress/results/*.json' > mochawesome.json",
