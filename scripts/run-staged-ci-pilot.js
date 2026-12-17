@@ -173,7 +173,11 @@ function readMetrics(summaryPath) {
 }
 
 function retryTwoShouldRun(initialMetrics, retryOneMetrics) {
-  return retryOneMetrics.failedSpecCount < initialMetrics.failedSpecCount || retryOneMetrics.failedSpecCount <= 10
+  const failedSpecReduction = initialMetrics.failedSpecCount - retryOneMetrics.failedSpecCount
+  const reductionRate = initialMetrics.failedSpecCount === 0
+    ? 0
+    : failedSpecReduction / initialMetrics.failedSpecCount
+  return reductionRate >= 0.25 || retryOneMetrics.failedSpecCount <= 10
 }
 
 function runPhase(phase) {
@@ -195,7 +199,7 @@ function runPhase(phase) {
   let retryTwoSkipped = ''
   for (let attempt = 1; attempt <= maxRetries && result.status !== 0; attempt += 1) {
     if (attempt === 2 && !retryTwoShouldRun(initialMetrics, finalMetrics)) {
-      retryTwoSkipped = 'retry 1 did not reduce failed specs'
+      retryTwoSkipped = 'retry 1 neither reduced failed specs by 25% nor left 10 or fewer failed specs'
       console.log(`Skipping ${phase.name} retry 2: ${retryTwoSkipped}.`)
       break
     }
