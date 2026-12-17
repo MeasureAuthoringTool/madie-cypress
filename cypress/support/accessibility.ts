@@ -11,7 +11,7 @@ export const Accessibility = {
             .readFile('node_modules/axe-core/axe.min.js', { log: false })
             .then((source) => {
                 return cy.window({ log: false }).then((window) => {
-                    const axeWindow = window as AxeWindow
+                    const axeWindow = window as unknown as AxeWindow
 
                     if (!axeWindow.axe) {
                         axeWindow.eval(source)
@@ -28,7 +28,7 @@ export const Accessibility = {
         return cy
             .window({ log: false })
             .then((window) => {
-                const axeWindow = window as AxeWindow
+                const axeWindow = window as unknown as AxeWindow
 
                 expect(axeWindow.axe, 'axe injected into the application window').to.exist
                 return axeWindow.axe!.run(context, options)

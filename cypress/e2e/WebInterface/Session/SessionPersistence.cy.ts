@@ -16,7 +16,7 @@ describe('Session persistence', () => {
         OktaLogin.Login()
 
         cy.window().then((window) => {
-            const lastActivity = Number(window.localStorage.getItem(lastActivityStorageName))
+            const lastActivity = Number((window as unknown as Window).localStorage.getItem(lastActivityStorageName))
             expect(lastActivity, 'initial activity timestamp').to.be.greaterThan(Date.now() - 10_000)
         })
     })
@@ -26,8 +26,9 @@ describe('Session persistence', () => {
         OktaLogin.Login()
 
         cy.window().then((window) => {
-            window.localStorage.setItem(idleTimeoutOverrideStorageName, String(10_000))
-            window.localStorage.setItem(lastActivityStorageName, String(Date.now()))
+            const appWindow = window as unknown as Window
+            appWindow.localStorage.setItem(idleTimeoutOverrideStorageName, String(10_000))
+            appWindow.localStorage.setItem(lastActivityStorageName, String(Date.now()))
         })
 
         step('Verify the warning is visible before the configured idle timeout expires')
@@ -41,7 +42,7 @@ describe('Session persistence', () => {
         cy.contains(WARNING_TITLE).should('not.exist')
 
         cy.window().then((window) => {
-            const lastActivity = Number(window.localStorage.getItem(lastActivityStorageName))
+            const lastActivity = Number((window as unknown as Window).localStorage.getItem(lastActivityStorageName))
             expect(lastActivity).to.be.greaterThan(Date.now() - 5_000)
         })
     })
@@ -54,8 +55,9 @@ describe('Session persistence', () => {
         step('Login and make the activity timestamp exceed the test timeout')
         OktaLogin.Login()
         cy.window().then((window) => {
-            window.localStorage.setItem(idleTimeoutOverrideStorageName, String(1_000))
-            window.localStorage.setItem(lastActivityStorageName, String(Date.now() - 2_000))
+            const appWindow = window as unknown as Window
+            appWindow.localStorage.setItem(idleTimeoutOverrideStorageName, String(1_000))
+            appWindow.localStorage.setItem(lastActivityStorageName, String(Date.now() - 2_000))
         })
 
         step('Verify the inactivity warning remains visible without user interaction')
