@@ -23,7 +23,7 @@ const replaceCqlFixture = (fileName: string): void => {
     })
 }
 
-describe('Validate Measure Group', () => {
+describe('Validate Measure Group', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -252,7 +252,7 @@ describe('Validate Measure Group', () => {
     })
 })
 
-describe('Adding an Initial Population to group -- Ratio score only', () => {
+describe('Adding an Initial Population to group -- Ratio score only', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -442,7 +442,7 @@ describe('Adding an Initial Population to group -- Ratio score only', () => {
     })
 })
 
-describe('Delete second Initial Population -- Ratio score only', () => {
+describe('Delete second Initial Population -- Ratio score only', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue

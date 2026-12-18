@@ -44,7 +44,7 @@ let measureCQL =
     'define function hoursObs(e Encounter):\n' +
     '  duration in hours of e.period'
 
-describe('Non Boolean Measure Observation Actual values', () => {
+describe('Non Boolean Measure Observation Actual values', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
@@ -178,7 +178,7 @@ describe('Non Boolean Measure Observation Actual values', () => {
     })
 })
 
-describe('Boolean Measure Observation Actual values', () => {
+describe('Boolean Measure Observation Actual values', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)

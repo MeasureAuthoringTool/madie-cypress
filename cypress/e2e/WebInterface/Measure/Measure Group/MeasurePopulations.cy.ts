@@ -42,7 +42,7 @@ const measureCQL =
     '  true'
 let measureCQL_multiplePopulations = MeasureCQL.CQL_Multiple_Populations
 
-describe('Measure Populations', () => {
+describe('Measure Populations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         newMeasureName = measureName + Date.now()
         newCqlLibraryName = CqlLibraryName + Date.now()
@@ -214,7 +214,7 @@ describe('Measure Populations', () => {
     })
 })
 
-describe('Warning Messages on Population updates', () => {
+describe('Warning Messages on Population updates', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         newMeasureName = measureName + Date.now()
         newCqlLibraryName = CqlLibraryName + Date.now()

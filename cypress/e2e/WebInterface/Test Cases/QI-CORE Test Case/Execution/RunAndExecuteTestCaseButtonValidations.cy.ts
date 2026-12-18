@@ -55,7 +55,7 @@ const openMeasureForTestCases = (): void => {
     MeasuresPage.actionCenter('edit')
 }
 
-describe('Run / Execute Test Case button validations', () => {
+describe('Run / Execute Test Case button validations', { tags: '@ui' }, () => {
     beforeEach('Login and Create Measure', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -246,7 +246,7 @@ describe('Run / Execute Test Case button validations', () => {
     })
 })
 
-describe('Run / Execute Test case for multiple Population Criteria', () => {
+describe('Run / Execute Test case for multiple Population Criteria', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL
@@ -363,7 +363,7 @@ describe('Run / Execute Test case for multiple Population Criteria', () => {
     })
 })
 
-describe('Verify that "Run Test" works with warnings but does not with errors', () => {
+describe('Verify that "Run Test" works with warnings but does not with errors', { tags: '@ui' }, () => {
     beforeEach('Create measure and group', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL
@@ -466,7 +466,7 @@ describe('Verify that "Run Test" works with warnings but does not with errors', 
     })
 })
 
-describe('Verify "Run Test Cases" results based on missing/empty group populations are treated as zeroes', () => {
+describe('Verify "Run Test Cases" results based on missing/empty group populations are treated as zeroes', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQLWithQualifyingEncounters

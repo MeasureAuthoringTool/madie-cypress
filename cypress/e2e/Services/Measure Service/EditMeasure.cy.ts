@@ -86,7 +86,7 @@ const overlongMeasureName = 'qwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwe
     'qwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwerty' +
     'qwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwertyqwqwertyqwertyqwertyqwertyqwertyq'
 
-describe('Measure Service: Edit Measure', () => {
+describe('Measure Service: Edit Measure', { tags: '@service' }, () => {
 
     updatedMeasureName = measureName + 1 + randValue
     updatedCQLLibraryName = cqlLibraryName + 1 + randValue
@@ -428,7 +428,7 @@ describe('Measure Service: Edit Measure', () => {
     })
 })
 
-describe('Measure Service: Attempt to add RA when user is not owner of measure', () => {
+describe('Measure Service: Attempt to add RA when user is not owner of measure', { tags: '@service' }, () => {
 
     updatedMeasureName = measureName + 1 + randValue
     updatedCQLLibraryName = cqlLibraryName + 1 + randValue
@@ -463,7 +463,7 @@ describe('Measure Service: Attempt to add RA when user is not owner of measure',
     })
 })
 
-describe('Edit Measure Validations', () => {
+describe('Edit Measure Validations', { tags: '@service' }, () => {
 
     updatedMeasureName = measureName + 2 + randValue
     updatedCQLLibraryName = cqlLibraryName + 2 + randValue
@@ -541,7 +541,7 @@ describe('Edit Measure Validations', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@service' }, () => {
 
     updatedMeasureName = measureName + 3 + randValue
     updatedCQLLibraryName = cqlLibraryName + 3 + randValue

@@ -14,7 +14,7 @@ let testCaseTitle = 'Title for Auto Test'
 let testCaseDescription = 'DENOMFail' + now
 let testCaseSeries = 'SBTestSeries'
 
-describe('Test Case Execution with codes', () => {
+describe('Test Case Execution with codes', { tags: '@ui' }, () => {
     before('Create Measure and Test case', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName)
 

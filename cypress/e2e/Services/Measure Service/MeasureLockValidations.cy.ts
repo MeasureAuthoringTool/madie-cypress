@@ -9,7 +9,7 @@ const cqlLibraryName = 'ServiceMeasureSharingLib' + Date.now()
 const measureCQL = MeasureCQL.SBTEST_CQL
 let harpUser = ''
 
-describe('Young measure locks are not deleted to protect against race conditions', () => {
+describe('Young measure locks are not deleted to protect against race conditions', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         harpUser = OktaLogin.getUser(false)
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, cqlLibraryName, measureCQL)

@@ -11,7 +11,7 @@ let cqlLibraryName = ''
 let harpUserALT = ''
 const measureCQL = MeasureCQL.SBTEST_CQL
 
-describe('Measure Un Sharing', () => {
+describe('Measure Un Sharing', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         const timestamp = Date.now()
         measureName = 'MeasureUnshare' + timestamp

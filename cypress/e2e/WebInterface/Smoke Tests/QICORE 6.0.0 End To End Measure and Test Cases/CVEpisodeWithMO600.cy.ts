@@ -46,7 +46,7 @@ const measureCQL =
     '          where Enc.priority ~ "Unscheduled (qualifier value)"\n' +
     '          })'.replace('TestLibrary356786y8', CqlLibraryName)
 
-describe('Measure Creation and Testing: CV Episode Measure With MO', () => {
+describe('Measure Creation and Testing: CV Episode Measure With MO', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         // backwards compatability - declare this empty, then in CreateMeasureGroupAPI
         // the CVGroups values will overwrite it all

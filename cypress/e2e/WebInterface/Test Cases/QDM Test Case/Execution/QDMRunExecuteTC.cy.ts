@@ -40,7 +40,7 @@ const completeQDMExecutionSetup = () => {
     Utilities.waitForElementDisabled(MeasureGroupPage.saveSupplementalDataElements, 60000)
 }
 
-describe('Run / Execute Test case and verify passing percentage and coverage', () => {
+describe('Run / Execute Test case and verify passing percentage and coverage', { tags: '@ui' }, () => {
     beforeEach('Create measure and group', () => {
         measureName = 'QDMRunExecuteTC' + Date.now()
         CqlLibraryName = 'QDMExecPercentages' + Date.now()
@@ -201,7 +201,7 @@ describe('Run / Execute Test case and verify passing percentage and coverage', (
     })
 })
 
-describe('Run / Execute QDM Test Case button validations', () => {
+describe('Run / Execute QDM Test Case button validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         measureName = 'QDMRunExecuteTC' + Date.now()
         CqlLibraryName = 'QDMExecButtons' + Date.now()
@@ -279,7 +279,7 @@ describe('Run / Execute QDM Test Case button validations', () => {
     })
 })
 
-describe('Run / Execute Test case for multiple Population Criteria', () => {
+describe('Run / Execute Test case for multiple Population Criteria', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Measure group and login', () => {
         measureName = 'QDMRunExecuteTC' + Date.now()
         CqlLibraryName = 'QDMExecMultiplePC' + Date.now()
@@ -337,7 +337,7 @@ describe('Run / Execute Test case for multiple Population Criteria', () => {
     })
 })
 
-describe('Run / Execute Test Case by Non Measure Owner', () => {
+describe('Run / Execute Test Case by Non Measure Owner', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Measure group and Test case', () => {
         measureName = 'QDMRunExecuteTC' + Date.now()
         CqlLibraryName = 'QDMExecNonOwner' + Date.now()

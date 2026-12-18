@@ -57,7 +57,7 @@ const referenceBundle = (patientId: string, patientProfile: string, taskId: stri
         ]
     })
 
-describe('Reference(Resource) test-case builder', () => {
+describe('Reference(Resource) test-case builder', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let patientId = ''

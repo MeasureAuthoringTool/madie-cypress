@@ -27,7 +27,7 @@ const testCaseTitle = 'DENEXStrat1Fail 2RUnilateralMxProc'
 const testCaseDescription = 'DENOMFail' + now
 const testCaseSeries = 'SBTestSeries'
 
-describe('Generate the Overlapping Value Set report for a QDM measure', () => {
+describe('Generate the Overlapping Value Set report for a QDM measure', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 
@@ -122,7 +122,7 @@ describe('Generate the Overlapping Value Set report for a QDM measure', () => {
     })
 })
 
-describe('Overlapping Value Set report validations', () => {
+describe('Overlapping Value Set report validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Test Case and login', () => {
 

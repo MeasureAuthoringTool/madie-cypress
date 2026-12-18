@@ -24,7 +24,7 @@ const replaceRichText = (value: string) => {
         .type(value, { parseSpecialCharSequences: false })
 }
 
-describe('FHIR Measure Export for Proportion Patient Measure with QI-Core Profile types', () => {
+describe('FHIR Measure Export for Proportion Patient Measure with QI-Core Profile types', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {

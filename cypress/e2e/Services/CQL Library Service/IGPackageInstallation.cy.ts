@@ -36,7 +36,7 @@ const requestIgPackageInstallation = (
     })
 }
 
-describe('IG Package Installation Service', () => {
+describe('IG Package Installation Service', { tags: '@service' }, () => {
     describe('MAT-10214 request validation and authorization', () => {
         it('accepts a valid IG package request from an admin asynchronously', () => {
             OktaLogin.setupAdminSession()

@@ -120,7 +120,7 @@ const invalidTestCaseJson =
     '  ]\n' +
     '}'
 
-describe('Run / Execute Invalid Test Cases', () => {
+describe('Run / Execute Invalid Test Cases', { tags: '@ui' }, () => {
     beforeEach('Login and Create Measure', () => {
         measureName = 'TestMeasure' + Date.now()
         CqlLibraryName = 'RETCBVLibrary' + Date.now()

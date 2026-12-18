@@ -46,7 +46,7 @@ let measureCQL =
     '          where Enc.priority ~ "Unscheduled (qualifier value)"\n' +
     '          })'
 
-describe('Measure Creation and Testing: Proportion Episode Measure', () => {
+describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@ui' }, () => {
     const pops: MeasureGroups = {
         initialPopulation: 'Initial Population',
         denominator: 'Denominator',

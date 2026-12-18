@@ -18,7 +18,7 @@ let measureSequence = 0
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Validating that the valueset version is removed and message appears, once user attempts to save CQL whom has a valueset version listed', () => {
+describe('Validating that the valueset version is removed and message appears, once user attempts to save CQL whom has a valueset version listed', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         const suffix = Date.now().toString() + (++measureSequence).toString()
         measureName = 'ProportionPatient' + suffix

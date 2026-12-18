@@ -26,7 +26,7 @@ const opts: CreateMeasureOptions = {
     mpEndDate: '2026-12-31',
 }
 
-describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
+describe('Measure Creation and Testing: Cohort Episode Encounter', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
 

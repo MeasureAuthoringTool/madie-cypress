@@ -80,7 +80,7 @@ const currentMeasureCql = (): string =>
         `library ${CqlLibraryName} version '0.0.000'`
     )
 
-describe('QDM CQL Functions', () => {
+describe('QDM CQL Functions', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -249,7 +249,7 @@ describe('QDM CQL Functions', () => {
 })
 
 
-describe('QDM CQL Functions - Measure ownership Validations', () => {
+describe('QDM CQL Functions - Measure ownership Validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

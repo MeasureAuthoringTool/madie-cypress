@@ -44,8 +44,26 @@ if (!scriptCommand) {
   process.exit(0)
 }
 
-if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specific:files:parallel:headless' || scriptName === 'dev:specific:files:parallel') {
+if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specific:files:parallel:headless' || scriptName === 'dev:specific:files:parallel' || scriptName === 'test:staged:specific') {
   writeSpecs(readSpecListFile(path.join(rootDir, 'test-files.txt')))
+  process.exit(0)
+}
+
+if (scriptName === 'test:staged:full' || scriptName === 'test:staged:ui') {
+  const manifestByScript = {
+    'test:staged:full': './staged-ci-full-manifest'
+  }
+  const fullManifest = require(manifestByScript['test:staged:full'])
+  const allSpecs = scriptName === 'test:staged:ui'
+    ? fullManifest.phases.filter((phase) => phase.name !== 'service').flatMap((phase) => phase.specs)
+    : fullManifest.allSpecs
+  writeSpecs(allSpecs)
+  process.exit(0)
+}
+
+if (scriptName === 'cy:parallel:test:all:tests') {
+  const { allSpecs } = require('./full-regression-manifest')
+  writeSpecs(allSpecs)
   process.exit(0)
 }
 

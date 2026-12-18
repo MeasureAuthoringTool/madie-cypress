@@ -50,7 +50,7 @@ define "Completed Encounters During Measurement Period":
   "Completed Encounters" Encounter
     where Encounter.period ends during day of "Measurement Period"`
 
-describe('Measure Creation and Testing: Ratio Patient Single IP w/o MO w/ DRC', () => {
+describe('Measure Creation and Testing: Ratio Patient Single IP w/o MO w/ DRC', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

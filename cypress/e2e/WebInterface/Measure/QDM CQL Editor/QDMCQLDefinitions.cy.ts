@@ -120,7 +120,7 @@ const cqlDefinitionNameAsKeyword =
     'define fluent function "test"():\n' +
     '\t true'
 
-describe('QDM CQL Definitions', () => {
+describe('QDM CQL Definitions', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -357,7 +357,7 @@ describe('QDM CQL Definitions', () => {
     })
 })
 
-describe('QDM CQL Definitions - Expression Editor Name Option Validations', () => {
+describe('QDM CQL Definitions - Expression Editor Name Option Validations', { tags: '@ui' }, () => {
     afterEach('Clean up and Logout', () => {
         Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
@@ -480,7 +480,7 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', () =
     })
 })
 
-describe('QDM CQL Definitions - Measure ownership Validations', () => {
+describe('QDM CQL Definitions - Measure ownership Validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         randValue = Math.floor(Math.random() * 1000 + 4)
         CqlLibraryName = CqlLibraryName + randValue

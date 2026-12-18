@@ -28,7 +28,7 @@ const requestLibrarySearch = (
     )
 }
 
-describe('CQL Library Service: Create CQL Library', () => {
+describe('CQL Library Service: Create CQL Library', { tags: '@service' }, () => {
     let harpUser = ''
 
     beforeEach(() => {
@@ -113,7 +113,7 @@ describe('CQL Library Service: Create CQL Library', () => {
     })
 })
 
-describe('CQL Library Name validations', () => {
+describe('CQL Library Name validations', { tags: '@service' }, () => {
     let apiCqlLibraryName = ''
     const cqlLibraryPublisher = 'SemanticBits'
 
@@ -214,7 +214,7 @@ describe('CQL Library Name validations', () => {
     })
 })
 
-describe('CQL Library Model Validations', () => {
+describe('CQL Library Model Validations', { tags: '@service' }, () => {
     beforeEach(() => {
         TestData.setupUserScope()
     })

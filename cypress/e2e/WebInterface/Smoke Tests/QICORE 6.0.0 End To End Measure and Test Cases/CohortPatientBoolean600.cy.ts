@@ -16,7 +16,7 @@ let testCaseDescription = 'PASS' + Date.now()
 let testCaseSeries = 'SBTestSeries'
 let testCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
 
-describe('Measure Creation and Testing: QI-Core 6 Cohort Patient Boolean', () => {
+describe('Measure Creation and Testing: QI-Core 6 Cohort Patient Boolean', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

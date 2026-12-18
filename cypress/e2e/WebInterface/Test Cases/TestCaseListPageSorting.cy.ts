@@ -23,7 +23,7 @@ let measureCQLPFTests = MeasureCQL.CQL_Populations
 const now = require('dayjs')
 
 
-describe('Sort by each of the test case list page\'s columns', () => {
+describe('Sort by each of the test case list page\'s columns', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 

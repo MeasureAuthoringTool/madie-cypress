@@ -21,7 +21,7 @@ const expCql = 'library FMPW version \'0.0.000\'\n' +
     '  [Encounter] IP\n' +
     '  where IP.class is not null'
 
-describe('QI-Core Measure Export with Info', () => {
+describe('QI-Core Measure Export with Info', { tags: '@ui' }, () => {
 
     const exportOptions: MeasureActionOptions = {
         exportForPublish: false
@@ -77,7 +77,7 @@ describe('QI-Core Measure Export with Info', () => {
     })
 })
 
-describe('QI-Core Measure Export for Publish', () => {
+describe('QI-Core Measure Export for Publish', { tags: '@ui' }, () => {
 
     const exportOptions: MeasureActionOptions = {
         exportForPublish: true

@@ -38,7 +38,7 @@ const measureDataNonPB: CreateMeasureOptions = {
         '<p>This is a TEST.</p><table class="rich-text-table" style="min-width: 75px"><colgroup><col style="min-width: 25px"><col style="min-width: 25px"><col style="min-width: 25px"></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>Label 1</p></th><th colspan="1" rowspan="1"><p>Label 2</p></th><th colspan="1" rowspan="1"><p>Label 3</p></th></tr><tr><td colspan="1" rowspan="1"><p></p></td><td colspan="1" rowspan="1"><p></p></td><td colspan="1" rowspan="1"><ol><li><p>test 1</p></li><li><p>test 2</p></li><li><p>test 3</p></li></ol></td></tr><tr><td colspan="1" rowspan="1"><p></p></td><td colspan="1" rowspan="1"><p></p></td><td colspan="1" rowspan="1"><p></p></td></tr></tbody></table><p><strong><em><u>This is another TEST</u></em></strong></p>',
 }
 
-describe('Successful QDM Measure Export', () => {
+describe('Successful QDM Measure Export', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {
@@ -125,7 +125,7 @@ describe('Successful QDM Measure Export', () => {
     })
 })
 
-describe('QDM Measure Export for CMS Measure with huge included Library', () => {
+describe('QDM Measure Export for CMS Measure with huge included Library', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {

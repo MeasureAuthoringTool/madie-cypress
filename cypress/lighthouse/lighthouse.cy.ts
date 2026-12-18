@@ -28,7 +28,7 @@ let measureCQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Login and initial "My Measures" page', () => {
+describe('Login and initial "My Measures" page', { tags: '@staged-excluded' }, () => {
 
     it('Log in and land on "My Measures" page Lighthouse test', () => {
 
@@ -76,7 +76,7 @@ describe('Login and initial "My Measures" page', () => {
 
 })
 
-describe('Navigate to the "All Measures" page', () => {
+describe('Navigate to the "All Measures" page', { tags: '@staged-excluded' }, () => {
 
     it('Navigate to "All Measures"', () => {
 
@@ -121,7 +121,7 @@ describe('Navigate to the "All Measures" page', () => {
 
 })
 
-describe('Navigate to the QDM "CQL Editor" page', () => {
+describe('Navigate to the QDM "CQL Editor" page', { tags: '@staged-excluded' }, () => {
 
     beforeEach('Create Measure, add Cohort group and Login', () => {
 
@@ -192,7 +192,7 @@ describe('Navigate to the QDM "CQL Editor" page', () => {
 
 })
 
-describe('Navigate to the Qi Core "Test Cases" edit page, for a specific test case', () => {
+describe('Navigate to the Qi Core "Test Cases" edit page, for a specific test case', { tags: '@staged-excluded' }, () => {
     beforeEach('Create measure, create group, and create test case', () => {
 
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, QiCoremeasureCQL, 0, false,
@@ -262,7 +262,7 @@ describe('Navigate to the Qi Core "Test Cases" edit page, for a specific test ca
 
 })
 
-describe('Navigate to the "My CQL Libraries" page', () => {
+describe('Navigate to the "My CQL Libraries" page', { tags: '@staged-excluded' }, () => {
     beforeEach('Clear all cookies and storage', () => {
 
 
@@ -311,7 +311,7 @@ describe('Navigate to the "My CQL Libraries" page', () => {
     })
 
 })
-describe('Navigate to the "All CQL Libraries" page', () => {
+describe('Navigate to the "All CQL Libraries" page', { tags: '@staged-excluded' }, () => {
     beforeEach('Clear all cookies and storage', () => {
 
 

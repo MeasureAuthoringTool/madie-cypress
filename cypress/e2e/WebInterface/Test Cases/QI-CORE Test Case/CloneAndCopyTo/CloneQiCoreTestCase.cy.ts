@@ -23,7 +23,7 @@ const measureCQL = 'library CohortEpisodeEncounter1699460161402 version \'0.0.00
     'define "Initial Population":\n' +
     '   Global."Inpatient Encounter"'
 
-describe('Clone Qi Core Test Case', () => {
+describe('Clone Qi Core Test Case', { tags: '@ui' }, () => {
 
     before('Create measure and login', () => {
 
@@ -71,7 +71,7 @@ describe('Clone Qi Core Test Case', () => {
     })
 })
 
-describe('Clone Invalid Qi Core Test Case', () => {
+describe('Clone Invalid Qi Core Test Case', { tags: '@ui' }, () => {
 
     before('Create measure and login', () => {
 
@@ -99,7 +99,7 @@ describe('Clone Invalid Qi Core Test Case', () => {
     })
 })
 
-describe('Clone Qi Core Test Case validations', () => {
+describe('Clone Qi Core Test Case validations', { tags: '@ui' }, () => {
 
     before('Create measure and login', () => {
 

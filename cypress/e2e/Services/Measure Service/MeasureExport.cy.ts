@@ -114,7 +114,7 @@ const expectExportFailure = (expectedMessage: (measureId: string) => string): vo
     })
 }
 
-describe('QI-Core Measure Export', () => {
+describe('QI-Core Measure Export', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and set access token', () => {
         newMeasureName = measureName + randValue
@@ -148,7 +148,7 @@ describe('QI-Core Measure Export', () => {
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have CQL', () => {
+describe('Error Message on Measure Export when the Measure does not have CQL', { tags: '@service' }, () => {
 
     before('Create New Measure and Login', () => {
 
@@ -173,7 +173,7 @@ describe('Error Message on Measure Export when the Measure does not have CQL', (
     })
 })
 
-describe('Error Message on Measure Export when the Measure CQL has errors', () => {
+describe('Error Message on Measure Export when the Measure CQL has errors', { tags: '@service' }, () => {
 
     before('Create New Measure and Login', () => {
 
@@ -198,7 +198,7 @@ describe('Error Message on Measure Export when the Measure CQL has errors', () =
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have Population Criteria', () => {
+describe('Error Message on Measure Export when the Measure does not have Population Criteria', { tags: '@service' }, () => {
 
     before('Create New Measure and Login', () => {
 
@@ -223,7 +223,7 @@ describe('Error Message on Measure Export when the Measure does not have Populat
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have Steward and Developer', () => {
+describe('Error Message on Measure Export when the Measure does not have Steward and Developer', { tags: '@service' }, () => {
 
     before('Create New Measure and Login', () => {
 
@@ -264,7 +264,7 @@ describe('Error Message on Measure Export when the Measure does not have Steward
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have Description', () => {
+describe('Error Message on Measure Export when the Measure does not have Description', { tags: '@service' }, () => {
 
     before('Create New Measure and Login', () => {
 
@@ -306,7 +306,7 @@ describe('Error Message on Measure Export when the Measure does not have Descrip
     })
 })
 
-describe('QDM Measure Export', () => {
+describe('QDM Measure Export', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and set access token', () => {
 

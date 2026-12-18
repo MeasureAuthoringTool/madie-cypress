@@ -11,7 +11,7 @@ let measureName = ''
 let cqlLibraryName = ''
 const measureCql = QiCore6Cql.cqlCMS125
 
-describe.skip('Qi Core Measure Reference', () => {
+describe.skip('Qi Core Measure Reference', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -133,7 +133,7 @@ describe.skip('Qi Core Measure Reference', () => {
     })
 })
 
-describe('Add Qi Core Measure Reference - ownership validation', () => {
+describe('Add Qi Core Measure Reference - ownership validation', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -160,7 +160,7 @@ describe('Add Qi Core Measure Reference - ownership validation', () => {
     })
 })
 
-describe('Delete or Edit Qi Core Measure Reference - Ownership validation', () => {
+describe('Delete or Edit Qi Core Measure Reference - Ownership validation', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

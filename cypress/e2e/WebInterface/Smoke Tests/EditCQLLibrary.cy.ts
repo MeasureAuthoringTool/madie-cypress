@@ -9,7 +9,7 @@ const CQLLibraryName = 'SmokeEditLibrary' + Date.now()
 const updatedCQLLibraryName = 'UpdatedSELibrary' + Date.now()
 const CQLLibraryPublisher = 'SemanticBits'
 
-describe('Smoke test - Edit CQL Library', () => {
+describe('Smoke test - Edit CQL Library', { tags: '@ui' }, () => {
 
     before('Create Library', () => {
 

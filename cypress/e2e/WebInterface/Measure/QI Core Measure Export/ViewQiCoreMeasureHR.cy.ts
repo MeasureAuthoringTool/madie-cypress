@@ -13,7 +13,7 @@ const measureCQLPFTests = MeasureCQL.CQL_Populations
 const measureQICore = 'QICoreExportMeasure' + date
 const qiCoreCQLLibrary = 'QiCoreTestLibrary' + date
 
-describe('View Human Readable for Qi Core Measure', () => {
+describe('View Human Readable for Qi Core Measure', { tags: '@ui' }, () => {
 
     before(() => {
 

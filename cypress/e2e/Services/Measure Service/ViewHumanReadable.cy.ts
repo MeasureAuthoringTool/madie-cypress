@@ -15,7 +15,7 @@ const qdmMeasureCQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
 const comparisonMeasureCQL = QiCore6Cql.CQL_For_Cohort_Six
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Service: View Human Readable for Qi Core Draft Measure', () => {
+describe('Measure Service: View Human Readable for Qi Core Draft Measure', { tags: '@service' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -42,7 +42,7 @@ describe('Measure Service: View Human Readable for Qi Core Draft Measure', () =>
     })
 })
 
-describe('Measure Service: View Human Readable for Versioned Qi Core Measure', () => {
+describe('Measure Service: View Human Readable for Versioned Qi Core Measure', { tags: '@service' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -74,7 +74,7 @@ describe('Measure Service: View Human Readable for Versioned Qi Core Measure', (
     })
 })
 
-describe('Measure Service: View Human Readable for Draft QDM Measure', () => {
+describe('Measure Service: View Human Readable for Draft QDM Measure', { tags: '@service' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 
@@ -107,7 +107,7 @@ describe('Measure Service: View Human Readable for Draft QDM Measure', () => {
     })
 })
 
-describe('Measure Service: View Human readable for Versioned QDM Measure', () => {
+describe('Measure Service: View Human readable for Versioned QDM Measure', { tags: '@service' }, () => {
     let localMeasureName = ''
     let localCqlLibraryName = ''
 
@@ -148,7 +148,7 @@ describe('Measure Service: View Human readable for Versioned QDM Measure', () =>
     })
 })
 
-describe('Measure Human Readable comparison', () => {
+describe('Measure Human Readable comparison', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -217,7 +217,7 @@ describe('Measure Human Readable comparison', () => {
     })
 })
 
-describe('Measure Service: Verify error message when there is no Population Criteria for QDM Measure', () => {
+describe('Measure Service: Verify error message when there is no Population Criteria for QDM Measure', { tags: '@service' }, () => {
     let newMeasureName = ''
     let newCqlLibraryName = ''
 

@@ -33,7 +33,7 @@ let PopIniPop = ''
 let PopNum = ''
 let PopDenom = ''
 
-describe('Measure Service: Measure Group Endpoints', () => {
+describe('Measure Service: Measure Group Endpoints', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -177,7 +177,7 @@ describe('Measure Service: Measure Group Endpoints', () => {
     })
 })
 
-describe('Measure Service: Edit Measure group / Population Criteria: composite score', () => {
+describe('Measure Service: Edit Measure group / Population Criteria: composite score', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -258,7 +258,7 @@ describe('Measure Service: Edit Measure group / Population Criteria: composite s
     })
 })
 
-describe('Measure Populations', () => {
+describe('Measure Populations', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -311,7 +311,7 @@ describe('Measure Populations', () => {
     })
 })
 
-describe('Measure Observations', () => {
+describe('Measure Observations', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -357,7 +357,7 @@ describe('Measure Observations', () => {
     })
 })
 
-describe('Measure Stratifications', () => {
+describe('Measure Stratifications', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         let stratMeasureCQL =
             "library CQLLibraryName1662480444560541 version '0.0.000'\nusing FHIR version '4.0.1'\n" +
@@ -475,7 +475,7 @@ describe('Measure Stratifications', () => {
     })
 })
 
-describe('Creating a group / PC with description for various fields', () => {
+describe('Creating a group / PC with description for various fields', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue

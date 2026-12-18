@@ -9,7 +9,7 @@ const measureName = 'UnlockingMeasure' + Date.now() + randValue
 const cqlLibraryName = 'UmlockingMeasureLib' + Date.now() + randValue
 let harpUserALT = ''
 
-describe('Measure Locking Validations', () => {
+describe('Measure Locking Validations', { tags: '@ui' }, () => {
 
     before('Create Measure', () => {
 

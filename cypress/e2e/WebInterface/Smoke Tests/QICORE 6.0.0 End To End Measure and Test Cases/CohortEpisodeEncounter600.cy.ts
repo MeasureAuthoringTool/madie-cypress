@@ -24,7 +24,7 @@ const measureCQL =
     'define "Initial Population":\n' +
     '   Global."Inpatient Encounter"'
 
-describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
+describe('Measure Creation and Testing: Cohort Episode Encounter', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

@@ -27,7 +27,7 @@ const replaceCqlWithFixture = (fixture: string): void => {
     MonacoEditor.append(CQLLibraryPage.cqlLibraryEditorTextBox, '', 'center')
 }
 
-describe('Validate QDM CQL on CQL Library page', () => {
+describe('Validate QDM CQL on CQL Library page', { tags: '@ui' }, () => {
     beforeEach('Create CQL library', () => {
         apiCQLLibraryName = `QdmValidationsLib${Date.now()}`
         CQLLibraryPage.createLibraryAPI(apiCQLLibraryName, SupportedModels.QDM, { publisher: cqlLibraryPublisher })
@@ -117,7 +117,7 @@ describe('Validate QDM CQL on CQL Library page', () => {
     })
 })
 
-describe('CQL Library: CQL Editor: QDM valueSet', () => {
+describe('CQL Library: CQL Editor: QDM valueSet', { tags: '@ui' }, () => {
     beforeEach('Create CQL library', () => {
         apiCQLLibraryName = `QDMValueSetLib${Date.now()}`
         CQLLibraryPage.createLibraryAPI(apiCQLLibraryName, SupportedModels.QDM, { publisher: cqlLibraryPublisher })

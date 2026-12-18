@@ -18,7 +18,7 @@ const measureCQL = MeasureCQL.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test case Attribute validations', () => {
+describe('QDM Test case Attribute validations', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

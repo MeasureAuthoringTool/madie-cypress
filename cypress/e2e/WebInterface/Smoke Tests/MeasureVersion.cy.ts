@@ -30,7 +30,7 @@ let QiCoreMeasureCQL = MeasureCQL.SBTEST_CQL
 let QiCoreTestCaseJson = TestCaseJson.CohortEpisodeEncounter_PASS
 let qdmCMSMeasureCQL = MeasureCQL.QDM_CQL_withLargeIncludedLibrary
 
-describe('QDM Measure Versioning', () => {
+describe('QDM Measure Versioning', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue + 1
     newCQLLibraryName = cqlLibraryName + randValue + 1
 
@@ -106,7 +106,7 @@ describe('QDM Measure Versioning', () => {
     })
 })
 
-describe('QDM Measure Version for CMS Measure with huge included Library', () => {
+describe('QDM Measure Version for CMS Measure with huge included Library', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue + 2
     newCQLLibraryName = cqlLibraryName + randValue + 2
 
@@ -182,7 +182,7 @@ describe('QDM Measure Version for CMS Measure with huge included Library', () =>
     })
 })
 
-describe('QI-Core Measure Versioning', () => {
+describe('QI-Core Measure Versioning', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue + 3
     newCQLLibraryName = cqlLibraryName + randValue + 3
 

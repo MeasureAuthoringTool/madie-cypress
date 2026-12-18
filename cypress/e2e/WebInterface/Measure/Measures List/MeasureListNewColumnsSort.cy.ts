@@ -7,7 +7,7 @@ const customParseFormat = require('dayjs/plugin/customParseFormat')
 dayjs.extend(customParseFormat)
 const today = dayjs().format('M/D/YYYY')
 
-describe('Measure List Page Sort by Columns', () => {
+describe('Measure List Page Sort by Columns', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         return OktaLogin.SessionLogin()

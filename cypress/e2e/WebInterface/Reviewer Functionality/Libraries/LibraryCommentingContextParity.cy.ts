@@ -9,7 +9,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10418 / MAT-10422 QDM and assigned-reviewer parity. Enable after Commenting is available in TEST.
-describe.skip('Library commenting context parity', () => {
+describe.skip('Library commenting context parity', { tags: ['@ui', '@reviewer'] }, () => {
     let libraryName = ''
 
     const createLibrary = (model: SupportedModels): void => {

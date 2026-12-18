@@ -1,7 +1,7 @@
 import { OktaLogin } from "../../../Shared/OktaLogin"
 import { TestData } from "../../../Shared/TestData"
 
-describe('Terminology Service: Value Set', () => {
+describe('Terminology Service: Value Set', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token and tgt', () => {
 
@@ -69,7 +69,7 @@ describe('Terminology Service: Value Set', () => {
     })
 })
 
-describe('Terminology Service: Value Set: Authentication', () => {
+describe('Terminology Service: Value Set: Authentication', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token and tgt', () => {
 

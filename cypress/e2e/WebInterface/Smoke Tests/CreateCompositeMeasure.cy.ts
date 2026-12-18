@@ -60,7 +60,7 @@ const openCompositeTestCaseAsSharedUser = (): void => {
 }
 
 //Skipping until Feature flag 'QICoreCompositeMeasure' is turned on
-describe.skip('Create Composite Measure', () => {
+describe.skip('Create Composite Measure', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         OktaLogin.Login()
 

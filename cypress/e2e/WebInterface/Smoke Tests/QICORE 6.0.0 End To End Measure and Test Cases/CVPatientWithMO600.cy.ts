@@ -54,7 +54,7 @@ const measureCql =
     '  "Inpatient Encounters During Day of Measurement Period" IE\n' +
     '    where Global."LengthInDays"(IE.period) > 120'
 
-describe('Measure Creation and Testing: QI-Core 6 CV Patient With MO', () => {
+describe('Measure Creation and Testing: QI-Core 6 CV Patient With MO', { tags: '@ui' }, () => {
     before('Create measure, group, and test case', () => {
         const populations: MeasureGroups = {
             initialPopulation: '',

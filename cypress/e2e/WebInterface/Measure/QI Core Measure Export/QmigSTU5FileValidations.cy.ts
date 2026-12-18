@@ -56,7 +56,7 @@ const unzipMeasureArchive = (fileName: string) => {
 }
 
 // ToDo: these need new CQLs & upgrades to 6.0.0
-describe('QMIG STU5 Compliance: Proportion Measure Export Validations', () => {
+describe('QMIG STU5 Compliance: Proportion Measure Export Validations', { tags: '@ui' }, () => {
     const measureName = 'Stu5ProportionExport' + Date.now()
     const cqlLibraryName = 'Stu5PropExportLib' + Date.now()
     const measureCql = MeasureCQL.stndBasicQICoreCQL.replace('TestLibrary1709929148231865', measureName)
@@ -132,7 +132,7 @@ describe('QMIG STU5 Compliance: Proportion Measure Export Validations', () => {
     })
 })
 
-describe('QMIG STU5 Compliance: Cohort Measure Export Validations', () => {
+describe('QMIG STU5 Compliance: Cohort Measure Export Validations', { tags: '@ui' }, () => {
     const measureName = 'Stu5CohortExport' + Date.now()
     const cqlLibraryName = 'Stu5CohortExportLib' + Date.now()
     const measureCql = MeasureCQL.stndBasicQICoreCQL.replace('TestLibrary1709929148231865', measureName)
@@ -177,7 +177,7 @@ describe('QMIG STU5 Compliance: Cohort Measure Export Validations', () => {
     })
 })
 
-describe('QMIG STU5 Compliance: Continuous Variable Measure Export Validations', () => {
+describe('QMIG STU5 Compliance: Continuous Variable Measure Export Validations', { tags: '@ui' }, () => {
     const measureName = 'Stu5CVExport' + Date.now()
     const cqlLibraryName = 'Stu5CVExportLib' + Date.now()
     const measureCql =
@@ -239,7 +239,7 @@ describe('QMIG STU5 Compliance: Continuous Variable Measure Export Validations',
     })
 })
 
-describe('QMIG STU5 Compliance: Ratio Measure Export Validations', () => {
+describe('QMIG STU5 Compliance: Ratio Measure Export Validations', { tags: '@ui' }, () => {
     const measureName = 'Stu5RatioExport' + Date.now()
     const cqlLibraryName = 'Stu5RatioExportLib' + Date.now()
     const measureCql = MeasureCQL.stndBasicQICoreCQL.replace('TestLibrary1709929148231865', measureName)

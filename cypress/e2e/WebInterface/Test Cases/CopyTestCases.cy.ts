@@ -35,7 +35,7 @@ const saveCopyMeasuresCql = () => {
         .then(TestData.expectSavedMeasureCql)
 }
 
-describe('Copy QDM Test Cases', () => {
+describe('Copy QDM Test Cases', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 2)
         newMeasureName = measureName + randValue
@@ -112,7 +112,7 @@ describe('Copy QDM Test Cases', () => {
     })
 })
 
-describe('Copy Qi Core Test Cases', () => {
+describe('Copy Qi Core Test Cases', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 5)
         newMeasureName = measureName + randValue

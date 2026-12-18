@@ -2,7 +2,7 @@ import { LandingPage } from "../../../Shared/LandingPage"
 import { OktaLogin } from "../../../Shared/OktaLogin"
 import { Utilities } from "../../../Shared/Utilities"
 
-describe('Login page layout', () => {
+describe('Login page layout', { tags: '@ui' }, () => {
 
     beforeEach('Visit login page', () => {
 

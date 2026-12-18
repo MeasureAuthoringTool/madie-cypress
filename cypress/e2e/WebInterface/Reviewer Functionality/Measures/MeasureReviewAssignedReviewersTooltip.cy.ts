@@ -8,7 +8,7 @@ import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10194: Proven in DEV. Enable when assigned-reviewer tooltips are available in TEST.
-describe.skip('MAT-10194 Measure review assigned-reviewer tooltips', () => {
+describe.skip('MAT-10194 Measure review assigned-reviewer tooltips', { tags: ['@ui', '@reviewer'] }, () => {
     let measureName = ''
     let createdMeasure = false
 

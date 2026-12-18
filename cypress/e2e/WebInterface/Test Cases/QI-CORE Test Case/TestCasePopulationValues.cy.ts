@@ -53,7 +53,7 @@ const setupInitialPopulationGroup = (testTitle: string): void => {
     }
 }
 
-describe('Test Case Expected Measure Group population values based on initial measure scoring', () => {
+describe('Test Case Expected Measure Group population values based on initial measure scoring', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', function () {
         createScenarioNames()
         const cqlForScenario = this.currentTest?.title.includes('when the measure is initially created')
@@ -231,7 +231,7 @@ describe('Test Case Expected Measure Group population values based on initial me
     })
 })
 
-describe('Test Case Population dependencies', () => {
+describe('Test Case Population dependencies', { tags: '@ui' }, () => {
     before('Create measure and login', () => {
         createScenarioNames()
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, proportionMeasureCQL)
@@ -351,7 +351,7 @@ describe('Test Case Population dependencies', () => {
     })
 })
 
-describe('Test Case Expected Measure Group population values based on initial measure scoring', () => {
+describe('Test Case Expected Measure Group population values based on initial measure scoring', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         createScenarioNames()
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)

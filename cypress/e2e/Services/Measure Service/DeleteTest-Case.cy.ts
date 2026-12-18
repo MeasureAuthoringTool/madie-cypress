@@ -16,7 +16,7 @@ const measureCQLPFTests = MeasureCQL.CQL_Populations
 const randValue = (Math.floor((Math.random() * 1000) + 1))
 
 
-describe('Delete test Case: Newer end point / url that takes an list array of test case ids - simple delete', () => {
+describe('Delete test Case: Newer end point / url that takes an list array of test case ids - simple delete', { tags: '@service' }, () => {
 
     let newMeasureName = measureName + randValue
     let newCQLLibraryName = CqlLibraryName + randValue

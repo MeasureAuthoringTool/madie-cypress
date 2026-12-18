@@ -106,7 +106,7 @@ let measureCQL = 'library MOError1690893365906 version \'0.0.000\'\n\n' +
     '      sort by start of Global."NormalizeInterval"(relevantDatetime, relevantPeriod)\n' +
     '  )'
 
-describe('MO datatype Error', () => {
+describe('MO datatype Error', { tags: '@ui' }, () => {
 
     before('Create Measure', () => {
 

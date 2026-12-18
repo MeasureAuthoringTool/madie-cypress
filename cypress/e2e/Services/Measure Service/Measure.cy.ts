@@ -75,7 +75,7 @@ const updateDeleteMeasureBody = (
     ...overrides
 })
 
-describe('Measure Service: QICore Measure', () => {
+describe('Measure Service: QICore Measure', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -147,7 +147,7 @@ describe('Measure Service: QICore Measure', () => {
     })
 })
 
-describe('Measure Service: GET Requests tests', () => {
+describe('Measure Service: GET Requests tests', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -182,7 +182,7 @@ describe('Measure Service: GET Requests tests', () => {
     })
 })
 
-describe('Measure Service: Error validations', () => {
+describe('Measure Service: Error validations', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -342,7 +342,7 @@ describe('Measure Service: Error validations', () => {
     })
 })
 
-describe('Measure Service: CQL Library name validations', () => {
+describe('Measure Service: CQL Library name validations', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -493,7 +493,7 @@ describe('Measure Service: CQL Library name validations', () => {
     })
 })
 
-describe('Measure Service: Authentication', () => {
+describe('Measure Service: Authentication', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -522,7 +522,7 @@ describe('Measure Service: Authentication', () => {
     })
 })
 
-describe('Measure Service: Update Delete Flag', () => {
+describe('Measure Service: Update Delete Flag', { tags: '@service' }, () => {
     beforeEach('Set access token and create a new measure to run update against', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureNameU + randValue
@@ -623,7 +623,7 @@ describe('Measure Service: Update Delete Flag', () => {
     })
 })
 
-describe('Delete QI-Core Measure with admin access', () => {
+describe('Delete QI-Core Measure with admin access', { tags: '@service' }, () => {
     beforeEach('Create Measure', () => {
         harpUser = OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -703,7 +703,7 @@ describe('Delete QI-Core Measure with admin access', () => {
     })
 })
 
-describe('Delete QDM Measure with admin access', () => {
+describe('Delete QDM Measure with admin access', { tags: '@service' }, () => {
     beforeEach('Create Measure', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureNameU + randValue + Date.now()
@@ -779,7 +779,7 @@ describe('Delete QDM Measure with admin access', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -857,7 +857,7 @@ describe('Measurement Period Validations', () => {
     })
 })
 
-describe('Measure Service: eCQM abbreviated title validations', () => {
+describe('Measure Service: eCQM abbreviated title validations', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })

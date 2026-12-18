@@ -27,17 +27,18 @@ pipeline {
         'test:ui:smoketests:endtoend:RatioEpisodeSingleIPNoMO',
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
-        'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline'
+        'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
+        'test:staged:full','test:staged:ui','test:staged:specific','build:container-only'
       ],
-      description: 'Choose the Test script to run',
+      description: 'Choose the Test script to run, or build:container-only to rebuild and publish the Cypress image without tests.',
       name: 'TEST_SCRIPT'
     )
     text(
       name: 'MANUAL_SPEC_LIST',
       defaultValue: '',
-      description: 'Optional newline-separated Cypress spec files. Use with test:specific:files:parallel or test:specific:files:parallel:headless to create test-files.txt at runtime.'
+      description: 'Optional newline-separated Cypress spec files. Required for test:staged:specific; also used by the legacy test:specific:files selections.'
     )
-    choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container?', choices: ['no','yes'])
+    choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container? build:container-only always rebuilds it.', choices: ['no','yes'])
   }
 
   environment {
@@ -128,7 +129,7 @@ pipeline {
     }
 
     stage('Build Cypress Container') {
-      when { expression { params.BUILD_CONTAINER == 'yes' } }
+      when { expression { params.BUILD_CONTAINER == 'yes' || params.TEST_SCRIPT == 'build:container-only' } }
       steps {
         sh '''
           docker build --no-cache --pull -t madie-dev-cypress-ecr .
@@ -139,6 +140,7 @@ pipeline {
     }
 
     stage('Run Tests') {
+      when { expression { params.TEST_SCRIPT != 'build:container-only' } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -186,6 +188,10 @@ pipeline {
         // Initial failures list and human-readable failure details
         sh '''
           cd "$WORKSPACE"
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+            echo "Staged CI writes phase-local failure details; skipping legacy combined failure extraction."
+            exit 0
+          fi
           PLANNED_SPECS_FILE="$WORKSPACE/planned-specs-$BUILD_NUMBER.txt" \
           node scripts/extract-failure-details.js \
             "$WORKSPACE/failures-$BUILD_NUMBER.txt" \
@@ -197,6 +203,10 @@ pipeline {
         // Initial per-run Mochawesome bundle
         sh '''
           cd "$WORKSPACE"
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+            echo "Staged CI archives a Mochawesome bundle per phase; skipping the legacy combined bundle."
+            exit 0
+          fi
           if ls "$WORKSPACE"/cypress/results/*.json >/dev/null 2>&1; then
             npm run combine:reports
             npm run generateOne:report
@@ -209,6 +219,10 @@ pipeline {
 
         // Ensure rerun lists exist
         sh '''
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+            echo "Staged CI does not create legacy rerun placeholders."
+            exit 0
+          fi
           : > "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt"
           : > "$WORKSPACE/failures-rerun2-$BUILD_NUMBER.txt"
           printf '<!doctype html><title>Rerun #1 failures</title><p>No rerun performed.</p>\\n' > "$WORKSPACE/failure-details-rerun1-$BUILD_NUMBER.html"
@@ -219,7 +233,7 @@ pipeline {
       }
     }
 
-    stage('Re-run Failures Twice') {
+    stage('Legacy Global Retries (Skipped for Staged CI)') {
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -231,6 +245,11 @@ pipeline {
         sh '''
           set -e
           cd "$WORKSPACE"
+
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+            echo "Legacy global retries skipped: staged CI already performs phase-local retries."
+            exit 0
+          fi
 
           case "${TEST_SCRIPT}" in
             test:ui:508|test:ui:508:headed|dev:ui:508|dev:ui:508:headed|cy:parallel:test:ui:508|cy:parallel:test:ui:508:headless|cy:parallel:dev:ui:508|cy:parallel:dev:ui:508:headless)
@@ -287,6 +306,7 @@ pipeline {
               FAILED_TEST_SUMMARY="$WORKSPACE/failure-summary-$BUILD_NUMBER.json" \
                 RERUN_TARGETING_FILE="$WORKSPACE/rerun-targeting-1-$BUILD_NUMBER.json" \
                 CYPRESS_RERUN_CONFIG=test \
+                CYPRESS_RERUN_PARALLEL_THREADS=3 \
                 timeout 4h npm run ${RERUN_SCRIPT}
               RERUN_STATUS=$?
               set -e
@@ -324,6 +344,17 @@ pipeline {
             exit 0
           fi
 
+          INITIAL_FAILURES=$(wc -l < "$WORKSPACE/failures-$BUILD_NUMBER.txt")
+          RERUN1_FAILURES=$(wc -l < "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt")
+          if [ "$RERUN1_FAILURES" -ge "$INITIAL_FAILURES" ]; then
+            echo "Rerun #1 did not reduce failed specs (${INITIAL_FAILURES} -> ${RERUN1_FAILURES}); skipping RERUN #2."
+            cp "$WORKSPACE/failures-rerun1-$BUILD_NUMBER.txt" "$WORKSPACE/failures-rerun2-$BUILD_NUMBER.txt"
+            cp "$WORKSPACE/failure-details-rerun1-$BUILD_NUMBER.html" "$WORKSPACE/failure-details-rerun2-$BUILD_NUMBER.html"
+            cp "$WORKSPACE/failure-summary-rerun1-$BUILD_NUMBER.json" "$WORKSPACE/failure-summary-rerun2-$BUILD_NUMBER.json"
+            : > "$WORKSPACE/mochawesome-rerun2-$BUILD_NUMBER.tar.gz" || true
+            exit 0
+          fi
+
           echo '=== RERUN #2 ==='
           npm run delete:reports
           rm -f "$WORKSPACE/mochawesome.json" || true
@@ -348,6 +379,7 @@ pipeline {
               FAILED_TEST_SUMMARY="$WORKSPACE/failure-summary-rerun1-$BUILD_NUMBER.json" \
                 RERUN_TARGETING_FILE="$WORKSPACE/rerun-targeting-2-$BUILD_NUMBER.json" \
                 CYPRESS_RERUN_CONFIG=test \
+                CYPRESS_RERUN_PARALLEL_THREADS=3 \
                 timeout 4h npm run ${RERUN_SCRIPT}
               RERUN_STATUS=$?
               set -e
@@ -383,6 +415,7 @@ pipeline {
     }
 
     stage('Reports') {
+      when { expression { params.TEST_SCRIPT != 'build:container-only' && !params.TEST_SCRIPT.startsWith('test:staged:') } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -446,7 +479,21 @@ pipeline {
           String urlDetailsR1   = "${env.BUILD_URL}artifact/failure-details-rerun1-${bn}.html"
           String urlDetailsR2   = "${env.BUILD_URL}artifact/failure-details-rerun2-${bn}.html"
           String urlTrend       = "${env.BUILD_URL}artifact/failure-trend-${bn}.md"
+          String initialReportLabel = 'initial'
+          String rerun1ReportLabel = 'rerun1'
+          String rerun2ReportLabel = 'rerun2'
           String normalizedSummary = ''
+          String stagedHeadline = ''
+          String countsBlock = """Counts:
+• Initial failures: ${c0}
+• After rerun #1:  ${c1}
+• After rerun #2:  ${c2}"""
+          String failureDetailsBlock = """Failure details:
+• ${initialReportLabel}: ${urlDetailsInit}
+• ${rerun1ReportLabel}: ${urlDetailsR1}
+• ${rerun2ReportLabel}: ${urlDetailsR2}"""
+          String trendBlock = """Failure trend:
+• summary: ${urlTrend}"""
 
           if (fileExists(slackSummaryPath)) {
             normalizedSummary = readFile(slackSummaryPath).trim()
@@ -473,29 +520,90 @@ pipeline {
             }
           }
 
-          String msg = """\
+          if (params.TEST_SCRIPT.startsWith('test:staged:')) {
+            List<String> stagedPhases = params.TEST_SCRIPT == 'test:staged:ui'
+              ? ['ui', 'constrained-ui']
+              : params.TEST_SCRIPT == 'test:staged:specific'
+                ? ['specific']
+                : ['service', 'ui', 'constrained-ui']
+            Map<String, String> stagedOutcomes = stagedPhases.collectEntries { phase ->
+              String outcomePath = "${ws}/artifacts/staged-ci/${phase}/outcome.json"
+              [(phase): fileExists(outcomePath) ? readFile(outcomePath) : null]
+            }
+            List<String> missingOutcomePhases = stagedPhases.findAll { !stagedOutcomes[it] }
+            List<String> incompletePhases = stagedPhases.findAll { stagedOutcomes[it]?.contains('"reason"') }
+            List<String> failedTestPhases = stagedPhases.findAll { phase ->
+              String phaseOutcome = stagedOutcomes[phase]
+              phaseOutcome && !phaseOutcome.contains('"passed": true') && !phaseOutcome.contains('"reason"')
+            }
+            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && failedTestPhases.isEmpty()
+            passed = stagedPassed
+            stagedHeadline = stagedPassed ?
+              'All staged phases passed' :
+              missingOutcomePhases || incompletePhases ? 'Staged execution incomplete' : 'Staged test failures remain'
+            outcome = stagedPassed ?
+              '✅ All staged phases passed.' :
+              missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
+              incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
+              "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}."
+            String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
+            String stagedSummary = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            countsBlock = stagedSummary
+            normalizedSummary = ''
+            trendBlock = ''
+            List<String> failedDetailLinks = []
+            [
+              [name: 'service', label: 'service'],
+              [name: 'ui', label: 'UI'],
+              [name: 'constrained-ui', label: 'reviewer UI'],
+              [name: 'specific', label: 'specific files']
+            ].each { phase ->
+              String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
+              if (fileExists(phaseOutcome)) {
+                String outcomeText = readFile(phaseOutcome)
+                if (!outcomeText.contains('"passed": true')) {
+                  def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
+                  String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
+                  String failureDetailsUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/failure-details.html"
+                  failedDetailLinks << "• <${failureDetailsUrl}|${phase.label} final failure details>"
+                }
+              }
+            }
+            failureDetailsBlock = failedDetailLinks ? "Failure details:\n${failedDetailLinks.join('\n')}" : ''
+          }
+
+          String stagedMsg = """\
+${stagedHeadline}
+Outcome: ${outcome}
+
+<${env.BUILD_URL}|Open Jenkins build>
+
+${countsBlock}
+
+${failureDetailsBlock}
+""".stripIndent()
+
+          String msg = params.TEST_SCRIPT == 'build:container-only' ? """\
+Container build completed
+Outcome: ✅ Cypress container was rebuilt and pushed. No tests were run.
+
+${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
+""".stripIndent() : params.TEST_SCRIPT.startsWith('test:staged:') ? stagedMsg : """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
 
-Counts:
-• Initial failures: ${c0}
-• After rerun #1:  ${c1}
-• After rerun #2:  ${c2}
+${countsBlock}
 
 ${normalizedSummary ? normalizedSummary + "\n" : ""}
 
 Reports:
-• initial: ${urlInit}
-• rerun1 : ${urlR1}
-• rerun2 : ${urlR2}
+• ${initialReportLabel}: ${urlInit}
+• ${rerun1ReportLabel}: ${urlR1}
+• ${rerun2ReportLabel}: ${urlR2}
 
-Failure details:
-• initial: ${urlDetailsInit}
-• rerun1 : ${urlDetailsR1}
-• rerun2 : ${urlDetailsR2}
+${failureDetailsBlock}
 
-Failure trend:
-• summary: ${urlTrend}
+${trendBlock}
 
 ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
 """.stripIndent()
@@ -506,7 +614,18 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
           echo "Post summary/Slack failed: ${e}"
         }
       }
-      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json", allowEmptyArchive: true, onlyIfSuccessful: false
+      script {
+        if (params.TEST_SCRIPT.startsWith('test:staged:')) {
+          try {
+            docker.image("${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest").inside('-u 0') {
+              sh 'npm run report:ci'
+            }
+          } catch (e) {
+            echo "CI report generation failed: ${e}"
+          }
+        }
+      }
+      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json, artifacts/staged-ci/**/*, ci-artifacts/*", allowEmptyArchive: true, onlyIfSuccessful: false
       cleanWs()
     }
   }

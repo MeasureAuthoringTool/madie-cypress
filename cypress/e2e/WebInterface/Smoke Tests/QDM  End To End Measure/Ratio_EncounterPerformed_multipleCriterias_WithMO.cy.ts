@@ -63,7 +63,7 @@ const measureCQL =
     'define function "Numerator Observation"(Encounter "Encounter, Performed" ):\n' +
     '  duration in hours of Encounter.relevantPeriod'
 
-describe('Measure Creation: Ratio EncounterPerformed, Multiple Criterias With MO', () => {
+describe('Measure Creation: Ratio EncounterPerformed, Multiple Criterias With MO', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

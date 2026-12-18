@@ -18,7 +18,7 @@ let testCaseDescription = 'IPPStrat1Pass'
 let testCaseSeries = 'SBTestSeries'
 let testCaseJsonFile = TestCaseJson.TCJsonRaceOMBRaceDetailed
 
-describe('QiCore Test Cases : SDE Sub tab validations', () => {
+describe('QiCore Test Cases : SDE Sub tab validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Measure Group, Test case and Log in', () => {
 

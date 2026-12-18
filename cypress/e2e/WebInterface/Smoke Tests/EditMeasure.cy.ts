@@ -14,7 +14,7 @@ const now = require('dayjs')
 let mpStartDate = now().subtract('1', 'year').format('YYYY-MM-DD')
 let mpEndDate = now().format('YYYY-MM-DD')
 
-describe('Edit Measure', () => {
+describe('Edit Measure', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
         OktaLogin.setupUserSession(false)

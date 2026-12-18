@@ -20,7 +20,7 @@ let measureQDM = ''
 let measureQDM2 = ''
 
 //Utilizing Qi Core 6.0.0
-describe('Measure Association: Validations using Qi Core 6.0.0', () => {
+describe('Measure Association: Validations using Qi Core 6.0.0', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         //Create New QDM Measure
         measureQDM = 'QDMMeasure4QiCore600' + Date.now() + randValue + 8 + randValue

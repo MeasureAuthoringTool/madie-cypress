@@ -62,7 +62,7 @@ const replaceCqlWithComment = (comment: string, includeVte = false): void => {
   MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, comment)
 }
 
-describe('QDM Library Includes fields', () => {
+describe('QDM Library Includes fields', { tags: '@ui' }, () => {
   beforeEach('Create Measure and Login', () => {
     const timestamp = Date.now()
     measureName = 'QDMLibraryIncludes' + timestamp

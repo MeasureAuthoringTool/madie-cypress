@@ -17,7 +17,7 @@ const testCaseSeries = 'SBTestSeries'
 const testCaseJson = TestCaseJson.TestCaseJson_CohortEpisodeWithStrat_PASS
 const measureCQL = QiCore6Cql.EpisodeWithStrat
 
-describe('Measure Creation and Testing: Cohort Episode w/ Stratification', () => {
+describe('Measure Creation and Testing: Cohort Episode w/ Stratification', { tags: '@ui' }, () => {
     before('Create Measure, Test Case and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL,

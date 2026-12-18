@@ -19,7 +19,7 @@ const validTestCaseJson = TestCaseJson.TestCaseJson_Valid
 const warningTestCaseJson = TestCaseJson.TestCaseJson_with_warnings
 const measureCQLPFTests = QiCore4Cql.reduced_CQL_Multiple_Populations
 
-describe('Ability to run valid test cases whether or not the user is the owner of the measure or if the measure has not been shared with the user', () => {
+describe('Ability to run valid test cases whether or not the user is the owner of the measure or if the measure has not been shared with the user', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(
