@@ -28,7 +28,7 @@ pipeline {
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
         'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
-        'test:staged:service-then-ui','test:staged:full','build:container-only'
+        'test:staged:full','test:staged:ui','test:staged:specific','build:container-only'
       ],
       description: 'Choose the Test script to run, or build:container-only to rebuild and publish the Cypress image without tests.',
       name: 'TEST_SCRIPT'
@@ -36,7 +36,7 @@ pipeline {
     text(
       name: 'MANUAL_SPEC_LIST',
       defaultValue: '',
-      description: 'Optional newline-separated Cypress spec files. Use with test:specific:files:parallel or test:specific:files:parallel:headless to create test-files.txt at runtime.'
+      description: 'Optional newline-separated Cypress spec files. Required for test:staged:specific; also used by the legacy test:specific:files selections.'
     )
     choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container? build:container-only always rebuilds it.', choices: ['no','yes'])
   }
@@ -233,7 +233,7 @@ pipeline {
       }
     }
 
-    stage('Re-run Failures Twice') {
+    stage('Legacy Global Retries (Skipped for Staged CI)') {
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -247,7 +247,7 @@ pipeline {
           cd "$WORKSPACE"
 
           if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
-            echo "Staged CI performs retries within each phase; skipping legacy global retries."
+            echo "Legacy global retries skipped: staged CI already performs phase-local retries."
             exit 0
           fi
 
@@ -483,6 +483,7 @@ pipeline {
           String rerun1ReportLabel = 'rerun1'
           String rerun2ReportLabel = 'rerun2'
           String normalizedSummary = ''
+          String stagedHeadline = ''
           String countsBlock = """Counts:
 • Initial failures: ${c0}
 • After rerun #1:  ${c1}
@@ -520,24 +521,42 @@ pipeline {
           }
 
           if (params.TEST_SCRIPT.startsWith('test:staged:')) {
-            List<String> stagedPhases = ['service', 'ui', 'constrained-ui']
-            boolean stagedPassed = stagedPhases.every { phase ->
+            List<String> stagedPhases = params.TEST_SCRIPT == 'test:staged:ui'
+              ? ['ui', 'constrained-ui']
+              : params.TEST_SCRIPT == 'test:staged:specific'
+                ? ['specific']
+                : ['service', 'ui', 'constrained-ui']
+            Map<String, String> stagedOutcomes = stagedPhases.collectEntries { phase ->
               String outcomePath = "${ws}/artifacts/staged-ci/${phase}/outcome.json"
-              fileExists(outcomePath) && readFile(outcomePath).contains('"passed": true')
+              [(phase): fileExists(outcomePath) ? readFile(outcomePath) : null]
             }
+            List<String> missingOutcomePhases = stagedPhases.findAll { !stagedOutcomes[it] }
+            List<String> incompletePhases = stagedPhases.findAll { stagedOutcomes[it]?.contains('"reason"') }
+            List<String> failedTestPhases = stagedPhases.findAll { phase ->
+              String phaseOutcome = stagedOutcomes[phase]
+              phaseOutcome && !phaseOutcome.contains('"passed": true') && !phaseOutcome.contains('"reason"')
+            }
+            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && failedTestPhases.isEmpty()
             passed = stagedPassed
+            stagedHeadline = stagedPassed ?
+              'All staged phases passed' :
+              missingOutcomePhases || incompletePhases ? 'Staged execution incomplete' : 'Staged test failures remain'
             outcome = stagedPassed ?
               '✅ All staged phases passed.' :
-              '❌ A staged phase failed, was incomplete, or did not produce an outcome file.'
+              missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
+              incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
+              "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}."
             String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
-            countsBlock = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            String stagedSummary = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            countsBlock = stagedSummary
             normalizedSummary = ''
             trendBlock = ''
             List<String> failedDetailLinks = []
             [
               [name: 'service', label: 'service'],
               [name: 'ui', label: 'UI'],
-              [name: 'constrained-ui', label: 'reviewer UI']
+              [name: 'constrained-ui', label: 'reviewer UI'],
+              [name: 'specific', label: 'specific files']
             ].each { phase ->
               String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
               if (fileExists(phaseOutcome)) {
@@ -554,7 +573,7 @@ pipeline {
           }
 
           String stagedMsg = """\
-${passed ? "All staged phases passed" : "Staged failures remain"}
+${stagedHeadline}
 Outcome: ${outcome}
 
 <${env.BUILD_URL}|Open Jenkins build>
@@ -596,7 +615,7 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
         }
       }
       script {
-        if (params.TEST_SCRIPT == 'test:staged:full') {
+        if (params.TEST_SCRIPT.startsWith('test:staged:')) {
           try {
             sh 'npm run report:ci'
           } catch (e) {

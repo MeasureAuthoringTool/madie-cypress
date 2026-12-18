@@ -54,6 +54,10 @@ const runMetrics = {
   testsSkipped: 0,
   screenshots: 0,
   durationMs: 0,
+  startedAt: null,
+  endedAt: null,
+  specDurations: new Map(),
+  testResults: [],
   usedMochawesome: false,
   usedRunnerResultsFallback: false
 }
@@ -287,12 +291,16 @@ function buildSummary(specs) {
       missingSpecs: Array.from(runMetrics.missingSpecs).sort(),
       testsRegistered: runMetrics.testsRegistered,
       testsPassing: runMetrics.testsPassing,
-      testsFailing: runMetrics.testsFailing,
+      // Failure nodes are the reliable source here. Some merged report files
+      // have emitted an invalid aggregate failure count.
+      testsFailing: enrichedFailures.length,
       testsPending: runMetrics.testsPending,
       testsSkipped: runMetrics.testsSkipped,
       filteredOut: 0,
       screenshots: runMetrics.screenshots,
       durationMs: runMetrics.durationMs,
+      startedAt: runMetrics.startedAt,
+      endedAt: runMetrics.endedAt,
       source: runMetrics.usedMochawesome
         ? 'mochawesome'
         : runMetrics.usedRunnerResultsFallback
@@ -300,6 +308,9 @@ function buildSummary(specs) {
           : 'no report data'
     },
     targeting: rerunTargeting,
+    specDurations: Array.from(runMetrics.specDurations.values())
+      .sort((left, right) => right.durationMs - left.durationMs || left.file.localeCompare(right.file)),
+    testResults: runMetrics.testResults,
     failureTypes,
     topErrorSignatures: topCounts(errorSignatures),
     failures: enrichedFailures
@@ -386,6 +397,7 @@ function walkSuite(suite, specFile) {
   }
 
   for (const test of suite.tests || []) {
+    recordTestResult(specFile, test)
     if (isFailed(test)) {
       addFailure(specFile, test.fullTitle || test.title, test.err)
     }
@@ -399,6 +411,49 @@ function walkSuite(suite, specFile) {
     if (isFailed(hook)) {
       addFailure(specFile, hookTitle(hook), hook.err)
     }
+  }
+}
+
+function recordTestResult(specFile, test) {
+  if (!specFile || !test) {
+    return
+  }
+
+  runMetrics.testResults.push({
+    file: specFile,
+    title: test.fullTitle || test.title || 'Unknown test',
+    state: test.state || (isFailed(test) ? 'failed' : 'unknown'),
+    durationMs: Math.max(0, Number(test.duration) || 0),
+    error: isFailed(test) ? firstErrorLine(test.err) : ''
+  })
+}
+
+function recordSpecDuration(specFile, result) {
+  if (!specFile) {
+    return
+  }
+
+  const current = runMetrics.specDurations.get(specFile) || { file: specFile, durationMs: 0, testCount: 0 }
+  current.durationMs += Math.max(0, Number(result.duration) || 0)
+  current.testCount += countTests(result)
+  runMetrics.specDurations.set(specFile, current)
+}
+
+function countTests(suite) {
+  return (suite.tests || []).length + (suite.suites || []).reduce(
+    (count, childSuite) => count + countTests(childSuite),
+    0
+  )
+}
+
+function updateRunBounds(stats) {
+  const startedAt = Date.parse(stats && stats.start)
+  const endedAt = Date.parse(stats && stats.end)
+  if (!Number.isNaN(startedAt) && (!runMetrics.startedAt || startedAt < Date.parse(runMetrics.startedAt))) {
+    runMetrics.startedAt = new Date(startedAt).toISOString()
+  }
+  if (!Number.isNaN(endedAt) && (!runMetrics.endedAt || endedAt > Date.parse(runMetrics.endedAt))) {
+    runMetrics.endedAt = new Date(endedAt).toISOString()
   }
 }
 
@@ -429,6 +484,7 @@ function extractFromMochawesome() {
     runMetrics.testsSkipped += Number(report.stats && report.stats.skipped) || 0
     runMetrics.screenshots += Number(report.stats && report.stats.screenshots) || 0
     runMetrics.durationMs += Number(report.stats && report.stats.duration) || 0
+    updateRunBounds(report.stats)
 
     for (const result of report.results || []) {
       const specFile = result.fullFile || result.file
@@ -436,6 +492,7 @@ function extractFromMochawesome() {
 
       if (specFile) {
         runMetrics.executedSpecs.add(specFile)
+        recordSpecDuration(specFile, result)
       }
 
       for (const hook of result.beforeHooks || []) {
@@ -445,6 +502,7 @@ function extractFromMochawesome() {
       }
 
       for (const test of result.tests || []) {
+        recordTestResult(specFile, test)
         if (isFailed(test)) {
           addFailure(specFile, test.fullTitle || test.title, test.err)
         }

@@ -2,20 +2,59 @@
 
 /**
  * Runs a staged-CI manifest. This is deliberately independent of
- * Jenkins' legacy global rerun stage: each lane retains its own report and
- * failed-test retry list, and UI cannot begin until the service lane passes.
+ * Jenkins' legacy global rerun stage: each phase retains its own report and
+ * failed-test retry list. The full route runs service before UI; targeted
+ * routes may select only their requested phases.
  */
 
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
-const manifestName = process.argv[2] || 'pilot'
-const manifest = manifestName === 'full'
-  ? require('./staged-ci-full-manifest')
-  : require('./staged-ci-pilot-manifest')
-const { phases } = manifest
-
 const rootDir = path.resolve(__dirname, '..')
+const manifestName = process.argv[2] || 'full'
+const fullManifest = require('./staged-ci-full-manifest')
+
+function readSpecificManifest() {
+  const listFile = path.resolve(rootDir, process.env.STAGED_SPEC_LIST_FILE || 'test-files.txt')
+  if (!fs.existsSync(listFile)) {
+    throw new Error(`Staged specific run requires a spec list: ${listFile}`)
+  }
+
+  const specs = [...new Set(fs.readFileSync(listFile, 'utf8')
+    .split(/\r?\n/)
+    .map((spec) => spec.trim().replace(/\\/g, '/'))
+    .filter(Boolean)
+    .map((spec) => {
+      const resolved = path.resolve(rootDir, spec)
+      const relative = path.relative(rootDir, resolved).split(path.sep).join('/')
+      if (
+        !relative.startsWith('cypress/e2e/') ||
+        relative.startsWith('../') ||
+        path.isAbsolute(relative) ||
+        !relative.endsWith('.cy.ts') ||
+        !fs.existsSync(resolved) ||
+        !fs.statSync(resolved).isFile()
+      ) {
+        throw new Error(`Invalid staged specific spec: ${spec}`)
+      }
+      return relative
+    }))].sort()
+
+  if (!specs.length) {
+    throw new Error('Staged specific run requires at least one Cypress spec file.')
+  }
+
+  return { phases: [{ name: 'specific', tags: '', workers: 1, specs }], allSpecs: specs }
+}
+
+const manifest = manifestName === 'full'
+  ? fullManifest
+  : manifestName === 'ui'
+    ? { ...fullManifest, phases: fullManifest.phases.filter((phase) => phase.name !== 'service') }
+    : manifestName === 'specific'
+      ? readSpecificManifest()
+      : (() => { throw new Error(`Unknown staged CI manifest: ${manifestName}`) })()
+const { phases } = manifest
 const configFile = process.env.CYPRESS_STAGE_CONFIG || 'dev'
 const browser = process.env.CYPRESS_STAGE_BROWSER || 'chrome'
 const maxRetries = Number(process.env.CYPRESS_STAGE_RETRIES || 2)
@@ -106,10 +145,12 @@ function runInitial(phase) {
     archiveResults(phase.name, 'initial', false)
     return { status, hasReports: resultFilesExist() }
   }
-  const status = run(npx, [
+  const args = [
     'cypress', 'run', '--env', `configFile=${configFile}`, '--browser', browser,
-    '--spec', phase.specs.join(','), '--expose', `grepTags=${phase.tags},grepOmitFiltered=true`
-  ])
+    '--spec', phase.specs.join(',')
+  ]
+  if (phase.tags) args.push('--expose', `grepTags=${phase.tags},grepOmitFiltered=true`)
+  const status = run(npx, args)
   archiveResults(phase.name, 'initial', false)
   return { status, hasReports: resultFilesExist() }
 }
@@ -143,13 +184,11 @@ function writeStagedSummary(outcomes) {
   for (const outcome of outcomes) {
     const retryCount = Math.max(0, outcome.attempts.length - 1)
     const status = outcome.passed ? 'passed' : 'failed'
-    const counts = outcome.attempts.map((attempt) => {
-      if (!attempt.metrics) return `${attempt.name}: counts unavailable`
-      const { testsPassing, testsFailing, testsSkipped } = attempt.metrics
-      return `${attempt.name}: ${testsPassing} passed, ${testsFailing} failed, ${testsSkipped} skipped`
-    }).join('; ')
-    const retryNote = outcome.retryTwoSkipped ? `; retry 2 skipped (${outcome.retryTwoSkipped})` : ''
-    lines.push(`- ${outcome.name}: ${status}; ${counts}; ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}${retryNote}`)
+    const finalMetrics = outcome.finalMetrics || {}
+    const counts = `${finalMetrics.testsPassing || 0} passed, ${finalMetrics.testsFailing || 0} failed`
+    const retryNote = retryCount ? ` after ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}` : ''
+    const retryTwoNote = outcome.retryTwoSkipped ? '; retry 2 skipped (threshold not met)' : ''
+    lines.push(`- ${outcome.name}: ${status} — ${counts}${retryNote}${retryTwoNote}`)
   }
   if (manifest.heldOut?.length) {
     lines.push('', `Held out from this run: ${manifest.heldOut.length} reviewer/exclusive spec(s).`)
