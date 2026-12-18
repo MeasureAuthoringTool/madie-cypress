@@ -617,7 +617,9 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
       script {
         if (params.TEST_SCRIPT.startsWith('test:staged:')) {
           try {
-            sh 'npm run report:ci'
+            docker.image("${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest").inside('-u 0') {
+              sh 'npm run report:ci'
+            }
           } catch (e) {
             echo "CI report generation failed: ${e}"
           }
