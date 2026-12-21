@@ -62,7 +62,9 @@ describe('Error Message on Measure Export when the Measure does not have Descrip
         cy.get(Header.mainMadiePageButton).click()
         MeasuresPage.selectMeasure()
         cy.get('[data-testid="export-action-btn"]').should('be.visible').and('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption()
+        MeasuresPage.submitExport()
 
         cy.get('[data-testid="error-message"]').should('contain.text', 'Unable to Export measure.')
         cy.get('[data-testid="error-message"] > ul > :nth-child(1)').should(
@@ -108,7 +110,9 @@ describe('Error Message on Measure Export when the Measure has missing/invalid C
         MeasuresPage.waitForMeasureListRefresh('@measureListRefreshForExport')
         MeasuresPage.selectMeasure()
         cy.get('[data-testid="export-action-btn"]').should('be.visible').and('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption()
+        MeasuresPage.submitExport()
         cy.get('[data-testid="error-message"]').should('contain.text', 'Unable to Export measure.')
     })
 
@@ -149,7 +153,9 @@ describe('Error Message on Measure Export when the Measure does not have Populat
         cy.get(Header.measures).click()
         MeasuresPage.selectMeasure()
         cy.get('[data-testid="export-action-btn"]').should('be.visible').and('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption()
+        MeasuresPage.submitExport()
 
         cy.get('[data-testid="error-message"]').should('contain.text', 'Unable to Export measure.')
         cy.get('[data-testid="error-message"] > ul > :nth-child(1)').should(
@@ -215,7 +221,9 @@ describe('Error Message on Measure Export when the PC does not have Improvement 
         MeasuresPage.waitForMeasureListRefresh('@measureListRefreshForImprovementNotationExport')
         MeasuresPage.selectMeasure()
         cy.get('[data-testid="export-action-btn"]').should('be.visible').and('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption()
+        MeasuresPage.submitExport()
 
         cy.get('[class="error-message"]').should('contain.text', 'Unable to Export measure.')
         cy.get('[class="error-message"] > ul > :nth-child(1)').should(
@@ -250,8 +258,9 @@ describe('Error Message on Measure Export for Publish when measure was versioned
         cy.get(EditMeasurePage.editMeasureExportActionBtn).should('be.enabled')
         cy.get(EditMeasurePage.editMeasureExportActionBtn).click()
 
-        Utilities.waitForElementVisible(MeasuresPage.exportPublishingOption, 50000)
-        cy.get(MeasuresPage.exportPublishingOption).should('contain.text', 'Publishable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption(true)
+        MeasuresPage.submitExport()
 
         // verify error
         cy.get('.loading-title').should('contain.text', 'Your download could not be completed')

@@ -68,9 +68,48 @@ export class EditMeasurePage {
     public static readonly editPageVersionDraftMsg = '[data-testid="edit-measure-information-success-text"]'
     public static readonly humanReadablePopup = '#draggable-dialog-title'
     public static readonly humanReadableEcqmTitle = '.ecqm-title'
+    public static readonly humanReadableModal = '#view-hr-modal'
+    public static readonly humanReadableExecutableOption = '[data-testid="executable-export-option"]'
+    public static readonly humanReadablePublishableOption = '[data-testid="publishable-export-option"]'
+    public static readonly humanReadableExportButton = '[data-testid="human-readable-export-button"]'
     public static readonly measureLockedModalMessage = '[data-testid="measure-locked-modal-message"]'
     public static readonly measureLockedModalCloseButton = '[data-testid="measure-locked-modal-close-button"]'
     public static readonly measureLockedModalCloseIcon = '[data-testid="close-button"]'
+
+    public static assertHumanReadableExportOptions(): void {
+        cy.get(this.humanReadableModal).should('be.visible')
+        cy.get(this.humanReadableExecutableOption)
+            .should('contain.text', 'Executable Export')
+            .and(
+                'contain.text',
+                'An executable export bundles all measure and library resources necessary for an external system to execute the measure as intended'
+            )
+            .find('input[type="radio"]')
+            .should('not.be.checked')
+        cy.get(this.humanReadablePublishableOption)
+            .should('contain.text', 'Publishable Export')
+            .and(
+                'contain.text',
+                'A publishable export provides a clean export of the measure designed for publication and distribution'
+            )
+            .find('input[type="radio"]')
+            .should('not.be.checked')
+        cy.get(this.humanReadableExportButton).should('be.disabled').and('have.text', 'Export')
+    }
+
+    public static selectHumanReadableExportOption(exportForPublish = false): void {
+        const selectedOption = exportForPublish
+            ? this.humanReadablePublishableOption
+            : this.humanReadableExecutableOption
+        const deselectedOption = exportForPublish
+            ? this.humanReadableExecutableOption
+            : this.humanReadablePublishableOption
+
+        cy.get(selectedOption).should('be.visible').click()
+        cy.get(selectedOption).find('input[type="radio"]').should('be.checked')
+        cy.get(deselectedOption).find('input[type="radio"]').should('not.be.checked')
+        cy.get(this.humanReadableExportButton).should('be.enabled').and('have.text', 'Export')
+    }
 
     //Associate QDM and QI Core measures:
     public static readonly associateCmsIdDialog = '[data-testid="associate-cms-id-dialog-tbl"]'
@@ -475,17 +514,12 @@ export class EditMeasurePage {
                 cy.get(this.editMeasureExportActionBtn).should('be.visible')
                 cy.get(this.editMeasureExportActionBtn).should('be.enabled')
                 cy.get(this.editMeasureExportActionBtn).click()
+                cy.get(MeasuresPage.exportDialog).should('be.visible')
+                MeasuresPage.selectExportOption(exportForPublish)
+                const exportRequest = MeasuresPage.interceptExportRequest()
+                MeasuresPage.submitExport()
 
-                if (exportForPublish) {
-                    Utilities.waitForElementVisible(MeasuresPage.exportPublishingOption, 50000)
-                    cy.get(MeasuresPage.exportPublishingOption).should('contain.text', 'Publishable Export').click()
-                } else {
-                    Utilities.waitForElementVisible(MeasuresPage.exportNonPublishingOption, 50000)
-                    cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export').click()
-                }
-
-                cy.get(MeasuresPage.exportingDialog).should('exist').should('be.visible')
-                cy.get(MeasuresPage.exportingSpinner).should('exist').should('be.visible')
+                MeasuresPage.waitForExportRequest(exportRequest)
                 Utilities.waitForElementVisible(MeasuresPage.exportFinishedCheck, 125000)
                 cy.get(TestCasesPage.successMsg).should('contain.text', 'Measure exported successfully')
                 cy.get(TestCasesPage.QDMTcDiscardChangesButton).click()

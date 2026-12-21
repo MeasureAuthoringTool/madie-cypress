@@ -48,11 +48,40 @@ export class MeasuresPage {
     public static readonly selectAllMeasuresCheckbox = '[data-testid="checkbox-select-all-checkbox"]'
 
     //export
+    // View Human Readable retains the legacy export menu. Measure-list and edit-page
+    // exports use the modal selectors below.
+    public static readonly exportDialog = '[data-testid="export-measure-dialog"]'
+    public static readonly executableExportOption = '[data-testid="executable-export-option"]'
+    public static readonly publishableExportOption = '[data-testid="publishable-export-option"]'
     public static readonly exportNonPublishingOption = '[data-testid="executable-export-option"]'
     public static readonly exportPublishingOption = '[data-testid="publishable-export-option"]'
-    public static readonly exportingDialog = '[class="MuiBox-root css-1c2c0mn"]'
-    public static readonly exportingSpinner = '.spinner'
+    public static readonly exportCancelButton = '[data-testid="export-measure-cancel-button"]'
+    public static readonly exportSubmitButton = '[data-testid="export-measure-export-button"]'
     public static readonly exportFinishedCheck = '[data-testid="CheckCircleOutlineIcon"]'
+
+    public static interceptExportRequest(alias = 'measureExport'): `@${string}` {
+        cy.intercept('GET', '**/api/measures/*/exports?*').as(alias)
+        return `@${alias}` as `@${string}`
+    }
+
+    public static waitForExportRequest(alias: `@${string}` = '@measureExport', timeout = 125000): void {
+        cy.wait(alias, { timeout }).its('response.statusCode').should('be.oneOf', [200, 201])
+    }
+
+    public static openExportDialog(): void {
+        cy.get('[data-testid="export-action-btn"]').scrollIntoView().should('be.enabled').click()
+        cy.get(this.exportDialog).should('be.visible')
+    }
+
+    public static selectExportOption(exportForPublish = false): void {
+        cy.get(exportForPublish ? this.publishableExportOption : this.executableExportOption)
+            .should('be.visible')
+            .click()
+    }
+
+    public static submitExport(): void {
+        cy.get(this.exportSubmitButton).should('be.visible').and('be.enabled').click()
+    }
 
     //transfer
     public static readonly newOwnerTextbox = '[data-testid="harp-id-input"]'
@@ -608,25 +637,16 @@ export class MeasuresPage {
                 step('Select Export from Action Center')
                 const exportForPublish = options?.exportForPublish
                 const expectExportSuccess = options?.expectExportSuccess ?? true
-                cy.get('[data-testid="export-action-btn"]').scrollIntoView()
-                cy.get('[data-testid="export-action-btn"]').should('be.enabled')
-                cy.get('[data-testid="export-action-btn"]').click()
-
-                if (exportForPublish) {
-                    Utilities.waitForElementVisible(MeasuresPage.exportPublishingOption, 15000)
-                    cy.get(MeasuresPage.exportPublishingOption).should('contain.text', 'Publishable Export')
-                    cy.get(MeasuresPage.exportPublishingOption).click()
-                } else {
-                    Utilities.waitForElementVisible(MeasuresPage.exportNonPublishingOption, 15000)
-                    cy.get(MeasuresPage.exportNonPublishingOption).should('contain.text', 'Executable Export')
-                    cy.get(MeasuresPage.exportNonPublishingOption).click()
-                }
+                this.openExportDialog()
+                this.selectExportOption(exportForPublish)
+                const exportRequest = this.interceptExportRequest()
+                this.submitExport()
 
                 if (!expectExportSuccess) {
                     break
                 }
 
-                cy.get(MeasuresPage.exportingDialog).should('exist').should('be.visible')
+                this.waitForExportRequest(exportRequest, 60000)
                 Utilities.waitForElementVisible(MeasuresPage.exportFinishedCheck, 60000)
                 cy.get(TestCasesPage.successMsg).should('contain.text', 'Measure exported successfully')
                 cy.get(TestCasesPage.QDMTcDiscardChangesButton).click()

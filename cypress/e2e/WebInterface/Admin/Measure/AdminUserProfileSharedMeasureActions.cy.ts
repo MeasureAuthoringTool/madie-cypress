@@ -52,7 +52,7 @@ describe('Admin user profile Shared Measure actions', () => {
         Utilities.deleteMeasure()
     })
 
-    it('enables the single-measure actions and shows both export options', () => {
+    it('enables the single-measure actions and opens the FHIR export modal', () => {
         AdminUserProfilePage.assertEnabledAction(
             AdminUserProfilePage.exportButton,
             AdminUserProfilePage.exportTooltip,
@@ -75,10 +75,9 @@ describe('Admin user profile Shared Measure actions', () => {
         )
 
         cy.get(AdminUserProfilePage.exportButton).click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('be.visible').and('have.text', 'Executable Export')
-        cy.get(MeasuresPage.exportPublishingOption)
-            .should('be.visible')
-            .and('have.text', 'Publishable Export')
+        cy.get(MeasuresPage.exportDialog).should('be.visible').and('contain.text', 'Export Measure - FHIR')
+        cy.get(MeasuresPage.executableExportOption).find('input').should('be.checked')
+        cy.get(MeasuresPage.publishableExportOption).should('contain.text', 'Publishable Export')
     })
 
     it('opens Human Readable for a Shared Measure', () => {
@@ -92,15 +91,15 @@ describe('Admin user profile Shared Measure actions', () => {
     })
 
     ;[
-        { name: 'Executable Export', selector: MeasuresPage.exportNonPublishingOption },
-        { name: 'Publishable Export', selector: MeasuresPage.exportPublishingOption }
-    ].forEach(({ name, selector }) => {
+        { name: 'Executable Export', exportForPublish: false },
+        { name: 'Publishable Export', exportForPublish: true }
+    ].forEach(({ name, exportForPublish }) => {
         it(`exports a Shared Measure using ${name}`, () => {
             cy.intercept('GET', '**/api/measures/*/exports?*').as('measureExport')
             cy.get(AdminUserProfilePage.exportButton).should('be.enabled').click()
-            cy.get(selector).should('be.visible').click()
-            cy.get(MeasuresPage.exportingDialog).should('be.visible')
-            cy.wait('@measureExport', { timeout: 60000 }).its('response.statusCode').should('eq', 201)
+            MeasuresPage.selectExportOption(exportForPublish)
+            MeasuresPage.submitExport()
+            MeasuresPage.waitForExportRequest('@measureExport')
             cy.get(MeasuresPage.exportFinishedCheck, { timeout: 60000 }).should('be.visible')
             cy.get(TestCasesPage.successMsg).should('contain.text', 'Measure exported successfully')
 

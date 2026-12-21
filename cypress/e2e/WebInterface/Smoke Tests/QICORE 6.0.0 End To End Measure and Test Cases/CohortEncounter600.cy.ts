@@ -18,12 +18,12 @@ const testCase: TestCase = {
     title: 'cohortEnc',
     description: 'testing test cases',
     group: 'IPPass',
-    json: TestCaseJson.fromCMS529IPP,
+    json: TestCaseJson.fromCMS529IPP
 }
 const opts: CreateMeasureOptions = {
     measureCql: QiCore6Cql.cqlCMS529, // test measure based on CMS529FHIR
     mpStartDate: '2026-01-01',
-    mpEndDate: '2026-12-31',
+    mpEndDate: '2026-12-31'
 }
 
 describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
@@ -48,7 +48,7 @@ describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
         TestCasesPage.openTestCasesTabAndWaitForList()
-        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.waitForValidationComplete(testCase.title)
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -68,7 +68,7 @@ describe('Measure Creation and Testing: Cohort Episode Encounter', () => {
         cy.get(TestCasesPage.testCasePopulationList).should('be.visible')
 
         TestCasesPage.openTestCasesTabAndWaitForList()
-        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.waitForValidationComplete(testCase.title)
         TestCasesPage.clickEditforCreatedTestCase()
         TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.testCaseIPPExpected })
         cy.get(TestCasesPage.testCaseIPPExpected).should('have.value', '1')

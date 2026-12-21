@@ -148,6 +148,10 @@ export class AdminUserProfilePage {
         cy.get(this.newVersionNumberInput).should('be.visible').focus().blur()
     }
 
+    public static blurIntendedFinalVersionNumber(): void {
+        cy.get(this.intendedFinalVersionNumberInput).should('be.visible').focus().blur()
+    }
+
     public static enterNewVersionNumberAndBlur(version: string): void {
         cy.get(this.newVersionNumberInput).should('be.visible').clear().type(version).blur()
     }
@@ -222,7 +226,7 @@ export class AdminUserProfilePage {
         cy.get(this.newVersionNumberInput).should('have.value', '')
         cy.get(this.intendedFinalVersionNumberInput).should('have.value', '')
         cy.get(this.changeVersionCancelButton).should('be.visible')
-        cy.get(this.changeVersionSaveButton).should('be.visible')
+        cy.get(this.changeVersionSaveButton).should('be.visible').and('be.disabled')
     }
 
     private static assertVersionsScrollable(containerSelector: string, lastVersion: string): void {

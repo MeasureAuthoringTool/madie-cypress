@@ -84,13 +84,20 @@ describe('Admin user profile measure actions', () => {
         cy.get('[data-testid="measure-history-header"]').should('be.visible')
     })
 
-    it('shows both export options for one selected Owned Measure', () => {
+    it('opens the FHIR export modal with Executable Export selected by default', () => {
         cy.get(MeasuresPage.ownedMeasures).click()
         AdminUserProfilePage.selectMeasureByName(measureName)
 
         cy.get(AdminUserProfilePage.exportButton).should('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('be.visible').and('have.text', 'Executable Export')
-        cy.get(MeasuresPage.exportPublishingOption).should('be.visible').and('have.text', 'Publishable Export')
+        cy.get(MeasuresPage.exportDialog).should('be.visible').and('contain.text', 'Export Measure - FHIR')
+        cy.get(MeasuresPage.executableExportOption).find('input').should('be.checked')
+        cy.get(MeasuresPage.executableExportOption)
+            .should('contain.text', 'includes NPM libraries')
+            .and('contain.text', 'ELM JSON/XML data includes applicable info, warning or error messages')
+        MeasuresPage.selectExportOption(true)
+        cy.get(MeasuresPage.publishableExportOption)
+            .should('contain.text', 'excludes NPM libraries')
+            .and('contain.text', 'Only includes libraries from MADiE namespace. No libraries from npm are provided')
     })
 
     it('exports one selected Owned Measure and records the Admin attribution', () => {
@@ -98,8 +105,10 @@ describe('Admin user profile measure actions', () => {
         AdminUserProfilePage.selectMeasureByName(measureName)
 
         cy.get(AdminUserProfilePage.exportButton).should('be.enabled').click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('be.visible').click()
-        cy.get(MeasuresPage.exportingDialog).should('be.visible')
+        MeasuresPage.selectExportOption()
+        const exportRequest = MeasuresPage.interceptExportRequest()
+        MeasuresPage.submitExport()
+        MeasuresPage.waitForExportRequest(exportRequest, 60000)
         cy.get(MeasuresPage.exportFinishedCheck, { timeout: 60000 }).should('be.visible')
         cy.get(TestCasesPage.successMsg).should('contain.text', 'Measure exported successfully')
         cy.get(TestCasesPage.QDMTcDiscardChangesButton).click()
@@ -114,8 +123,10 @@ describe('Admin user profile measure actions', () => {
         AdminUserProfilePage.selectMeasureByName(measureName)
 
         cy.get(AdminUserProfilePage.exportButton).should('be.enabled').click()
-        cy.get(MeasuresPage.exportPublishingOption).should('be.visible').click()
-        cy.get(MeasuresPage.exportingDialog).should('be.visible')
+        MeasuresPage.selectExportOption(true)
+        const exportRequest = MeasuresPage.interceptExportRequest()
+        MeasuresPage.submitExport()
+        MeasuresPage.waitForExportRequest(exportRequest, 60000)
         cy.get(MeasuresPage.exportFinishedCheck, { timeout: 60000 }).should('be.visible')
         cy.get(TestCasesPage.successMsg).should('contain.text', 'Measure exported successfully')
     })
