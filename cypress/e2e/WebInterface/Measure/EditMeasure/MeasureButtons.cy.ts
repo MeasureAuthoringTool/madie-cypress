@@ -160,7 +160,7 @@ describe('Version and Draft QDM Measure on the Edit Measure page', { tags: '@ui'
         cy.get(EditMeasurePage.editMeasureVersionActionBtn).click()
         cy.get(MeasuresPage.measureVersionTypeDropdown).click()
         cy.get(MeasuresPage.measureVersionMajor).click()
-        cy.get(MeasuresPage.confirmMeasureVersionNumber).type('1.0.000')
+        cy.get(MeasuresPage.confirmMeasureVersionNumber).clear().type('1.0.000')
         cy.intercept('PUT', /\/api\/measures\/[^/?]+\/version(?:\?.*)?$/).as('versionedMeasure')
         cy.get(MeasuresPage.measureVersionContinueBtn).click()
         cy.wait('@versionedMeasure').its('response.statusCode').should('eq', 200)
@@ -652,6 +652,7 @@ describe('View measure Human Readable on the Edit Measure page', { tags: '@ui' }
 
         Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
+        EditMeasurePage.assertHumanReadableExportOptions()
     })
 
     it('View Human Readable for QiCore 4.1.1 measure', () => {
@@ -665,5 +666,6 @@ describe('View measure Human Readable on the Edit Measure page', { tags: '@ui' }
 
         Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
+        EditMeasurePage.assertHumanReadableExportOptions()
     })
 })

@@ -80,6 +80,56 @@ describe('Measure action center accessibility', { tags: ['@reviewer', '@accessib
 
 })
 
+describe('Measure export dialog accessibility', () => {
+    let measureName = ''
+
+    beforeEach('Create and select an exportable measure', () => {
+        const suffix = `${Date.now()}${Cypress._.random(1000, 9999)}`
+        measureName = `MAT10571Export${suffix}`
+        CreateMeasurePage.CreateQICoreMeasureAPI(measureName, `${measureName}Library`, MeasureCQL.CQL_For_Cohort)
+        MeasureGroupPage.CreateCohortMeasureGroupAPI()
+        OktaLogin.SessionLogin()
+        return openMeasureList().then(() => {
+            MeasureActionCenter.searchAndSelectMeasure(measureName)
+            return Accessibility.injectAxe()
+        })
+    })
+
+    afterEach('Delete the scenario-owned measure', () => {
+        return Utilities.deleteMeasure()
+    })
+
+    it('opens an accessible dialog with Executable Export selected and returns focus on Escape', () => {
+        cy.get('[data-testid="export-action-btn"]').should('be.enabled').click()
+        cy.get(MeasuresPage.exportDialog)
+            .should('contain.text', 'Export Measure - FHIR')
+            .find('[role="dialog"]')
+            .should('have.attr', 'role', 'dialog')
+        cy.get('[role="menu"]').should('not.exist')
+        cy.get(MeasuresPage.executableExportOption).find('input').should('be.checked')
+        cy.get(MeasuresPage.publishableExportOption).find('input').should('not.be.checked')
+        Accessibility.check(MeasuresPage.exportDialog, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }
+        })
+
+        cy.realPress('Escape')
+        cy.get(MeasuresPage.exportDialog).should('not.exist')
+        cy.get('[data-testid="export-action-btn"]').should('have.focus')
+    })
+
+    it('cancels without requesting an export', () => {
+        let exportRequests = 0
+        cy.intercept('GET', '**/api/measures/*/exports?*', () => {
+            exportRequests += 1
+        }).as('measureExport')
+
+        cy.get('[data-testid="export-action-btn"]').should('be.enabled').click()
+        cy.get(MeasuresPage.exportCancelButton).should('be.visible').click()
+        cy.get(MeasuresPage.exportDialog).should('not.exist')
+        cy.then(() => expect(exportRequests, 'export requests after Cancel').to.eq(0))
+    })
+})
+
 // MAT-10344: Re-enable in the TEST suite when Reviewer is available in the release target.
 describe.skip('Reviewer measure action-center accessibility', { tags: '@accessibility' }, () => {
     beforeEach('Open All Reviews as the reviewer-role user', () => {

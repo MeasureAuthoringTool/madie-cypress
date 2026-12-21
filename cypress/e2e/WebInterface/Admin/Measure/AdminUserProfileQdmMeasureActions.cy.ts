@@ -36,7 +36,7 @@ describe('Admin user profile QDM Measure actions', { tags: ['@ui', '@admin'] }, 
         Utilities.deleteMeasure()
     })
 
-    it('enables QDM single-measure actions and shows both export options', () => {
+    it('enables QDM single-measure actions and opens the QDM export modal', () => {
         AdminUserProfilePage.assertEnabledAction(
             AdminUserProfilePage.exportButton,
             AdminUserProfilePage.exportTooltip,
@@ -54,10 +54,16 @@ describe('Admin user profile QDM Measure actions', { tags: ['@ui', '@admin'] }, 
         )
 
         cy.get(AdminUserProfilePage.exportButton).click()
-        cy.get(MeasuresPage.exportNonPublishingOption).should('be.visible').and('have.text', 'Executable Export')
-        cy.get(MeasuresPage.exportPublishingOption)
-            .should('be.visible')
-            .and('have.text', 'Publishable Export')
+        cy.get(MeasuresPage.exportDialog).should('be.visible').and('contain.text', 'Export Measure')
+            .and('not.contain.text', 'Export Measure - FHIR')
+        cy.get(MeasuresPage.executableExportOption).find('input').should('be.checked')
+        cy.get(MeasuresPage.executableExportOption)
+            .should('contain.text', 'HQMF XML file')
+            .and('contain.text', 'Includes error, warning, and info messages, if applicable')
+        MeasuresPage.selectExportOption(true)
+        cy.get(MeasuresPage.publishableExportOption)
+            .should('contain.text', 'Publishable Export')
+            .and('contain.text', 'Only includes error messages, if applicable')
     })
 
     it('opens Human Readable for a QDM Measure', () => {

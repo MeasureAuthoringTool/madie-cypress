@@ -16,12 +16,12 @@ const testCase: TestCase = {
     title: 'ratioEnc with MOs',
     description: 'testing test cases',
     group: 'IPPass',
-    json: TestCaseJson.fromCMS1017NumPass,
+    json: TestCaseJson.fromCMS1017NumPass
 }
 const opts: CreateMeasureOptions = {
     measureCql: QiCore6Cql.ratioEncounterWithMOs,
     mpStartDate: '2026-01-01',
-    mpEndDate: '2026-12-31',
+    mpEndDate: '2026-12-31'
 }
 
 // covers both RatioEpisodeSingleIPNoMO and RatioEpisodeTwoIPsWithMOs
@@ -34,7 +34,7 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', { tag
             'Initial Population',
             'Numerator',
             'Denominator',
-            'Encounter',
+            'Encounter'
         )
         TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
@@ -76,7 +76,7 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', { tag
         Utilities.waitForElementDisabled(MeasureGroupPage.saveMeasureGroupDetails, 30000)
 
         TestCasesPage.openTestCasesTabAndWaitForList()
-        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.waitForValidationComplete(testCase.title)
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -89,7 +89,7 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', { tag
             { selector: TestCasesPage.testCaseNUMERExpected, value: '1' },
             { selector: TestCasesPage.testCaseNUMEXExpected, value: '1' },
             // Population updates rerender the Initial Population controlled input; enter it last.
-            { selector: TestCasesPage.testCaseIPPExpected, value: '1' },
+            { selector: TestCasesPage.testCaseIPPExpected, value: '1' }
         ]
         TestCasesPage.clearExpectedActualValues(expectedValues)
         TestCasesPage.typeExpectedActualValues(expectedValues)
