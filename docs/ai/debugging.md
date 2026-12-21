@@ -47,6 +47,8 @@ terminating the process group so the console log retains the stuck process and l
 
 For a grouped TEST CI run, choose Jenkins `TEST_SCRIPT=test:specific:files:parallel:headless` and put one spec path per line in `MANUAL_SPEC_LIST`. This uses the existing three-worker spec-list runner without headed Chrome. Keep service specs in a separate run when terminology or other shared endpoints are under load.
 
+For the same grouped run against DEV, choose `TEST_SCRIPT=dev:specific:files:parallel:headless`. It uses the same newline-separated `MANUAL_SPEC_LIST` and three-worker runner with the DEV configuration.
+
 For timeouts, check:
 
 1. Is the selector correct?

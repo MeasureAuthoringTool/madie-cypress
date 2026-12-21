@@ -40,6 +40,7 @@
         "test:staged:specific": "node scripts/run-staged-ci.js specific",
         "dev:specific:file": "NO_COLOR=1 env -u ELECTRON_RUN_AS_NODE cypress run --env configFile=dev --spec \"$SPEC\" --browser chrome",
         "dev:specific:files:parallel": "node scripts/run-spec-list.js dev cy:run:dev:headed",
+        "dev:specific:files:parallel:headless": "node scripts/run-spec-list.js dev cy:run:dev",
         "compile": "tsc --noEmit",
         "typecheck:touched": "node scripts/typecheck-touched.js",
         "check:cypress-version": "npm outdated cypress",

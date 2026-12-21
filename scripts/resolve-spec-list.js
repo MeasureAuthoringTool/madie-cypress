@@ -44,7 +44,7 @@ if (!scriptCommand) {
   process.exit(0)
 }
 
-if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specific:files:parallel:headless' || scriptName === 'dev:specific:files:parallel' || scriptName === 'test:staged:specific') {
+if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specific:files:parallel:headless' || scriptName === 'dev:specific:files:parallel' || scriptName === 'dev:specific:files:parallel:headless' || scriptName === 'test:staged:specific') {
   writeSpecs(readSpecListFile(path.join(rootDir, 'test-files.txt')))
   process.exit(0)
 }

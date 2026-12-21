@@ -11,7 +11,7 @@ pipeline {
       choices: [
         'cy:parallel:test','cy:parallel:test:ui:smoketests','cy:parallel:test:ui:smoketests:headless','cy:parallel:dev:ui:smoketests',
         'cy:parallel:test:ui:508','cy:parallel:test:ui:508:headless','cy:parallel:dev:ui:508','cy:parallel:dev:ui:508:headless',
-        'cy:parallel:test:all:tests','test:specific:files:parallel','test:specific:files:parallel:headless','dev:all:ui:tests','dev:all:tests',
+        'cy:parallel:test:all:tests','test:specific:files:parallel','test:specific:files:parallel:headless','dev:specific:files:parallel','dev:specific:files:parallel:headless','dev:all:ui:tests','dev:all:tests',
         'dev:ui:smoketests','dev:ui:508','dev:ui:508:headed','dev:ui:cqllibrary:cqlEditor','dev:ui:cqllibrary','dev:ui:measure:cqlEditor',
         'dev:measure:editMeasure:ui:tests','dev:ui:testCases:testCasePopulationValues',
         'dev:ui:cqllibrary:versionAndDraft','dev:all:services:tests','dev:services:measureService:tests',
@@ -36,7 +36,7 @@ pipeline {
     text(
       name: 'MANUAL_SPEC_LIST',
       defaultValue: '',
-      description: 'Optional newline-separated Cypress spec files. Required for test:staged:specific; also used by the legacy test:specific:files selections.'
+      description: 'Optional newline-separated Cypress spec files. Required for test:staged:specific; also used by the test: and dev:specific:files selections.'
     )
     choice(name: 'BUILD_CONTAINER', description: 'Rebuild Cypress Container? build:container-only always rebuilds it.', choices: ['no','yes'])
   }
