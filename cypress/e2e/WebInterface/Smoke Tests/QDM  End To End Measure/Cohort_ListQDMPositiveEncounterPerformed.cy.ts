@@ -38,7 +38,7 @@ describe('Measure Creation: Cohort ListQDMPositiveEncounterPerformed', { tags: '
         return Utilities.deleteMeasure()
     })
 
-    it.only('End to End Cohort ListQDMPositiveEncounterPerformed', () => {
+    it('End to End Cohort ListQDMPositiveEncounterPerformed', () => {
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
 
