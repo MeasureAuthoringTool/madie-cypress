@@ -881,11 +881,50 @@ export class TestCasesPage {
       .then(() => undefined)
   }
 
-  public static waitForValidationComplete(
-    attempt = 0,
-    maxAttempts = 24,
+  public static waitForValidationComplete(testCaseTitle?: string, maxAttempts = 24): Cypress.Chainable<null> {
+    if (testCaseTitle) {
+      cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseValidationList')
+    }
+
+    return this.waitForValidationCompleteAttempt(testCaseTitle, 0, maxAttempts)
+  }
+
+  private static waitForValidationCompleteAttempt(
+    testCaseTitle: string | undefined,
+    attempt: number,
+    maxAttempts: number,
   ): Cypress.Chainable<null> {
-    return cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
+    const refreshValidationList: Cypress.Chainable<null> = testCaseTitle
+      ? cy.reload()
+        .wait('@testCaseValidationList', { timeout: 60000 })
+        .then(({ response }) => {
+          expect(response?.statusCode, 'test-case validation list response').to.eq(200)
+
+          const testCases = Array.isArray(response?.body) ? response.body : response?.body?.testCases
+          const testCase = testCases?.find((item: { title?: string }) => item.title === testCaseTitle)
+          expect(testCase, `test case "${testCaseTitle}" in validation response`).to.exist
+
+          const outcome = testCase?.hapiOperationOutcome
+          if (outcome?.successful === false || (outcome?.code ?? 0) >= 400) {
+            const diagnostics = outcome.outcomeResponse?.issue
+              ?.map((issue: { diagnostics?: string }) => issue.diagnostics)
+              .filter(Boolean)
+              .join(' | ')
+            const details = [
+              `validationStatus: ${testCase.validationStatus ?? 'unknown'}`,
+              `hapiOperationOutcome.code: ${outcome.code ?? 'unknown'}`,
+              `message: ${outcome.message ?? 'unknown'}`,
+              `validationTaskId: ${testCase.validationTaskId ?? 'unknown'}`,
+              diagnostics ? `diagnostics: ${diagnostics}` : undefined,
+            ].filter(Boolean).join('\n')
+
+            throw new Error(`Test-case JSON validation failed for "${testCaseTitle}":\n${details}`)
+          }
+        })
+        .then(() => null)
+      : cy.wrap(null, { log: false })
+
+    return refreshValidationList.then(() => cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
       .invoke('text')
       .then((validationText) => {
         if (validationText.includes('100%')) {
@@ -901,10 +940,10 @@ export class TestCasesPage {
         // Validation is asynchronous after a measure-group update. Refresh the
         // list so each poll observes a new server response rather than stale UI.
         // quality-audit-ignore fixed waits - intentional polling interval between server-backed validation refreshes
-        return cy.wait(5000).reload()
-          .then(() => this.waitForValidationComplete(attempt + 1, maxAttempts))
+        return cy.wait(5000)
+          .then(() => this.waitForValidationCompleteAttempt(testCaseTitle, attempt + 1, maxAttempts))
           .then(() => null)
-      })
+      }))
   }
 
   public static executeTestCasesAndWaitForCompletion(): void {

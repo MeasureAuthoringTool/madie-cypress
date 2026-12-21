@@ -39,6 +39,7 @@ describe('View Human Readable for Qi Core Measure', () => {
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
         cy.get(':nth-child(2) > .content-container').should('contain.text', measureQICore)
         cy.get(':nth-child(4) > .content-container').should('contain.text', 'eCQMTitle4QICore')
+        EditMeasurePage.assertHumanReadableExportOptions()
     })
 
     it('View Human Readable for QiCore 4.1.1 Measure on All Measures page', () => {
@@ -63,8 +64,8 @@ describe('View Human Readable for Qi Core Measure', () => {
         Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
 
-        cy.get('[data-testid="human-readable-export-button"]').scrollIntoView().click()
-        cy.get(MeasuresPage.exportPublishingOption).click()
+        EditMeasurePage.selectHumanReadableExportOption(true)
+        cy.get(EditMeasurePage.humanReadableExportButton).scrollIntoView().click().should('be.disabled')
 
         cy.contains('Success').should('be.visible')
         cy.get(MeasuresPage.exportFinishedCheck).should('be.visible')

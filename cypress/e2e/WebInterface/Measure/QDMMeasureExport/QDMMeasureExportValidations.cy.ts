@@ -236,8 +236,9 @@ describe('Error Message on Measure Export for Publish when measure was versioned
         cy.get(EditMeasurePage.editMeasureExportActionBtn).should('be.enabled')
         cy.get(EditMeasurePage.editMeasureExportActionBtn).click()
 
-        Utilities.waitForElementVisible(MeasuresPage.exportPublishingOption, 50000)
-        cy.get(MeasuresPage.exportPublishingOption).should('contain.text', 'Publishable Export').click()
+        cy.get(MeasuresPage.exportDialog).should('be.visible')
+        MeasuresPage.selectExportOption(true)
+        MeasuresPage.submitExport()
 
         // verify error
         cy.get('.loading-title').should('contain.text', 'Your download could not be completed')

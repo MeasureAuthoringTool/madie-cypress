@@ -59,7 +59,9 @@ describe('Successful QDM Measure Export', () => {
 
         MeasuresPage.actionCenter('edit')
 
+        cy.intercept('PUT', '/api/measures/searches?*').as('reloadMeasuresForExport')
         cy.get(Header.mainMadiePageButton).click()
+        MeasuresPage.waitForMeasureListRefresh('@reloadMeasuresForExport')
 
         MeasuresPage.actionCenter('export')
         cy.verifyDownload('eCQMTitle4QDM-v0.0.000-QDM.zip', { timeout: 5500 })

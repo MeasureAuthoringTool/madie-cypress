@@ -373,6 +373,12 @@ define "Numerator":
             AdminUserProfilePage.assertNewVersionValidationError('New Draft Version # must be in the format #.#.###')
         })
 
+        it('shows a required error and disables Save when Intended Final Version # loses focus empty', () => {
+            openEligibleMeasureDialog()
+            AdminUserProfilePage.blurIntendedFinalVersionNumber()
+            AdminUserProfilePage.assertIntendedFinalVersionValidationError('Intended Final Version # is required.')
+        })
+
         it('shows a lower-version error and disables Save for the current Measure version', () => {
             openEligibleMeasureDialog()
             AdminUserProfilePage.enterNewVersionNumberAndBlur('1.0.000')

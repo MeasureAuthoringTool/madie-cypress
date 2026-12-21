@@ -57,6 +57,7 @@ describe('View Human Readable for QDM Measure', () => {
         Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
         cy.get(EditMeasurePage.humanReadableEcqmTitle).should('contain.text', measureQDM)
+        EditMeasurePage.assertHumanReadableExportOptions()
     })
 
     it('View Human Readable for QDM 5.6 Measure on All Measures page', () => {
@@ -69,14 +70,34 @@ describe('View Human Readable for QDM Measure', () => {
         cy.get(EditMeasurePage.humanReadableEcqmTitle).should('contain.text', measureQDM)
     })
 
-    it('Export measure from HR modal', () => {
+    it('selects one Human Readable export option at a time', () => {
+        MeasuresPage.actionCenter('viewhr')
+
+        Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
+        EditMeasurePage.assertHumanReadableExportOptions()
+        EditMeasurePage.selectHumanReadableExportOption()
+        EditMeasurePage.selectHumanReadableExportOption(true)
+    })
+
+    it('exports a publishable Human Readable export', () => {
         MeasuresPage.actionCenter('viewhr')
 
         Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
         cy.get(EditMeasurePage.humanReadablePopup).should('contain.text', 'Human Readable')
 
-        cy.get('[data-testid="human-readable-export-button"]').scrollIntoView().click()
-        cy.get(MeasuresPage.exportPublishingOption).click()
+        EditMeasurePage.selectHumanReadableExportOption(true)
+        cy.get(EditMeasurePage.humanReadableExportButton).scrollIntoView().click().should('be.disabled')
+
+        cy.contains('Success').should('be.visible')
+        cy.get(MeasuresPage.exportFinishedCheck).should('be.visible')
+    })
+
+    it('exports an executable Human Readable export', () => {
+        MeasuresPage.actionCenter('viewhr')
+
+        Utilities.waitForElementVisible(EditMeasurePage.humanReadablePopup, 60000)
+        EditMeasurePage.selectHumanReadableExportOption()
+        cy.get(EditMeasurePage.humanReadableExportButton).scrollIntoView().click().should('be.disabled')
 
         cy.contains('Success').should('be.visible')
         cy.get(MeasuresPage.exportFinishedCheck).should('be.visible')
