@@ -1,5 +1,5 @@
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { MadieObject, PermissionActions, Utilities } from '../../../../Shared/Utilities'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { LandingPage } from '../../../../Shared/LandingPage'
@@ -51,7 +51,7 @@ describe('Measure Sharing', { tags: '@ui' }, () => {
     })
 
     afterEach('Log out and Clean up', () => {
-        return Utilities.deleteMeasure()
+        return Utilities.releaseAllLocksForCleanup(MadieObject.Measure, true).then(() => Utilities.deleteMeasure())
     })
 
     it('Verify shared Measure is viewable under Shared Measure tab', () => {
@@ -220,13 +220,22 @@ describe('Measure Sharing - Multiple instances', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     let newMeasureName = measureName + randValue
     let newCqlLibraryName = cqlLibraryName + randValue
+    let hasVersionedMeasure = false
+    let hasDraftMeasure = false
+    const versionedMeasureCql = MeasureCQL.CQL_For_Cohort_Six
 
     beforeEach('Create Measure and Set Access Token', () => {
         harpUserALT = OktaLogin.getUser(true)
+        hasVersionedMeasure = false
+        hasDraftMeasure = false
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, measureCQL)
-        TestData.saveMeasureCql(`${measureCQL}\n`).then(TestData.expectSavedMeasureCql)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'ipp')
+        CreateMeasurePage.CreateMeasureAPI(newMeasureName, newCqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: versionedMeasureCql,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean'
+        })
+        TestData.saveMeasureCql(`${versionedMeasureCql}\n`).then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne')
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
 
@@ -261,7 +270,14 @@ describe('Measure Sharing - Multiple instances', { tags: '@ui' }, () => {
     })
 
     afterEach('Log out and Clean up', () => {
-        return Utilities.deleteMeasure()
+        return Utilities.releaseAllLocksForCleanup(MadieObject.Measure, true).then(() => {
+            if (hasVersionedMeasure) {
+                const deleteDraft = hasDraftMeasure ? Utilities.deleteMeasure() : cy.then(() => undefined)
+                return deleteDraft.then(() => Utilities.deleteVersionedMeasure(undefined, undefined, false, false, 1))
+            }
+
+            return Utilities.deleteMeasure()
+        })
     })
 
     it('Verify all instances in the Measure set (Version and Draft) are shared to the user', () => {
@@ -277,7 +293,10 @@ describe('Measure Sharing - Multiple instances', { tags: '@ui' }, () => {
         cy.get(MeasuresPage.measureVersionContinueBtn).click()
         cy.get('.toast').should('contain.text', 'New version of measure is Successfully created')
         MeasuresPage.validateVersionNumber(versionNumber)
-        cy.log('Version Created Successfully')
+        TestData.readMeasureId().then((measureId) => {
+            hasVersionedMeasure = true
+            return TestData.writeFixture('measureId1', measureId)
+        })
 
         //Draft the Versioned Measure
         MeasuresPage.selectMeasure()
@@ -291,7 +310,8 @@ describe('Measure Sharing - Multiple instances', { tags: '@ui' }, () => {
             })
         cy.get(MeasuresPage.createDraftContinueBtn).click()
         cy.wait('@draft', { timeout: 60000 }).then((request) => {
-            cy.writeFile(filePath, request?.response?.body.id)
+            hasDraftMeasure = true
+            return cy.writeFile(filePath, request?.response?.body.id)
         })
         cy.get('.toast').should('contain.text', 'New draft created successfully.')
         cy.log('Draft Created Successfully')
@@ -320,7 +340,7 @@ describe('Delete Test Case with Shared user', { tags: '@ui' }, () => {
     })
 
     afterEach('Log out and Clean up', () => {
-        return Utilities.deleteMeasure()
+        return Utilities.releaseAllLocksForCleanup(MadieObject.Measure, true).then(() => Utilities.deleteMeasure())
     })
 
     it('Verify Test Case can be deleted by the shared user', () => {

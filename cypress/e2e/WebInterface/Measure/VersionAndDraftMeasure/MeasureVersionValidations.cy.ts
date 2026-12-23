@@ -262,7 +262,7 @@ describe('Create Test case for Qi Core Versioned Measure', { tags: '@ui' }, () =
             expect(request.body.json, 'saved test-case JSON').to.be.a('string').and.not.be.empty
             expect(JSON.parse(request.body.json).resourceType, 'saved test-case resource').to.eq('Bundle')
         })
-        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.waitForValidationComplete(testCaseTitle)
 
         //Clone Test case
         TestCasesPage.checkTestCaseByTitle(testCaseTitle)

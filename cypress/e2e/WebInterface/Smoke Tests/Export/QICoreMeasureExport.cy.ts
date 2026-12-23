@@ -45,6 +45,12 @@ const assertAbsentCopyrightAndDisclaimer = (bodyText: string) => {
     )
 }
 
+const assertDefinitionAndGuidanceContent = (bodyText: string) => {
+    expect(bodyText).to.match(
+        /Definition \(Term\)\t\s*ThisIsTheDefinitionTermValue:\s*ThisIsTheDefinitionDefValue\s*Guidance \(Usage\)\t\s*this is a meta guidance \(usage\) value -- for the 'Clinical Usage' field/
+    )
+}
+
 const assertMeasureGroupHumanReadableContent = (bodyText: string, cqlLibraryName: string) => {
     expect(bodyText).to.match(
         /Measure Rate \(Group\) \(ID: [0-9a-f-]+\)\nSummary\t\n\ntest gD\n\n\nBasis\tEncounter\nScoring\tProportion\nScoring Unit\tml milliLiters\nImprovement Notation\tIncreased score indicates improvement\nType\tOutcome\nRate Aggregation\t\n\ntest rA/
@@ -263,10 +269,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, be
                     'TESTING\n\n\t\n\n\t\n\nThis is another test\n\n\nPurpose\t\n\nthis is a meta purpose value'
             )
             assertAbsentCopyrightAndDisclaimer(bodyText)
-            expect(bodyText).to.include(
-                'Definition (Term)\tThisIsTheDefinitionTermValue:\n\nThisIsTheDefinitionDefValue\n\n\n' +
-                    "Guidance (Usage)\t\n\nthis is a meta guidance (usage) value -- for the 'Clinical Usage' field"
-            )
+            assertDefinitionAndGuidanceContent(bodyText)
 
             //measure group meta data
             cy.log('made it to Measure Group (Rate)')
@@ -472,12 +475,11 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, af
         //version measure
         MeasuresPage.actionCenter('version')
         selectMajorVersionType()
-        cy.get(MeasuresPage.confirmMeasureVersionNumber).type('1.0.000')
+        cy.get(MeasuresPage.confirmMeasureVersionNumber).clear().type('1.0.000').should('have.value', '1.0.000')
 
         cy.get('#draggable-dialog-title').click()
 
-        cy.get(MeasuresPage.measureVersionContinueBtn).should('exist')
-        cy.get(MeasuresPage.measureVersionContinueBtn).should('be.visible')
+        cy.get(MeasuresPage.measureVersionContinueBtn).should('be.visible').and('be.enabled')
         cy.get(MeasuresPage.measureVersionContinueBtn).click()
 
         cy.get('.toast').should('contain.text', 'New version of measure is Successfully created')
@@ -518,10 +520,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, af
                     'TESTING\n\n\t\n\n\t\n\nThis is another test\n\n\nPurpose\t\n\nthis is a meta purpose value'
             )
             assertAbsentCopyrightAndDisclaimer(bodyText)
-            expect(bodyText).to.include(
-                'Definition (Term)\tThisIsTheDefinitionTermValue:\n\nThisIsTheDefinitionDefValue\n\n\n' +
-                    "Guidance (Usage)\t\n\nthis is a meta guidance (usage) value -- for the 'Clinical Usage' field"
-            )
+            assertDefinitionAndGuidanceContent(bodyText)
 
             //measure group meta data
             cy.log('made it to Measure Group (Rate)')

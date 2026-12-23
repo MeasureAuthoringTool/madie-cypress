@@ -78,11 +78,11 @@ describe('Validations around code system in Measure CQL', { tags: '@ui' }, () =>
         //Validate message on page
         expectSaveMessage(
             'CQL updated successfully but the following issues were found',
-            'VSAC: 0:94 | Unable to find a code system version'
+            'MADiE does not support the code system, "ActPriority"'
         )
 
         //Validate error(s) in CQL Editor window
-        expectEditorErrorAfterTabSwitch("VSAC: 0:94 | Unable to find a code system version")
+        expectEditorErrorAfterTabSwitch('MADiE does not support the code system, "ActPriority"')
     })
 
     it('Verify proper error(s) appear in CQL Editor, when a user includes version and there is no vsac version', () => {

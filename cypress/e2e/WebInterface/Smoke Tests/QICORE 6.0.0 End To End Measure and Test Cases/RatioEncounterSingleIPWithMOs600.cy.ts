@@ -42,9 +42,9 @@ describe('Measure Creation and Testing: Ratio Encounter Single IP w/ MOs', { tag
         return OktaLogin.SessionLogin()
     })
 
-    after('Clean up', () => {
-        return Utilities.deleteMeasure()
-    })
+    // after('Clean up', () => {
+    //     return Utilities.deleteMeasure()
+    // })
 
     it('End to End - Numerator Pass Result', () => {
         //Click on Edit Button

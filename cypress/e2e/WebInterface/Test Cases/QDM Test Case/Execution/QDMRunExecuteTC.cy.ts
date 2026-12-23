@@ -20,24 +20,28 @@ const measureCQL = MeasureCQL.QDMCQL4MAT5645
 const measureData: CreateMeasureOptions = {}
 
 const completeQDMExecutionSetup = () => {
-    TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
-    OktaLogin.Login()
-    MeasuresPage.actionCenter('edit')
+    return TestData.saveMeasureCql(measureCQL)
+        .then(TestData.expectSavedMeasureCql)
+        .then(() => {
+            return OktaLogin.Login().then(() => {
+                MeasuresPage.actionCenter('edit')
 
-    cy.get(EditMeasurePage.measureGroupsTab).should('be.visible').click()
-    cy.get(MeasureGroupPage.leftPanelSupplementalDataTab).click()
-    cy.get(MeasureGroupPage.supplementalDataDefinitionSelect).click()
-    cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Ethnicity').click()
-    cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Payer').click()
-    cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Race').click()
-    cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).scrollIntoView().contains('SDE Sex').click()
-    cy.get(MeasureGroupPage.saveSupplementalDataElements).should('be.visible').and('be.enabled').click()
-    cy.get(EditMeasurePage.successMessage).should(
-        'contain.text',
-        'Measure Supplemental Data have been Saved Successfully'
-    )
-    Utilities.waitForElementToNotExist(EditMeasurePage.successMessage, 50000)
-    Utilities.waitForElementDisabled(MeasureGroupPage.saveSupplementalDataElements, 60000)
+                cy.get(EditMeasurePage.measureGroupsTab).should('be.visible').click()
+                cy.get(MeasureGroupPage.leftPanelSupplementalDataTab).click()
+                cy.get(MeasureGroupPage.supplementalDataDefinitionSelect).click()
+                cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Ethnicity').click()
+                cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Payer').click()
+                cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).contains('SDE Race').click()
+                cy.get(MeasureGroupPage.supplementalDataDefinitionDropdown).scrollIntoView().contains('SDE Sex').click()
+                cy.get(MeasureGroupPage.saveSupplementalDataElements).should('be.visible').and('be.enabled').click()
+                cy.get(EditMeasurePage.successMessage).should(
+                    'contain.text',
+                    'Measure Supplemental Data have been Saved Successfully'
+                )
+                Utilities.waitForElementToNotExist(EditMeasurePage.successMessage, 50000)
+                return Utilities.waitForElementDisabled(MeasureGroupPage.saveSupplementalDataElements, 60000)
+            })
+        })
 }
 
 describe('Run / Execute Test case and verify passing percentage and coverage', { tags: '@ui' }, () => {
@@ -56,7 +60,7 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Run / Execute single passing Test Case', () => {
@@ -91,9 +95,8 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
         Utilities.waitForElementDisabled(TestCasesPage.editTestCaseSaveButton, 60000)
 
         TestCasesPage.openTestCasesTab(TestCasesPage.executeTestCaseButton)
-        cy.get(TestCasesPage.executeTestCaseButton).should('be.enabled')
-        cy.get(TestCasesPage.executeTestCaseButton).click()
-        cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
+        cy.get(TestCasesPage.executeTestCaseButton).should('be.enabled').click()
+        TestCasesPage.assertTestCaseStatus(testCaseTitle, 'Pass')
 
         //verify Passing Tab's text
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('exist')
@@ -160,8 +163,8 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
         //Click on Execute Test Case button on Edit Test Case page
         TestCasesPage.openTestCasesTab(TestCasesPage.executeTestCaseButton)
         cy.get(TestCasesPage.executeTestCaseButton).should('be.visible').and('be.enabled').click()
-        cy.get(TestCasesPage.testCaseStatus).eq(0).should('contain.text', 'Pass')
-        cy.get(TestCasesPage.testCaseStatus).eq(1).should('contain.text', 'Fail')
+        TestCasesPage.assertTestCaseStatus('Passing Test Case', 'Pass')
+        TestCasesPage.assertTestCaseStatus('FailingTestCase', 'Fail')
 
         //verify Passing Tab's text
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('exist')
@@ -197,7 +200,7 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
         //Click on Execute Test Case button on Edit Test Case page
         TestCasesPage.openTestCasesTab(TestCasesPage.executeTestCaseButton)
         cy.get(TestCasesPage.executeTestCaseButton).should('be.visible').and('be.enabled').click()
-        cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Fail')
+        TestCasesPage.assertTestCaseStatus('Failing Test Case', 'Fail')
     })
 })
 
@@ -216,7 +219,7 @@ describe('Run / Execute QDM Test Case button validations', { tags: '@ui' }, () =
     })
 
     afterEach('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Run Test Case button is disabled  -- CQL Errors', () => {
@@ -300,7 +303,7 @@ describe('Run / Execute Test case for multiple Population Criteria', { tags: '@u
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Run and Execute Test case for multiple Population Criteria', () => {
@@ -357,7 +360,7 @@ describe('Run / Execute Test Case by Non Measure Owner', { tags: '@ui' }, () => 
     })
 
     afterEach('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Non Measure owner should be able to Run/Execute Test case', () => {
@@ -366,7 +369,7 @@ describe('Run / Execute Test Case by Non Measure Owner', { tags: '@ui' }, () => 
         TestCasesPage.clickEditforCreatedTestCase()
 
         //Add Demographics
-        cy.get(TestCasesPage.QDMDob).type('01/01/2020 12:00 AM')
+        TestCasesPage.enterPatientDemographics('01/01/2020 12:00 AM')
 
         //save dob value
         cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
@@ -379,6 +382,7 @@ describe('Run / Execute Test Case by Non Measure Owner', { tags: '@ui' }, () => 
 
         cy.get(MeasuresPage.allMeasuresTab).click()
         Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 30000)
+        MeasuresPage.searchForMeasureByName(measureName)
 
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')

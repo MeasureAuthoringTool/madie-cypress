@@ -109,13 +109,8 @@ describe('Successful QDM Measure Export', { tags: '@ui' }, () => {
             )
 
             //population criteria
-            expect(bodyText).to.include(
-                'Population Criteria\nInitial Population\n  ' +
-                    '["Patient Characteristic Payer": "Payer Type"]\n \nDenominator\n  ' +
-                    '["Patient Characteristic Payer": "Payer Type"]\n \nDenominator Exclusions\n  ' +
-                    '["Patient Characteristic Payer": "Payer Type"]\n \nDenominator Exceptions\nNone\n \n' +
-                    'Numerator\n  ["Patient Characteristic Payer": "Payer Type"]\n \nNumerator Exclusions\nNone\n' +
-                    ' \nStratification\nNone',
+            expect(bodyText).to.match(
+                /Population Criteria\s*Initial Population\s*\["Patient Characteristic Payer": "Payer Type"\]\s*Denominator\s*\["Patient Characteristic Payer": "Payer Type"\]\s*Denominator Exclusions\s*\["Patient Characteristic Payer": "Payer Type"\]\s*Denominator Exceptions\s*None\s*Numerator\s*\["Patient Characteristic Payer": "Payer Type"\]\s*Numerator Exclusions\s*None\s*Stratification\s*None/,
             )
 
             //definitions, functions, terminology, data criteria

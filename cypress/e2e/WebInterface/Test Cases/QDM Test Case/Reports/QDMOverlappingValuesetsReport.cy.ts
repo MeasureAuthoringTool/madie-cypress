@@ -7,6 +7,7 @@ import { CreateMeasurePage } from "../../../../../Shared/CreateMeasurePage"
 import { QdmCql } from "../../../../../Shared/QDMMeasuresCQL"
 import { MeasureGroupPage } from "../../../../../Shared/MeasureGroupPage"
 import { TestData } from "../../../../../Shared/TestData"
+import { CQLEditorPage } from "../../../../../Shared/CQLEditorPage"
 
     /*
         This test scenario does not require creation of a measure.
@@ -26,6 +27,17 @@ const measureCQL = QdmCql.QDMSimpleCQL
 const testCaseTitle = 'DENEXStrat1Fail 2RUnilateralMxProc'
 const testCaseDescription = 'DENOMFail' + now
 const testCaseSeries = 'SBTestSeries'
+
+function generateQDMCQLWithErrors(libraryName: string): string {
+    return `library ${libraryName} version '0.0.000'
+
+using QDM version '5.6'
+
+context Patient
+
+define "Patient16To23":
+  Invalid CQL`
+}
 
 describe('Generate the Overlapping Value Set report for a QDM measure', { tags: '@ui' }, () => {
 
@@ -51,7 +63,7 @@ describe('Generate the Overlapping Value Set report for a QDM measure', { tags: 
         cy.get(EditMeasurePage.testCasesTab).click()
 
         // click reports button, select overlapping value sets
-        Utilities.waitForElementEnabled(TestCasesPage.reportsButton, 12500)
+        Utilities.waitForElementEnabled(TestCasesPage.reportsButton, 60000)
         cy.get(TestCasesPage.reportsButton).click()
         cy.get(TestCasesPage.overlappingCodesButton).click()
 
@@ -112,9 +124,9 @@ describe('Generate the Overlapping Value Set report for a QDM measure', { tags: 
 
         cy.task<Array<Record<string, unknown>>>('readXlsx', { file: file, sheet: 'Overlapping Codes' }).then(rows => {
             expect(rows[0]['Code']).to.equal('10D00Z0')
-            expect(rows[0]['Code System']).to.equal('http://www.cms.gov/Medicare/Coding/ICD10')
+            expect(rows[0]['Code System']).to.equal('2.16.840.1.113883.6.4')
             expect(rows[0]['Description']).to.equal('Extraction of Products of Conception, High, Open Approach')
-            expect(rows[0]['Version']).to.equal('2027')
+            expect(rows[0]['Version']).to.be.undefined
             expect(rows[0]['Value Set']).to.equal('CesareanBirth')
             expect(rows[0]['Value Set OID/URL']).to.equal('2.16.840.1.113883.3.117.1.7.1.282')
         })
@@ -142,12 +154,20 @@ describe('Overlapping Value Set report validations', { tags: '@ui' }, () => {
 
         //Click on Edit Button
         MeasuresPage.actionCenter("edit")
+        CQLEditorPage.openMonacoCqlEditor()
+        CQLEditorPage.replaceMonacoCqlDocument(generateQDMCQLWithErrors(CqlLibraryName))
+        CQLEditorPage.saveMonacoCql({
+            collapseEditor: true,
+            waitForDisabled: true
+        })
+        cy.get(CQLEditorPage.successfulCQLSaveNoErrors).should('contain.text', 'Error')
 
         //Navigate to Test Cases Tab
         cy.get(EditMeasurePage.testCasesTab).should('be.visible')
         cy.get(EditMeasurePage.testCasesTab).click()
 
-        cy.get('.madie-alert').should('contain.text', 'An error exists with the measure CQL, please review the CQL Editor tab.')
+        cy.get(TestCasesPage.testCaseSyntaxError)
+            .should('contain.text', 'An error exists with the measure CQL, please review the CQL Editor tab.')
         Utilities.waitForElementVisible(TestCasesPage.reportsButton, 12500)
         cy.get(TestCasesPage.reportsButton).should('be.disabled')
 

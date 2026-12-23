@@ -19,6 +19,7 @@ const path = require('path')
 let measureName = 'ProportionBoolean600' + Date.now()
 let CqlLibraryName = 'ProportionBoolean600' + Date.now()
 const measureCQL = MeasureCQL.CQL_BoneDensity_Proportion_Boolean
+const importedTestCaseTitle = 'ADT9MonthsAfterStartofMPEdge'
 const pops: MeasureGroups = {
     initialPopulation: 'Initial Population',
     denominator: 'Denominator',
@@ -45,7 +46,7 @@ describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@u
     })
 
     after('Logout', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteVersionedMeasure()
     })
 
     it('End to End Proportion Episode Measure, Pass Result', () => {
@@ -78,7 +79,7 @@ describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@u
         //import the tests cases from selected / dragged and dropped .zip file
         cy.get(TestCasesPage.importTestCaseBtnOnModal).click()
 
-        TestCasesPage.waitForValidationComplete()
+        TestCasesPage.waitForValidationComplete(importedTestCaseTitle)
 
         Utilities.waitForElementVisible(TestCasesPage.executeTestCaseButton, 30000)
         Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 30000)

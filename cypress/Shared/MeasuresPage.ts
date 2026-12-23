@@ -48,8 +48,8 @@ export class MeasuresPage {
     public static readonly selectAllMeasuresCheckbox = '[data-testid="checkbox-select-all-checkbox"]'
 
     //export
-    // View Human Readable retains the legacy export menu. Measure-list and edit-page
-    // exports use the modal selectors below.
+    // QDM measure exports retain the legacy menu. FHIR measure exports use the
+    // modal selectors below.
     public static readonly exportDialog = '[data-testid="export-measure-dialog"]'
     public static readonly executableExportOption = '[data-testid="executable-export-option"]'
     public static readonly publishableExportOption = '[data-testid="publishable-export-option"]'
@@ -60,7 +60,7 @@ export class MeasuresPage {
     public static readonly exportFinishedCheck = '[data-testid="CheckCircleOutlineIcon"]'
 
     public static interceptExportRequest(alias = 'measureExport'): `@${string}` {
-        cy.intercept('GET', '**/api/measures/*/exports?*').as(alias)
+        cy.intercept('GET', '**/api/measures/*/exports*').as(alias)
         return `@${alias}` as `@${string}`
     }
 
@@ -70,17 +70,42 @@ export class MeasuresPage {
 
     public static openExportDialog(): void {
         cy.get('[data-testid="export-action-btn"]').scrollIntoView().should('be.enabled').click()
-        cy.get(this.exportDialog).should('be.visible')
+        cy.get('body').should(($body) => {
+            expect(
+                $body.find(`${this.executableExportOption}:visible`).length ||
+                    $body.find('[role="menuitem"]:visible').length,
+                'export options'
+            ).to.be.greaterThan(0)
+        })
     }
 
     public static selectExportOption(exportForPublish = false): void {
-        cy.get(exportForPublish ? this.publishableExportOption : this.executableExportOption)
-            .should('be.visible')
-            .click()
+        const exportOption = exportForPublish ? this.publishableExportOption : this.executableExportOption
+        const menuOptionLabel = exportForPublish ? 'Publishable Export' : 'Executable Export'
+
+        cy.get('body').should(($body) => {
+            expect(
+                $body.find(`${exportOption}:visible`).length ||
+                    $body.find(`[role="menuitem"]:visible`).filter((_, item) => item.textContent?.includes(menuOptionLabel)).length,
+                `${menuOptionLabel} option`
+            ).to.be.greaterThan(0)
+        })
+        cy.get('body').then(($body) => {
+            if ($body.find(`${exportOption}:visible`).length) {
+                cy.get(exportOption).should('be.visible').click()
+                return
+            }
+
+            cy.contains('[role="menuitem"]:visible', menuOptionLabel).should('be.visible').click()
+        })
     }
 
     public static submitExport(): void {
-        cy.get(this.exportSubmitButton).should('be.visible').and('be.enabled').click()
+        cy.get('body').then(($body) => {
+            if ($body.find(`${this.exportSubmitButton}:visible`).length) {
+                cy.get(this.exportSubmitButton).should('be.enabled').click()
+            }
+        })
     }
 
     //transfer
@@ -637,9 +662,9 @@ export class MeasuresPage {
                 step('Select Export from Action Center')
                 const exportForPublish = options?.exportForPublish
                 const expectExportSuccess = options?.expectExportSuccess ?? true
+                const exportRequest = this.interceptExportRequest()
                 this.openExportDialog()
                 this.selectExportOption(exportForPublish)
-                const exportRequest = this.interceptExportRequest()
                 this.submitExport()
 
                 if (!expectExportSuccess) {

@@ -1,15 +1,17 @@
 import { TestData } from '../../../../Shared/TestData'
 import { CreateMeasureOptions, CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
-import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
-import { QiCore6Cql } from '../../../../Shared/FHIRMeasuresCQL'
-import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
+import {
+    MeasureGroupPage,
+    MeasureScoring,
+    MeasureType,
+    PopulationBasis
+} from '../../../../Shared/MeasureGroupPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestCaseJson } from '../../../../Shared/TestCaseJson'
 import { TestCase, TestCasesPage } from '../../../../Shared/TestCasesPage'
 import { Toasts } from '../../../../Shared/Toasts'
 import { Utilities } from '../../../../Shared/Utilities'
-import { Header } from '../../../../Shared/Header'
 
 const now = Date.now()
 const measureName = 'CohortEncounter600' + now
@@ -20,8 +22,28 @@ const testCase: TestCase = {
     group: 'IPPass',
     json: TestCaseJson.fromCMS529IPP
 }
+const cohortEncounterCql = `library CohortEncounter600 version '0.0.000'
+
+using QICore version '6.0.0'
+
+include FHIRHelpers version '4.4.000' called FHIRHelpers
+
+parameter "Measurement Period" Interval<DateTime>
+
+context Patient
+
+define "Initial Population":
+  [Encounter] InpatientEncounter
+    where InpatientEncounter.status = 'finished'
+      and InpatientEncounter.class.code = 'IMP'
+      and AgeInYearsAt(date from start of InpatientEncounter.period) >= 65
+      and InpatientEncounter.period ends during day of "Measurement Period"
+`
+const populations = {
+    initialPopulation: 'Initial Population'
+}
 const opts: CreateMeasureOptions = {
-    measureCql: QiCore6Cql.cqlCMS529, // test measure based on CMS529FHIR
+    measureCql: cohortEncounterCql,
     mpStartDate: '2026-01-01',
     mpEndDate: '2026-12-31'
 }
@@ -29,15 +51,16 @@ const opts: CreateMeasureOptions = {
 describe('Measure Creation and Testing: Cohort Episode Encounter', { tags: '@ui' }, () => {
     before('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
-
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
-        TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateMeasureGroupAPI(
+            MeasureType.outcome,
+            PopulationBasis.encounter,
+            MeasureScoring.Cohort,
+            populations
+        )
+        TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
 
         return OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-
-        cy.get(Header.mainMadiePageButton).click()
     })
 
     after('Clean up', () => {

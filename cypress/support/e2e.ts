@@ -62,6 +62,7 @@ before(() => {
                 expect(user, 'No users available').to.not.be.null
                 allocatedUser = user as string
                 Cypress.expose('selectedUser', user)
+                return undefined
             })
             .then(() => {
                 return cy.task('getAvailableAltUser').then((altUser) => {
