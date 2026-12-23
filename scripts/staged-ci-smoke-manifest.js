@@ -72,7 +72,7 @@ if (!smoke.length) throw new Error('No runnable @ui + @smoke tests found.')
 
 module.exports = {
   smoke,
-  phases: [{ name: 'smoke', tags: '@ui+@smoke', workers: 3, retryWorkers: 1, specs: smoke.map(({ spec }) => spec) }],
+  phases: [{ name: 'smoke', tags: '@smoke', workers: 3, retryWorkers: 1, specs: smoke.map(({ spec }) => spec) }],
   allSpecs: smoke.map(({ spec }) => spec)
 }
 

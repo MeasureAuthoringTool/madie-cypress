@@ -58,6 +58,12 @@ if (scriptName === 'test:staged:full' || scriptName === 'test:staged:ui') {
   process.exit(0)
 }
 
+if (scriptName === 'test:staged:smoke' || scriptName === 'dev:staged:smoke') {
+  const { allSpecs } = require('./staged-ci-smoke-manifest')
+  writeSpecs(allSpecs)
+  process.exit(0)
+}
+
 if (scriptName === 'cy:parallel:test:all:tests') {
   const { allSpecs } = require('./full-regression-manifest')
   writeSpecs(allSpecs)
