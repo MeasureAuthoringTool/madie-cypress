@@ -12,6 +12,7 @@ const path = require('path')
 const { spawnSync } = require('child_process')
 const rootDir = path.resolve(__dirname, '..')
 const manifestName = process.argv[2] || 'full'
+const requestedPhase = process.argv[3]
 const fullManifest = require('./staged-ci-full-manifest')
 
 function readSmokeManifest() {
@@ -61,6 +62,9 @@ const manifest = manifestName === 'full'
         ? readSmokeManifest()
       : (() => { throw new Error(`Unknown staged CI manifest: ${manifestName}`) })()
 const { phases } = manifest
+if (requestedPhase && !phases.some((phase) => phase.name === requestedPhase)) {
+  throw new Error(`Unknown phase for ${manifestName}: ${requestedPhase}`)
+}
 const configFile = process.env.CYPRESS_STAGE_CONFIG || 'dev'
 const browser = process.env.CYPRESS_STAGE_BROWSER || 'chrome'
 const headed = process.env.CYPRESS_STAGE_HEADED !== 'false'
@@ -285,9 +289,17 @@ function runPhase(phase) {
   return outcome
 }
 
-fs.rmSync(reportRoot, { recursive: true, force: true })
-const outcomes = []
-for (const phase of phases) {
+const firstPhase = !requestedPhase || requestedPhase === phases[0].name
+if (firstPhase) fs.rmSync(reportRoot, { recursive: true, force: true })
+const outcomes = requestedPhase && !firstPhase
+  ? phases.slice(0, phases.findIndex((phase) => phase.name === requestedPhase)).map((phase) => {
+    const outcomeFile = path.join(reportRoot, phase.name, 'outcome.json')
+    if (!fs.existsSync(outcomeFile)) throw new Error(`Missing prior phase outcome: ${outcomeFile}`)
+    return JSON.parse(fs.readFileSync(outcomeFile, 'utf8'))
+  })
+  : []
+const selectedPhases = requestedPhase ? phases.filter((phase) => phase.name === requestedPhase) : phases
+for (const phase of selectedPhases) {
   const blockingPhase = outcomes.find((outcome) => !outcome.passed && outcome.gate)
   if (blockingPhase) {
     const outcome = { name: phase.name, passed: false, blockedBy: blockingPhase.name, attempts: [] }
@@ -307,9 +319,21 @@ for (const phase of phases) {
   }
 }
 
-if (outcomes.some((outcome) => !outcome.passed)) {
-  console.error(`Staged CI ${manifestName} completed with failed phase(s).`)
+if (requestedPhase && outcomes.at(-1)?.gate && !outcomes.at(-1).passed) {
+  for (const phase of phases.slice(phases.findIndex((phase) => phase.name === requestedPhase) + 1)) {
+    const outcome = { name: phase.name, passed: false, blockedBy: requestedPhase, attempts: [] }
+    writePhaseOutcome(phase.name, outcome)
+    outcomes.push(outcome)
+  }
+  writeStagedSummary(outcomes)
+}
+
+const failed = requestedPhase
+  ? !outcomes.find((outcome) => outcome.name === requestedPhase)?.passed
+  : outcomes.some((outcome) => !outcome.passed)
+if (failed) {
+  console.error(`Staged CI ${requestedPhase || manifestName} completed with failed phase(s).`)
   process.exit(1)
 }
 
-console.log(`Staged CI ${manifestName} completed successfully.`)
+console.log(`Staged CI ${requestedPhase || manifestName} completed successfully.`)

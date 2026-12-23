@@ -139,8 +139,150 @@ pipeline {
       }
     }
 
+    stage('Staged Setup') {
+      when { expression { params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke' } }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        sh '''
+          cd "$WORKSPACE"
+          npm ci --no-audit --no-fund
+          npx cypress install
+          npx cypress verify
+          npm run delete:reports
+          rm -rf "$WORKSPACE/artifacts/staged-ci"
+          rm -rf "$WORKSPACE/ci-artifacts"
+          if [ -n "${MANUAL_SPEC_LIST:-}" ]; then
+            printf '%s\\n' "${MANUAL_SPEC_LIST}" | tr -d '\\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;/^$/d' > "$WORKSPACE/test-files.txt"
+          fi
+          node scripts/resolve-spec-list.js "$TEST_SCRIPT" "$WORKSPACE/planned-specs-$BUILD_NUMBER.txt"
+        '''
+        slackSend(color: "#ffff00", message: "#${env.BUILD_NUMBER} (<${env.BUILD_URL}Open>) - ${params.TEST_SCRIPT} Tests Started")
+      }
+    }
+
+    stage('Staged Service') {
+      when { expression { params.TEST_SCRIPT == 'test:staged:full' } }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE', catchInterruptions: true) {
+          sh 'CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js full service'
+        }
+      }
+    }
+
+    stage('Staged Smoke') {
+      when {
+        expression {
+          ['test:staged:full', 'test:staged:ui', 'test:staged:smoke', 'dev:staged:smoke'].contains(params.TEST_SCRIPT) &&
+            (params.TEST_SCRIPT != 'test:staged:full' || fileExists('artifacts/staged-ci/service/outcome.json') && readFile('artifacts/staged-ci/service/outcome.json').contains('"passed": true'))
+        }
+      }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE', catchInterruptions: true) {
+          sh '''
+            case "$TEST_SCRIPT" in
+              test:staged:full) CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js full smoke ;;
+              test:staged:ui) CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js ui smoke ;;
+              test:staged:smoke) CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js smoke smoke ;;
+              dev:staged:smoke) CYPRESS_STAGE_CONFIG=dev timeout 8h node scripts/run-staged-ci.js smoke smoke ;;
+            esac
+          '''
+        }
+      }
+    }
+
+    stage('Staged UI') {
+      when {
+        expression {
+          ['test:staged:full', 'test:staged:ui'].contains(params.TEST_SCRIPT) &&
+            fileExists('artifacts/staged-ci/smoke/outcome.json') && readFile('artifacts/staged-ci/smoke/outcome.json').contains('"passed": true')
+        }
+      }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE', catchInterruptions: true) {
+          sh '''
+            if [ "$TEST_SCRIPT" = "test:staged:ui" ]; then
+              CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js ui ui
+            else
+              CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js full ui
+            fi
+          '''
+        }
+      }
+    }
+
+    stage('Staged Reviewer UI') {
+      when {
+        expression {
+          ['test:staged:full', 'test:staged:ui'].contains(params.TEST_SCRIPT) &&
+            fileExists('artifacts/staged-ci/ui/outcome.json') && fileExists('artifacts/staged-ci/smoke/outcome.json') &&
+            readFile('artifacts/staged-ci/smoke/outcome.json').contains('"passed": true')
+        }
+      }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE', catchInterruptions: true) {
+          sh '''
+            if [ "$TEST_SCRIPT" = "test:staged:ui" ]; then
+              CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js ui constrained-ui
+            else
+              CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js full constrained-ui
+            fi
+          '''
+        }
+      }
+    }
+
+    stage('Staged Specific') {
+      when { expression { params.TEST_SCRIPT == 'test:staged:specific' } }
+      agent {
+        docker {
+          image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
+          args "-u 0 -v $HOME/.npm:/.npm -v $HOME/.cache/Cypress:/root/.cache/Cypress"
+          reuseNode true
+        }
+      }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE', catchInterruptions: true) {
+          sh 'CYPRESS_STAGE_CONFIG=test timeout 8h node scripts/run-staged-ci.js specific specific'
+        }
+      }
+    }
+
     stage('Run Tests') {
-      when { expression { params.TEST_SCRIPT != 'build:container-only' } }
+      when { expression { params.TEST_SCRIPT != 'build:container-only' && !params.TEST_SCRIPT.startsWith('test:staged:') && params.TEST_SCRIPT != 'dev:staged:smoke' } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -234,6 +376,7 @@ pipeline {
     }
 
     stage('Legacy Global Retries (Skipped for Staged CI)') {
+      when { expression { !params.TEST_SCRIPT.startsWith('test:staged:') && params.TEST_SCRIPT != 'dev:staged:smoke' && params.TEST_SCRIPT != 'build:container-only' } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -448,6 +591,24 @@ pipeline {
   post {
     always {
       script {
+        if (params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke') {
+          try {
+            docker.image("${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest").inside('-u 0') {
+              sh 'npm run report:ci'
+            }
+          } catch (e) {
+            echo "CI report generation failed: ${e}"
+          }
+        }
+      }
+      script {
+        boolean staged = params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke'
+        String reportArtifacts = staged
+          ? 'artifacts/staged-ci/**/*, ci-artifacts/*'
+          : 'mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json'
+        archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
+      }
+      script {
         try {
           String ws = env.WORKSPACE
           String bn = env.BUILD_NUMBER
@@ -549,8 +710,6 @@ pipeline {
               missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
               incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
               "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}. Blocked phases: ${blockedPhases.join(', ') || 'none'}."
-            String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
-            String stagedSummary = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
             String stagedOutcomeLines = stagedPhases.collect { phase ->
               def outcomeText = stagedOutcomes[phase]
               if (!outcomeText) return "• ${phase}: no outcome file"
@@ -561,10 +720,17 @@ pipeline {
               String failedCount = failedMatch.find() ? failedMatch.group(1) : '?'
               return "• ${phase}: ${phaseStatus} (${passedCount} passed, ${failedCount} failed)"
             }.join('\n')
-            stagedSummary = "${stagedOutcomeLines}\n\n${stagedSummary}"
-            countsBlock = stagedSummary
+            countsBlock = stagedOutcomeLines
             normalizedSummary = ''
             trendBlock = ''
+            List<String> summaryLinks = []
+            if (fileExists("${ws}/ci-artifacts/confluence-summary.html")) {
+              summaryLinks << "<${env.BUILD_URL}artifact/ci-artifacts/confluence-summary.html|Run summary>"
+            }
+            if (fileExists("${ws}/artifacts/staged-ci/summary.md")) {
+              summaryLinks << "<${env.BUILD_URL}artifact/artifacts/staged-ci/summary.md|Phase details>"
+            }
+            normalizedSummary = summaryLinks.join(' · ')
             List<String> failedDetailLinks = []
             [
               [name: 'service', label: 'service'],
@@ -580,8 +746,14 @@ pipeline {
                   def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
                   String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
                   String attemptUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/"
-                  String failureDetailsUrl = "${attemptUrl}failure-details.html"
-                  failedDetailLinks << "• <${failureDetailsUrl}|${phase.label} failure details> · <${attemptUrl}mochawesome-report/index.html|HTML report>"
+                  List<String> links = []
+                  if (fileExists("${ws}/artifacts/staged-ci/${phase.name}/${finalAttempt}/failure-details.html")) {
+                    links << "<${attemptUrl}failure-details.html|${phase.label} failures>"
+                  }
+                  if (fileExists("${ws}/artifacts/staged-ci/${phase.name}/${finalAttempt}/mochawesome-report/index.html")) {
+                    links << "<${attemptUrl}mochawesome-report/index.html|test report>"
+                  }
+                  if (links) failedDetailLinks << "• ${links.join(' · ')}"
                 }
               }
             }
@@ -592,7 +764,7 @@ pipeline {
 ${stagedHeadline}
 Outcome: ${outcome}
 
-<${env.BUILD_URL}|Open Jenkins build>
+<${env.BUILD_URL}|Build>${normalizedSummary ? ' · ' + normalizedSummary : ''}
 
 ${countsBlock}
 
@@ -629,24 +801,6 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
         } catch (e) {
           echo "Post summary/Slack failed: ${e}"
         }
-      }
-      script {
-        if ((params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
-          try {
-            docker.image("${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest").inside('-u 0') {
-              sh 'npm run report:ci'
-            }
-          } catch (e) {
-            echo "CI report generation failed: ${e}"
-          }
-        }
-      }
-      script {
-        String reportArtifacts = "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, artifacts/staged-ci/**/*, ci-artifacts/*"
-        if (!(params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
-          reportArtifacts += ", cypress/results/*.json, runner-results/*.json"
-        }
-        archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
       }
       cleanWs()
     }
