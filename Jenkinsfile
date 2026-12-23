@@ -598,6 +598,7 @@ pipeline {
             }
           } catch (e) {
             echo "CI report generation failed: ${e}"
+            env.STAGED_REPORT_ERROR = 'true'
           }
         }
       }
@@ -606,7 +607,12 @@ pipeline {
         String reportArtifacts = staged
           ? 'artifacts/staged-ci/**/*, ci-artifacts/*'
           : 'mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json'
-        archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
+        try {
+          archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
+        } catch (e) {
+          echo "Artifact archiving failed: ${e}"
+          env.STAGED_ARCHIVE_ERROR = 'true'
+        }
       }
       script {
         try {
@@ -700,25 +706,24 @@ pipeline {
               String phaseOutcome = stagedOutcomes[phase]
               phaseOutcome && !phaseOutcome.contains('"passed": true') && !phaseOutcome.contains('"reason"') && !phaseOutcome.contains('"blockedBy"')
             }
-            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && blockedPhases.isEmpty() && failedTestPhases.isEmpty()
+            boolean reportFailed = env.STAGED_REPORT_ERROR == 'true' || env.STAGED_ARCHIVE_ERROR == 'true'
+            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && blockedPhases.isEmpty() && failedTestPhases.isEmpty() && !reportFailed
             passed = stagedPassed
+            currentBuild.result = stagedPassed ? 'SUCCESS' : 'FAILURE'
             stagedHeadline = stagedPassed ?
               "PASS — ${params.TEST_SCRIPT} completed" :
-              missingOutcomePhases || incompletePhases ? "INCOMPLETE — ${params.TEST_SCRIPT}" : "FAIL — ${params.TEST_SCRIPT}"
+              missingOutcomePhases || incompletePhases || reportFailed ? "INCOMPLETE — ${params.TEST_SCRIPT}" : "FAIL — ${params.TEST_SCRIPT}"
             outcome = stagedPassed ?
               '✅ All staged phases passed.' :
               missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
               incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
+              reportFailed ? '❌ Staged reporting or artifact archiving did not complete.' :
               "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}. Blocked phases: ${blockedPhases.join(', ') || 'none'}."
             String stagedOutcomeLines = stagedPhases.collect { phase ->
               def outcomeText = stagedOutcomes[phase]
               if (!outcomeText) return "• ${phase}: no outcome file"
-              def passedMatch = outcomeText =~ /"testsPassing"\s*:\s*(\d+)/
-              def failedMatch = outcomeText =~ /"testsFailing"\s*:\s*(\d+)/
               String phaseStatus = outcomeText.contains('"blockedBy"') ? 'BLOCKED' : outcomeText.contains('"passed": true') ? 'PASS' : outcomeText.contains('"reason"') ? 'INCOMPLETE' : 'FAIL'
-              String passedCount = passedMatch.find() ? passedMatch.group(1) : '?'
-              String failedCount = failedMatch.find() ? failedMatch.group(1) : '?'
-              return "• ${phase}: ${phaseStatus} (${passedCount} passed, ${failedCount} failed)"
+              return "• ${phase}: ${phaseStatus}"
             }.join('\n')
             countsBlock = stagedOutcomeLines
             normalizedSummary = ''
@@ -743,8 +748,14 @@ pipeline {
               if (fileExists(phaseOutcome)) {
                 String outcomeText = readFile(phaseOutcome)
                 if (!outcomeText.contains('"passed": true') && !outcomeText.contains('"blockedBy"')) {
-                  def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
-                  String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
+                  String finalAttempt = 'initial'
+                  String finalAttemptMarker = '"finalAttempt": "'
+                  int finalAttemptStart = outcomeText.indexOf(finalAttemptMarker)
+                  if (finalAttemptStart >= 0) {
+                    int valueStart = finalAttemptStart + finalAttemptMarker.length()
+                    int valueEnd = outcomeText.indexOf('"', valueStart)
+                    if (valueEnd > valueStart) finalAttempt = outcomeText.substring(valueStart, valueEnd)
+                  }
                   String attemptUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/"
                   List<String> links = []
                   if (fileExists("${ws}/artifacts/staged-ci/${phase.name}/${finalAttempt}/failure-details.html")) {
@@ -800,6 +811,12 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
           slackSend(color: passed ? "#36a64f" : "#ff0000", message: msg)
         } catch (e) {
           echo "Post summary/Slack failed: ${e}"
+          currentBuild.result = 'FAILURE'
+          try {
+            slackSend(color: '#ff0000', message: "❌ ${params.TEST_SCRIPT} report or Slack summary failed. <${env.BUILD_URL}|Open Jenkins build>.")
+          } catch (notificationError) {
+            echo "Fallback Slack notification failed: ${notificationError}"
+          }
         }
       }
       cleanWs()

@@ -8,6 +8,10 @@ Act as a senior Cypress debugging partner.
 
 Find the cause before changing code.
 
+## Jenkins Post Actions
+
+If a staged test fails but Jenkins finishes green or sends no Slack result, inspect the `post` log before changing the Cypress spec. Jenkins CPS cannot serialize a Groovy `Matcher` retained across Pipeline steps such as `fileExists` or `readFile`. Extract plain strings before those steps, or avoid matchers in the `post` block. Set `currentBuild.result` from phase outcomes before formatting links, and send a minimal failure notification if summary formatting throws. Confirm report generation and `archiveArtifacts` separately; a missing Slack message does not mean the reports were not created.
+
 ## Debugging Priorities
 
 1. Identify the exact failing command.
