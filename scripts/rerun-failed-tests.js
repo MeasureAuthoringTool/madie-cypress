@@ -18,6 +18,8 @@ const browser = process.env.CYPRESS_RERUN_BROWSER || 'chrome'
 const headed = process.env.CYPRESS_RERUN_HEADED !== 'false'
 const parallelThreads = Number(process.env.CYPRESS_RERUN_PARALLEL_THREADS || 1)
 const grepTags = process.env.CYPRESS_RERUN_GREP_TAGS || ''
+const cypressEnv = { ...process.env, NO_COLOR: '1' }
+delete cypressEnv.ELECTRON_RUN_AS_NODE
 
 if (!summaryFile) {
   console.error('Missing failure summary file. Set FAILED_TEST_SUMMARY or pass it as the first argument.')
@@ -153,8 +155,7 @@ function runCypress(specs, extraExpose = {}) {
     const result = spawnSync(npx, parallelArgs, {
       stdio: 'inherit',
       env: {
-        ...process.env,
-        NO_COLOR: '1',
+        ...cypressEnv,
         CYPRESS_STAGE_CONFIG: configFile,
         CYPRESS_STAGE_TAGS: grepTags,
         CYPRESS_FAILED_TESTS_BASE64: extraExpose.failedTestsBase64 || ''
@@ -165,7 +166,7 @@ function runCypress(specs, extraExpose = {}) {
 
   const result = spawnSync(npx, args, {
     stdio: 'inherit',
-    env: { ...process.env, NO_COLOR: '1' }
+    env: cypressEnv
   })
 
   return result.status || 0

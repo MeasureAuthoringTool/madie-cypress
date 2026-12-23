@@ -13,7 +13,7 @@ describe('Session persistence', { tags: '@ui' }, () => {
         return cy.clearLocalStorage(idleTimeoutOverrideStorageName).clearLocalStorage(lastActivityStorageName)
     })
 
-    it('records initial authenticated activity in local storage', () => {
+    it('records initial authenticated activity in local storage', { tags: '@smoke' }, () => {
         step('Login and verify activity tracking starts')
         const loginStartedAt = Date.now()
         OktaLogin.Login()

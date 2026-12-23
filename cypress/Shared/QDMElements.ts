@@ -91,6 +91,7 @@ export class QDMElements {
         SNOMEDCT: 'http://snomed',
         ICD10CM: 'http://hl7.org/fhir/sid/icd-10-cm',
         ICD10PCS: 'http://www.cms.gov/Medicare/Coding/ICD10',
+        HCPCS: 'http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets',
         CDCREC: ['CDCREC', 'urn:oid:2.16.840.1.113883.6.238', '2.16.840.1.113883.6.238'],
         SOP: ['SOPT', 'https://nahdo.org/sopt'],
         SOPT: ['SOP', 'https://nahdo.org/sopt'],

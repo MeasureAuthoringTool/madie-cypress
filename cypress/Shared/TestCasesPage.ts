@@ -1770,9 +1770,10 @@ export class TestCasesPage {
 
     if (race) {
       this.clickVisible(TestCasesPage.QDMRace, 50000)
-      cy.get('[role="listbox"]', { timeout: 50000 })
-        .should('be.visible')
-        .contains('[role="option"]', race, { matchCase: false })
+      cy.contains('[role="listbox"] [role="option"]', race, {
+        matchCase: false,
+        timeout: 50000,
+      })
         .should('be.visible')
         .click()
       cy.get(TestCasesPage.editTestCaseSaveButton, { timeout: 30000 })

@@ -303,7 +303,7 @@ The `npm run cypress:open:*` commands work identically on Windows. However, if y
 # Run all tests against dev (headed – you can see the browser)
 npm run cy:run
 
-# Run all UI smoke tests against test env (headed)
+# Run the tagged UI smoke selection against test env
 npm run test:ui:smoketests:headed
 
 # Run all tests and generate Mochawesome report
@@ -328,7 +328,7 @@ madie-cypress/
 │   ├── config/                ★ Per-environment config files (dev.json, test.json, impl.json, etc.)
 │   │
 │   ├── e2e/                   ★ ALL TEST SPECS live here
-│   │   ├── WebInterface/        UI tests (Smoke Tests, Measures, CQL Library, Test Cases, etc.)
+│   │   ├── WebInterface/        UI tests organized by Measures, CQL Library, Test Cases, and Session
 │   │   └── Services/            API/service-level tests (Measure Service, CQL Library Service, etc.)
 │   │
 │   ├── Shared/                ★ PAGE OBJECTS & UTILITIES (the most important code to learn)
@@ -498,11 +498,11 @@ npm run windows:combine:reports
 The project uses **`cypress-parallel`** to split specs across multiple threads:
 
 ```bash
-# Run smoke tests in parallel (3 threads) against test env
+# Run the tagged smoke selection with 3 workers against test env
 npm run cy:parallel:test:ui:smoketests
 ```
 
-Parallel config is in `cypress/parallel-reporter-config.json` and `cypress/parallel-weights.json` (balances test distribution by historical runtime).
+The smoke selection is built from `@ui` + `@smoke` tags by `scripts/staged-ci-smoke-manifest.js`. Its staged runner uses the parallel reporter config in `cypress/parallel-reporter-config.json`.
 
 **User locking** (via `userLock.json` / `altUserLock.json`) ensures each parallel thread gets its own HARP user credentials — no two threads log in as the same user simultaneously.
 

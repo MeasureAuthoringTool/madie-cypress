@@ -14,6 +14,10 @@ const rootDir = path.resolve(__dirname, '..')
 const manifestName = process.argv[2] || 'full'
 const fullManifest = require('./staged-ci-full-manifest')
 
+function readSmokeManifest() {
+  return require('./staged-ci-smoke-manifest')
+}
+
 function readSpecificManifest() {
   const listFile = path.resolve(rootDir, process.env.STAGED_SPEC_LIST_FILE || 'test-files.txt')
   if (!fs.existsSync(listFile)) {
@@ -53,20 +57,25 @@ const manifest = manifestName === 'full'
     ? { ...fullManifest, phases: fullManifest.phases.filter((phase) => phase.name !== 'service') }
     : manifestName === 'specific'
       ? readSpecificManifest()
+      : manifestName === 'smoke'
+        ? readSmokeManifest()
       : (() => { throw new Error(`Unknown staged CI manifest: ${manifestName}`) })()
 const { phases } = manifest
 const configFile = process.env.CYPRESS_STAGE_CONFIG || 'dev'
 const browser = process.env.CYPRESS_STAGE_BROWSER || 'chrome'
+const headed = process.env.CYPRESS_STAGE_HEADED !== 'false'
 const maxRetries = Number(process.env.CYPRESS_STAGE_RETRIES || 2)
 const reportRoot = path.join(rootDir, 'artifacts', 'staged-ci')
 const resultDir = path.join(rootDir, 'cypress', 'results')
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
 
 function run(command, args, env = {}) {
+  const childEnv = { ...process.env, NO_COLOR: '1', ...env }
+  delete childEnv.ELECTRON_RUN_AS_NODE
   const result = spawnSync(command, args, {
     cwd: rootDir,
     stdio: 'inherit',
-    env: { ...process.env, NO_COLOR: '1', ...env }
+    env: childEnv
   })
   return result.status === null ? 1 : result.status
 }
@@ -136,7 +145,7 @@ function runInitial(phase) {
   cleanResults()
   if (phase.workers > 1) {
     const status = run(npx, [
-      'cypress-parallel', '-s', 'cy:run:staged', '-t', String(phase.workers),
+      'cypress-parallel', '-s', headed ? 'cy:run:staged' : 'cy:run:staged:headless', '-t', String(phase.workers),
       '--spec', ...phase.specs, '-p', 'cypress/parallel-reporter-config.json'
     ], {
       CYPRESS_STAGE_CONFIG: configFile,
@@ -149,6 +158,7 @@ function runInitial(phase) {
     'cypress', 'run', '--env', `configFile=${configFile}`, '--browser', browser,
     '--spec', phase.specs.join(',')
   ]
+  if (headed) args.push('--headed')
   if (phase.tags) args.push('--expose', `grepTags=${phase.tags},grepOmitFiltered=true`)
   const status = run(npx, args)
   archiveResults(phase.name, 'initial', false)
@@ -167,7 +177,7 @@ function runRetry(phase, summary, attempt) {
     CYPRESS_RERUN_BROWSER: browser,
     CYPRESS_RERUN_GREP_TAGS: phase.tags,
     CYPRESS_RERUN_HEADED: 'true',
-    CYPRESS_RERUN_PARALLEL_THREADS: String(phase.workers)
+    CYPRESS_RERUN_PARALLEL_THREADS: String(phase.retryWorkers || phase.workers)
   })
   archiveResults(phase.name, attemptName)
   return { status, hasReports: resultFilesExist() }

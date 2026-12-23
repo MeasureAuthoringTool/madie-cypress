@@ -28,7 +28,7 @@ pipeline {
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
         'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
-        'test:staged:full','test:staged:ui','test:staged:specific','build:container-only'
+        'test:staged:full','test:staged:ui','test:staged:specific','test:staged:smoke','test:staged:smoke:dev','build:container-only'
       ],
       description: 'Choose the Test script to run, or build:container-only to rebuild and publish the Cypress image without tests.',
       name: 'TEST_SCRIPT'
@@ -523,6 +523,8 @@ pipeline {
           if (params.TEST_SCRIPT.startsWith('test:staged:')) {
             List<String> stagedPhases = params.TEST_SCRIPT == 'test:staged:ui'
               ? ['ui', 'constrained-ui']
+              : params.TEST_SCRIPT.startsWith('test:staged:smoke')
+                ? ['smoke']
               : params.TEST_SCRIPT == 'test:staged:specific'
                 ? ['specific']
                 : ['service', 'ui', 'constrained-ui']
@@ -539,8 +541,8 @@ pipeline {
             boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && failedTestPhases.isEmpty()
             passed = stagedPassed
             stagedHeadline = stagedPassed ?
-              'All staged phases passed' :
-              missingOutcomePhases || incompletePhases ? 'Staged execution incomplete' : 'Staged test failures remain'
+              "PASS — ${params.TEST_SCRIPT} completed" :
+              missingOutcomePhases || incompletePhases ? "INCOMPLETE — ${params.TEST_SCRIPT}" : "FAIL — ${params.TEST_SCRIPT}"
             outcome = stagedPassed ?
               '✅ All staged phases passed.' :
               missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
@@ -548,6 +550,17 @@ pipeline {
               "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}."
             String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
             String stagedSummary = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
+            String stagedOutcomeLines = stagedPhases.collect { phase ->
+              def outcomeText = stagedOutcomes[phase]
+              if (!outcomeText) return "• ${phase}: no outcome file"
+              def passedMatch = outcomeText =~ /"testsPassing"\s*:\s*(\d+)/
+              def failedMatch = outcomeText =~ /"testsFailing"\s*:\s*(\d+)/
+              String phaseStatus = outcomeText.contains('"passed": true') ? 'PASS' : outcomeText.contains('"reason"') ? 'INCOMPLETE' : 'FAIL'
+              String passedCount = passedMatch.find() ? passedMatch.group(1) : '?'
+              String failedCount = failedMatch.find() ? failedMatch.group(1) : '?'
+              return "• ${phase}: ${phaseStatus} (${passedCount} passed, ${failedCount} failed)"
+            }.join('\n')
+            stagedSummary = "${stagedOutcomeLines}\n\n${stagedSummary}"
             countsBlock = stagedSummary
             normalizedSummary = ''
             trendBlock = ''
@@ -556,6 +569,7 @@ pipeline {
               [name: 'service', label: 'service'],
               [name: 'ui', label: 'UI'],
               [name: 'constrained-ui', label: 'reviewer UI'],
+              [name: 'smoke', label: 'smoke'],
               [name: 'specific', label: 'specific files']
             ].each { phase ->
               String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
@@ -564,8 +578,9 @@ pipeline {
                 if (!outcomeText.contains('"passed": true')) {
                   def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
                   String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
-                  String failureDetailsUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/failure-details.html"
-                  failedDetailLinks << "• <${failureDetailsUrl}|${phase.label} final failure details>"
+                  String attemptUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/"
+                  String failureDetailsUrl = "${attemptUrl}failure-details.html"
+                  failedDetailLinks << "• <${failureDetailsUrl}|${phase.label} failure details> · <${attemptUrl}mochawesome-report/index.html|HTML report>"
                 }
               }
             }
@@ -625,7 +640,13 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
           }
         }
       }
-      archiveArtifacts artifacts: "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, cypress/results/*.json, runner-results/*.json, artifacts/staged-ci/**/*, ci-artifacts/*", allowEmptyArchive: true, onlyIfSuccessful: false
+      script {
+        String reportArtifacts = "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, artifacts/staged-ci/**/*, ci-artifacts/*"
+        if (!params.TEST_SCRIPT.startsWith('test:staged:')) {
+          reportArtifacts += ", cypress/results/*.json, runner-results/*.json"
+        }
+        archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
+      }
       cleanWs()
     }
   }

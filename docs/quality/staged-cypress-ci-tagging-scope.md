@@ -23,7 +23,7 @@ The reported HTTP 429s occur when service tests run in parallel. This is the ope
 
 Use **one Jenkins build and workspace** for the three UI workers. Retain the existing Docker image, credentials, timeout wrapper, and `cypress-parallel` reporter integration.
 
-`test:staged:full` derives its manifest from the checked-in lane and resource tags: one serial service phase, one three-worker UI phase, and one serial reviewer UI phase. `test:staged:ui` runs the two UI phases without the service phase. `test:staged:specific` requires `MANUAL_SPEC_LIST` and runs the listed Cypress spec files serially without lane filtering; it is the staged targeted-file route until tag-based targeting is introduced. Admin coverage belongs in the UI phase; `@admin` is a functional tag and does not reserve a worker. The Section 508 suite is deliberately excluded from full regression and remains available through its dedicated Jenkins selections. `@exclusive` specs remain held out until their constraints are validated. The generated staged summary records both held-out and excluded counts. Keep the existing targeted choices available during migration. Set the staged choice as the default only after the full selection and later reviewer phase have been validated.
+`test:staged:full` derives its manifest from the checked-in lane and resource tags: one serial service phase, one three-worker UI phase, and one serial reviewer UI phase. `test:staged:ui` runs the two UI phases without the service phase. `test:staged:specific` requires `MANUAL_SPEC_LIST` and runs the listed Cypress spec files serially without lane filtering; it is the staged targeted-file route until tag-based targeting is introduced. `test:staged:smoke` runs the current `WebInterface/Smoke Tests` folder serially against TEST; `test:staged:smoke:dev` runs the same selection against DEV. These smoke routes intentionally use the existing folder-based smoke collection until a tagged smoke manifest is proven. Admin coverage belongs in the UI phase; `@admin` is a functional tag and does not reserve a worker. The Section 508 suite is deliberately excluded from full regression and remains available through its dedicated Jenkins selections. `@exclusive` specs remain held out until their constraints are validated. The generated staged summary records both held-out and excluded counts. Keep the existing targeted choices available during migration. Set the staged choice as the default only after the full selection and later reviewer phase have been validated.
 
 Use the Jenkins `build:container-only` selection when a branch change needs to publish a new Cypress image before its test command is available in the job UI. It always rebuilds and pushes the image, skips all test and report stages, and posts a build-only result. `BUILD_CONTAINER` is ignored for that selection.
 
@@ -57,9 +57,8 @@ Treat `grepFilterSpecs=true` as an optimization only after proving it does not o
 
 `@smoke` identifies a compact, high-signal release-health collection; it does
 not identify every test currently located in a `Smoke Tests` directory. It runs
-as its own UI phase. The later full UI-regression phase explicitly excludes
-`@smoke` so the same test is not executed twice; complete coverage is the union
-of the smoke and non-smoke UI selections. Do not remove or weaken regression
+as a separate targeted collection. The full initial UI regression includes
+`@smoke` tests; smoke selection does not remove them from that run. Do not remove or weaken regression
 coverage merely because a test is not a smoke candidate.
 
 Apply `@smoke` only to a stable happy-path workflow whose failure means the

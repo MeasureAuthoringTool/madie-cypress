@@ -221,7 +221,6 @@ fs.mkdirSync(outputDir, { recursive: true })
 const headers = ['Date', 'Build', 'Branch', 'OverallPassRate', 'ServicePassRate', 'UIPassRate', 'Duration', 'DurationMin', 'ServicePass', 'ServiceFail', 'UIPass', 'UIFail', 'Retries']
 const row = [date, build, branch, details.overallPassRate, details.servicePassRate, details.uiPassRate, durationHms(durationMs), details.durationMin, service.passed, service.failed, ui.passed, ui.failed, retries]
 fs.writeFileSync(path.join(outputDir, 'run-row.csv'), `${headers.join(',')}\n${row.map(csvCell).join(',')}\n`)
-fs.writeFileSync(path.join(outputDir, 'run-details.json'), `${JSON.stringify(details, null, 2)}\n`)
 fs.writeFileSync(path.join(outputDir, `run-details-build-${build}.json`), `${JSON.stringify(details, null, 2)}\n`)
 fs.writeFileSync(path.join(outputDir, 'run-test-rows.json'), `${JSON.stringify(runTestRows, null, 2)}\n`)
 fs.writeFileSync(path.join(outputDir, 'test-history.json'), `${JSON.stringify(runTestRows, null, 2)}\n`)
