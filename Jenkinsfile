@@ -28,7 +28,7 @@ pipeline {
         'test:ui:testcases:versionedmeasure:VersionedMeasure_CreateEditDeleteTestCase',
         'test:ui:measure:qdmexportvalidations',
         'impl:all:tests','impl:all:ui:tests','impl:all:services:tests','impl:ui:smoketests','impl:debug:pipeline',
-        'test:staged:full','test:staged:ui','test:staged:specific','test:staged:smoke','test:staged:smoke:dev','build:container-only'
+        'test:staged:full','test:staged:ui','test:staged:specific','test:staged:smoke','dev:staged:smoke','build:container-only'
       ],
       description: 'Choose the Test script to run, or build:container-only to rebuild and publish the Cypress image without tests.',
       name: 'TEST_SCRIPT'
@@ -188,7 +188,7 @@ pipeline {
         // Initial failures list and human-readable failure details
         sh '''
           cd "$WORKSPACE"
-          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ] || [ "${TEST_SCRIPT}" = "dev:staged:smoke" ]; then
             echo "Staged CI writes phase-local failure details; skipping legacy combined failure extraction."
             exit 0
           fi
@@ -203,7 +203,7 @@ pipeline {
         // Initial per-run Mochawesome bundle
         sh '''
           cd "$WORKSPACE"
-          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ] || [ "${TEST_SCRIPT}" = "dev:staged:smoke" ]; then
             echo "Staged CI archives a Mochawesome bundle per phase; skipping the legacy combined bundle."
             exit 0
           fi
@@ -219,7 +219,7 @@ pipeline {
 
         // Ensure rerun lists exist
         sh '''
-          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ] || [ "${TEST_SCRIPT}" = "dev:staged:smoke" ]; then
             echo "Staged CI does not create legacy rerun placeholders."
             exit 0
           fi
@@ -246,7 +246,7 @@ pipeline {
           set -e
           cd "$WORKSPACE"
 
-          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ]; then
+          if [ "${TEST_SCRIPT#test:staged:}" != "${TEST_SCRIPT}" ] || [ "${TEST_SCRIPT}" = "dev:staged:smoke" ]; then
             echo "Legacy global retries skipped: staged CI already performs phase-local retries."
             exit 0
           fi
@@ -415,7 +415,7 @@ pipeline {
     }
 
     stage('Reports') {
-      when { expression { params.TEST_SCRIPT != 'build:container-only' && !params.TEST_SCRIPT.startsWith('test:staged:') } }
+      when { expression { params.TEST_SCRIPT != 'build:container-only' && !(params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke') } }
       agent {
         docker {
           image "${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest"
@@ -520,10 +520,10 @@ pipeline {
             }
           }
 
-          if (params.TEST_SCRIPT.startsWith('test:staged:')) {
+          if ((params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
             List<String> stagedPhases = params.TEST_SCRIPT == 'test:staged:ui'
               ? ['ui', 'constrained-ui']
-              : params.TEST_SCRIPT.startsWith('test:staged:smoke')
+              : (params.TEST_SCRIPT == 'test:staged:smoke' || params.TEST_SCRIPT == 'dev:staged:smoke')
                 ? ['smoke']
               : params.TEST_SCRIPT == 'test:staged:specific'
                 ? ['specific']
@@ -603,7 +603,7 @@ Container build completed
 Outcome: ✅ Cypress container was rebuilt and pushed. No tests were run.
 
 ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
-""".stripIndent() : params.TEST_SCRIPT.startsWith('test:staged:') ? stagedMsg : """\
+""".stripIndent() : (params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke') ? stagedMsg : """\
 ${passed ? "All test cases passed" : "Failures remain after 2nd rerun"}
 Outcome: ${outcome}
 
@@ -630,7 +630,7 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
         }
       }
       script {
-        if (params.TEST_SCRIPT.startsWith('test:staged:')) {
+        if ((params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
           try {
             docker.image("${env.AWS_ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/madie-dev-cypress-ecr:latest").inside('-u 0') {
               sh 'npm run report:ci'
@@ -642,7 +642,7 @@ ${env.JOB_NAME} #${bn} (<${env.BUILD_URL}Open>)
       }
       script {
         String reportArtifacts = "mochawesome-*.tar.gz, failures-*.txt, failure-details-*.html, failure-summary-*.json, failure-trend-*.json, failure-trend-*.md, failure-trend-*.txt, artifacts/staged-ci/**/*, ci-artifacts/*"
-        if (!params.TEST_SCRIPT.startsWith('test:staged:')) {
+        if (!(params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
           reportArtifacts += ", cypress/results/*.json, runner-results/*.json"
         }
         archiveArtifacts artifacts: reportArtifacts, allowEmptyArchive: true, onlyIfSuccessful: false
