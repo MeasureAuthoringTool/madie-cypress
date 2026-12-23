@@ -50,10 +50,7 @@ if (scriptName === 'test:specific:files:parallel' || scriptName === 'test:specif
 }
 
 if (scriptName === 'test:staged:full' || scriptName === 'test:staged:ui') {
-  const manifestByScript = {
-    'test:staged:full': './staged-ci-full-manifest'
-  }
-  const fullManifest = require(manifestByScript['test:staged:full'])
+  const fullManifest = require('./staged-ci-full-manifest')
   const allSpecs = scriptName === 'test:staged:ui'
     ? fullManifest.phases.filter((phase) => phase.name !== 'service').flatMap((phase) => phase.specs)
     : fullManifest.allSpecs
