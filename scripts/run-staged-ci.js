@@ -3,8 +3,8 @@
 /**
  * Runs a staged-CI manifest. This is deliberately independent of
  * Jenkins' legacy global rerun stage: each phase retains its own report and
- * failed-test retry list. The full route runs service before UI; targeted
- * routes may select only their requested phases.
+ * failed-test retry list. The full route gates Smoke on Service and UI on
+ * Smoke; targeted routes may select only their requested phases.
  */
 
 const fs = require('fs')
@@ -193,7 +193,7 @@ function writeStagedSummary(outcomes) {
   const lines = [`# Staged Cypress CI ${manifestName}`, '']
   for (const outcome of outcomes) {
     const retryCount = Math.max(0, outcome.attempts.length - 1)
-    const status = outcome.passed ? 'passed' : 'failed'
+    const status = outcome.blockedBy ? `blocked by ${outcome.blockedBy}` : outcome.passed ? 'passed' : 'failed'
     const finalMetrics = outcome.finalMetrics || {}
     const counts = `${finalMetrics.testsPassing || 0} passed, ${finalMetrics.testsFailing || 0} failed`
     const retryNote = retryCount ? ` after ${retryCount} retr${retryCount === 1 ? 'y' : 'ies'}` : ''
@@ -217,7 +217,8 @@ function readMetrics(summaryPath) {
     testsPassing: Math.max(0, Number(execution.testsPassing) || 0),
     testsFailing: Math.max(0, Number(execution.testsFailing) || 0),
     testsSkipped: Math.max(0, Number(execution.testsSkipped) || 0),
-    failedSpecCount: Math.max(0, Number(summary.failedSpecCount) || 0)
+    failedSpecCount: Math.max(0, Number(summary.failedSpecCount) || 0),
+    missingSpecCount: Math.max(0, Number(execution.missingSpecCount) || 0)
   }
 }
 
@@ -244,6 +245,11 @@ function runPhase(phase) {
   let failureData = extractFailures(phase.name, 'initial')
   const initialMetrics = readMetrics(failureData.summary)
   attempts[0].metrics = initialMetrics
+  if (initialMetrics.testsPassing + initialMetrics.testsFailing === 0) {
+    const outcome = { name: phase.name, passed: false, reason: 'No tests ran in this phase.', attempts }
+    writePhaseOutcome(phase.name, outcome)
+    return outcome
+  }
   let finalMetrics = initialMetrics
   let retryTwoSkipped = ''
   for (let attempt = 1; attempt <= maxRetries && result.status !== 0; attempt += 1) {
@@ -264,7 +270,8 @@ function runPhase(phase) {
     attempts[attempts.length - 1].metrics = finalMetrics
   }
 
-  const passed = result.status === 0
+  const passed = result.status === 0 && finalMetrics.testsFailing === 0 &&
+    finalMetrics.failedSpecCount === 0 && finalMetrics.missingSpecCount === 0
   const outcome = {
     name: phase.name,
     passed,
@@ -281,11 +288,22 @@ function runPhase(phase) {
 fs.rmSync(reportRoot, { recursive: true, force: true })
 const outcomes = []
 for (const phase of phases) {
+  const blockingPhase = outcomes.find((outcome) => !outcome.passed && outcome.gate)
+  if (blockingPhase) {
+    const outcome = { name: phase.name, passed: false, blockedBy: blockingPhase.name, attempts: [] }
+    writePhaseOutcome(phase.name, outcome)
+    outcomes.push(outcome)
+    writeStagedSummary(outcomes)
+    console.error(`Staged CI skipped ${phase.name}: ${blockingPhase.name} failed after its phase-local retries.`)
+    continue
+  }
   const outcome = runPhase(phase)
+  outcome.gate = Boolean(phase.gate)
+  writePhaseOutcome(phase.name, outcome)
   outcomes.push(outcome)
   writeStagedSummary(outcomes)
   if (!outcome.passed) {
-    console.error(`Staged CI continuing: ${phase.name} did not pass after its phase-local retries.`)
+    console.error(`Staged CI ${phase.gate ? 'stopping after' : 'continuing after'} ${phase.name} failed after its phase-local retries.`)
   }
 }
 

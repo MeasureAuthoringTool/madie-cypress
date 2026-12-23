@@ -522,23 +522,24 @@ pipeline {
 
           if ((params.TEST_SCRIPT.startsWith('test:staged:') || params.TEST_SCRIPT == 'dev:staged:smoke')) {
             List<String> stagedPhases = params.TEST_SCRIPT == 'test:staged:ui'
-              ? ['ui', 'constrained-ui']
+              ? ['smoke', 'ui', 'constrained-ui']
               : (params.TEST_SCRIPT == 'test:staged:smoke' || params.TEST_SCRIPT == 'dev:staged:smoke')
                 ? ['smoke']
               : params.TEST_SCRIPT == 'test:staged:specific'
                 ? ['specific']
-                : ['service', 'ui', 'constrained-ui']
+                : ['service', 'smoke', 'ui', 'constrained-ui']
             Map<String, String> stagedOutcomes = stagedPhases.collectEntries { phase ->
               String outcomePath = "${ws}/artifacts/staged-ci/${phase}/outcome.json"
               [(phase): fileExists(outcomePath) ? readFile(outcomePath) : null]
             }
             List<String> missingOutcomePhases = stagedPhases.findAll { !stagedOutcomes[it] }
             List<String> incompletePhases = stagedPhases.findAll { stagedOutcomes[it]?.contains('"reason"') }
+            List<String> blockedPhases = stagedPhases.findAll { stagedOutcomes[it]?.contains('"blockedBy"') }
             List<String> failedTestPhases = stagedPhases.findAll { phase ->
               String phaseOutcome = stagedOutcomes[phase]
-              phaseOutcome && !phaseOutcome.contains('"passed": true') && !phaseOutcome.contains('"reason"')
+              phaseOutcome && !phaseOutcome.contains('"passed": true') && !phaseOutcome.contains('"reason"') && !phaseOutcome.contains('"blockedBy"')
             }
-            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && failedTestPhases.isEmpty()
+            boolean stagedPassed = missingOutcomePhases.isEmpty() && incompletePhases.isEmpty() && blockedPhases.isEmpty() && failedTestPhases.isEmpty()
             passed = stagedPassed
             stagedHeadline = stagedPassed ?
               "PASS — ${params.TEST_SCRIPT} completed" :
@@ -547,7 +548,7 @@ pipeline {
               '✅ All staged phases passed.' :
               missingOutcomePhases ? "❌ Staged execution was incomplete: missing outcome for ${missingOutcomePhases.join(', ')}." :
               incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
-              "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}."
+              "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}. Blocked phases: ${blockedPhases.join(', ') || 'none'}."
             String stagedSummaryPath = "${ws}/artifacts/staged-ci/summary.md"
             String stagedSummary = fileExists(stagedSummaryPath) ? readFile(stagedSummaryPath).trim() : 'Staged phase summary was not produced.'
             String stagedOutcomeLines = stagedPhases.collect { phase ->
@@ -555,7 +556,7 @@ pipeline {
               if (!outcomeText) return "• ${phase}: no outcome file"
               def passedMatch = outcomeText =~ /"testsPassing"\s*:\s*(\d+)/
               def failedMatch = outcomeText =~ /"testsFailing"\s*:\s*(\d+)/
-              String phaseStatus = outcomeText.contains('"passed": true') ? 'PASS' : outcomeText.contains('"reason"') ? 'INCOMPLETE' : 'FAIL'
+              String phaseStatus = outcomeText.contains('"blockedBy"') ? 'BLOCKED' : outcomeText.contains('"passed": true') ? 'PASS' : outcomeText.contains('"reason"') ? 'INCOMPLETE' : 'FAIL'
               String passedCount = passedMatch.find() ? passedMatch.group(1) : '?'
               String failedCount = failedMatch.find() ? failedMatch.group(1) : '?'
               return "• ${phase}: ${phaseStatus} (${passedCount} passed, ${failedCount} failed)"
@@ -575,7 +576,7 @@ pipeline {
               String phaseOutcome = "${ws}/artifacts/staged-ci/${phase.name}/outcome.json"
               if (fileExists(phaseOutcome)) {
                 String outcomeText = readFile(phaseOutcome)
-                if (!outcomeText.contains('"passed": true')) {
+                if (!outcomeText.contains('"passed": true') && !outcomeText.contains('"blockedBy"')) {
                   def finalAttemptMatch = outcomeText =~ /"finalAttempt"\s*:\s*"([^"]+)"/
                   String finalAttempt = finalAttemptMatch.find() ? finalAttemptMatch.group(1) : 'initial'
                   String attemptUrl = "${env.BUILD_URL}artifact/artifacts/staged-ci/${phase.name}/${finalAttempt}/"

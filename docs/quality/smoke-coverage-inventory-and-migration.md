@@ -22,7 +22,7 @@ The former path based smoke selection included all 64 call sites. Eight belong t
 
 ## Proposed compact smoke selection
 
-These are the initial selected cases. The tag manifest finds ten tests across nine specs. The other tests remain in full regression, and the full initial staged UI run still includes smoke-tagged tests.
+These are the initial selected cases. The tag manifest finds ten tests across nine specs. The other tests remain in full regression. Full staged CI runs selected smoke tests in its Smoke phase and excludes them from the later UI phase.
 
 | Capability | Candidate test | Why |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ The exact-body scan also found matching reviewer library/measure comment steps. 
 2. Review the title collisions and cross-area pairs above at assertion level. Record `duplicate`, `shared workflow only`, or `distinct contract`; delete or merge only proven duplicate tests in a separate behavior-preserving change.
 3. Add `@smoke` at test level to the chosen cases, keeping exactly one lane tag. Add a deterministic tag manifest audit that rejects an untagged or double-lane runnable test and shows the smoke list separately. Include inherited suite tags in the audit.
 4. Prove tagged smoke in focused TEST runs, including the selected session, QI-Core, QDM, library, test-case, and export cases. Compare full-title manifest before and after tagging; no regression test may disappear.
-5. Change the smoke command and staged CI selector from folder glob to audited tag manifest. Keep every selected smoke test in the full initial UI run, as requested. Keep constrained reviewer/resource routing intact.
+5. Change the smoke command and staged CI selector from folder glob to audited tag manifest. Keep every selected smoke test in full staged CI through the Smoke phase, and exclude it from the later UI phase to avoid duplicate execution. Keep constrained reviewer/resource routing intact.
 6. Move the 39 smoke-folder specs to domain folders, update named package/Jenkins paths and any fixture-relative paths, and run focused moved specs. Remove the empty folder only after no CI selector or documentation depends on it. Run `npm run compile`, `npm run quality:no-focused-tests`, `npm run ci:staged:tag-audit -- --strict`, and `git diff --check`, followed by the tagged smoke and full staged CI proof.
 
 ## Rule for new feature PRs

@@ -54,7 +54,7 @@ if (scriptName === 'test:staged:full' || scriptName === 'test:staged:ui') {
   const allSpecs = scriptName === 'test:staged:ui'
     ? fullManifest.phases.filter((phase) => phase.name !== 'service').flatMap((phase) => phase.specs)
     : fullManifest.allSpecs
-  writeSpecs(allSpecs)
+  writeSpecs([...new Set(allSpecs)])
   process.exit(0)
 }
 

@@ -4,6 +4,7 @@
 const fs = require('fs')
 const path = require('path')
 const ts = require('typescript')
+const smokeManifest = require('./staged-ci-smoke-manifest')
 
 const rootDir = path.resolve(__dirname, '..')
 const e2eRoot = path.join(rootDir, 'cypress', 'e2e')
@@ -87,8 +88,9 @@ for (const file of walk(e2eRoot).sort()) {
 }
 
 const phases = [
-  { name: 'service', tags: '@service', workers: 1, specs: service },
-  { name: 'ui', tags: '@ui+-@reviewer+-@exclusive', workers: 3, specs: ui },
+  { name: 'service', tags: '@service', workers: 1, gate: true, specs: service },
+  { ...smokeManifest.phases[0], gate: true },
+  { name: 'ui', tags: '@ui+-@smoke+-@reviewer+-@exclusive', workers: 3, specs: ui },
   { name: 'constrained-ui', tags: '@ui+@reviewer', workers: 1, specs: reviewer }
 ]
 
@@ -98,7 +100,7 @@ if (phases.some((phase) => phase.specs.length === 0)) {
 
 module.exports = {
   phases,
-  allSpecs: phases.flatMap((phase) => phase.specs),
+  allSpecs: [...new Set(phases.flatMap((phase) => phase.specs))],
   heldOut,
   excludedAccessibility
 }
