@@ -11,7 +11,7 @@ let newMeasureName = ''
 let newCqlLibraryName = ''
 const measureCql = QiCore6Cql.cqlCMS125
 
-describe('Validations on Measure Details page', () => {
+describe('Validations on Measure Details page', { tags: '@ui' }, () => {
 
     beforeEach('Create New Measure and Login', () => {
 
@@ -269,7 +269,7 @@ describe('Validations on Measure Details page', () => {
     })
 })
 
-describe('Create Measure validations', () => {
+describe('Create Measure validations', { tags: '@ui' }, () => {
 
     beforeEach('Create New Measure and Login', () => {
 
@@ -459,7 +459,7 @@ describe('Create Measure validations', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@ui' }, () => {
 
     let measureName = 'CreateValidationsMP' + Date.now()
     let CqlLibraryName = 'CreateValidationsMPLib' + Date.now()

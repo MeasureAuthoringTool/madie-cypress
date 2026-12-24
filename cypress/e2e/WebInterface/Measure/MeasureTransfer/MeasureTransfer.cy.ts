@@ -26,7 +26,7 @@ const testCaseTitle = 'Title for Auto Test'
 const testCaseDescription = 'DENOMFail'
 const testCaseSeries = 'SBTestSeries'
 
-describe('Measure Transfer - Measure set transfer & Non-owner checks', () => {
+describe('Measure Transfer - Measure set transfer & Non-owner checks', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Set Access Token', () => {
 
@@ -128,7 +128,7 @@ describe('Measure Transfer - Measure set transfer & Non-owner checks', () => {
     })
 })
 
-describe('Delete Test Case with Transferred user', () => {
+describe('Delete Test Case with Transferred user', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Set Access Token', () => {
 

@@ -20,7 +20,7 @@ let measureCQL = MeasureCQL.simpleQDM_CQL
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Validating Population tabs and fields, specific to QDM', () => {
+describe('Validating Population tabs and fields, specific to QDM', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -317,7 +317,7 @@ describe('Validating Population tabs and fields, specific to QDM', () => {
     })
 })
 
-describe('Validating Non-owner access to Base Configuration page', () => {
+describe('Validating Non-owner access to Base Configuration page', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -374,7 +374,7 @@ describe('Validating Non-owner access to Base Configuration page', () => {
     })
 })
 
-describe('Updates on Base Configuration page', () => {
+describe('Updates on Base Configuration page', { tags: '@ui' }, () => {
 
     newMeasureName = measureName + Date.now()
     newCqlLibraryName = CqlLibraryName + Date.now()

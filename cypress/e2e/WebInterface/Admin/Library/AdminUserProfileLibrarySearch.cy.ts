@@ -7,7 +7,7 @@ import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
 
 type LibraryOwnershipType = 'OWNED' | 'SHARED'
 
-describe('Admin user profile library search and filtering', () => {
+describe('Admin user profile library search and filtering', { tags: ['@ui', '@admin'] }, () => {
     let targetLibraryName = ''
     let controlLibraryName = ''
     let libraryOwner = ''

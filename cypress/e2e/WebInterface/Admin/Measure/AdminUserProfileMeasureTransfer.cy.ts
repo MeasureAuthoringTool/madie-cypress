@@ -43,7 +43,7 @@ const assertTransferDialog = (
     cy.get('body').type('{esc}')
 }
 
-describe('Admin user profile Measure Transfer', () => {
+describe('Admin user profile Measure Transfer', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let measureOwner = ''

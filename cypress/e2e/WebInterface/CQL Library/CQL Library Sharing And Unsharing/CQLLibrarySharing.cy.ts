@@ -15,7 +15,7 @@ const validCql = LibraryCQL.validCQL4QICORELib
 let harpUserALT = ''
 let CQLLibraryName = ''
 
-describe('CQL Library Sharing', () => {
+describe('CQL Library Sharing', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'LibrarySharing1' + Date.now()
         harpUserALT = OktaLogin.getUser(true)
@@ -76,7 +76,7 @@ describe('CQL Library Sharing', () => {
     })
 })
 
-describe('CQL Library Sharing - Multiple instances', () => {
+describe('CQL Library Sharing - Multiple instances', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'LibrarySharing2' + Date.now()
         harpUserALT = OktaLogin.getUser(true)
@@ -160,7 +160,7 @@ describe('CQL Library Sharing - Multiple instances', () => {
     })
 })
 
-describe("Remove user's share access from a library", () => {
+describe("Remove user's share access from a library", { tags: '@ui' }, () => {
     beforeEach('Create library and Set Access Token', () => {
         CQLLibraryName = 'LibrarySharing' + Date.now()
         harpUserALT = OktaLogin.getUser(true)
@@ -203,7 +203,7 @@ describe("Remove user's share access from a library", () => {
     })
 })
 
-describe('Share CQL Library using Action Center buttons', () => {
+describe('Share CQL Library using Action Center buttons', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'LibrarySharing3' + Date.now()
         harpUserALT = OktaLogin.getUser(true)
@@ -337,7 +337,7 @@ describe('Share CQL Library using Action Center buttons', () => {
     })
 })
 
-describe('Share CQL Library using Action Center buttons - Multiple instances', () => {
+describe('Share CQL Library using Action Center buttons - Multiple instances', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'LibrarySharing4' + Date.now()
         harpUserALT = OktaLogin.getUser(true)

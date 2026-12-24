@@ -45,7 +45,7 @@ const currentMeasureCql = (): string =>
     )
 
 
-describe('Qi-Core CQL Parameters', () => {
+describe('Qi-Core CQL Parameters', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -274,7 +274,7 @@ describe('Qi-Core CQL Parameters', () => {
     })
 })
 
-describe('Delete Saved Parameters', () => {
+describe('Delete Saved Parameters', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -356,7 +356,7 @@ describe('Delete Saved Parameters', () => {
     })
 })
 
-describe('Qi-Core CQL Parameters - Measure ownership Validations', () => {
+describe('Qi-Core CQL Parameters - Measure ownership Validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

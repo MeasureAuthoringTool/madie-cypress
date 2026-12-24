@@ -10,7 +10,7 @@ let measureName = 'AddMeasureGroup' + Date.now()
 let CqlLibraryName1 = 'AddMeasureGroupLib' + Date.now()
 let measureCQL = MeasureCQL.ICFCleanTest_CQL
 
-describe('Validate Measure Group additions', () => {
+describe('Validate Measure Group additions', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Measure Group and Login', () => {
 

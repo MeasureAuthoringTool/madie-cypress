@@ -7,7 +7,7 @@ const coreMeasureName = 'AdminTransferMeasure'
 const coreLibName = 'AdminTransferMeasureLib'
 const now = Date.now()
 
-describe('Transfer ownership of measure via Admin API', () => {
+describe('Transfer ownership of measure via Admin API', { tags: '@service' }, () => {
 
     before('Create many measures', () => {
 

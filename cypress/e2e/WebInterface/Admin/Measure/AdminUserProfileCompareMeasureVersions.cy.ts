@@ -1,5 +1,5 @@
 import { AdminUserProfilePage } from '../../../../Shared/AdminUserProfilePage'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
@@ -7,12 +7,13 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { MeasureDraftBody, TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile Compare Measure Versions', () => {
+describe('Admin user profile Compare Measure Versions', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let draftMeasureName = ''
     let cqlLibraryName = ''
     let profileOwner = ''
-    const measureCql = MeasureCQL.CQL_For_Cohort
+    let hasSecondVersion = false
+    const measureCql = MeasureCQL.CQL_For_Cohort_Six
 
     beforeEach(() => {
         const uniqueSuffix = Date.now()
@@ -20,47 +21,61 @@ describe('Admin user profile Compare Measure Versions', () => {
         draftMeasureName = `${measureName}Draft`
         cqlLibraryName = `AdminProfileCompareLib${uniqueSuffix}`
         profileOwner = OktaLogin.getUser(false)
+        hasSecondVersion = false
 
-        CreateMeasurePage.CreateQICoreMeasureAPI(measureName, cqlLibraryName, measureCql)
-        TestData.saveMeasureCql(`${measureCql}\n`).then((response) => {
-            TestData.expectSavedMeasureCql(response)
+        CreateMeasurePage.CreateMeasureAPI(measureName, cqlLibraryName, SupportedModels.qiCore6, {
+            measureCql,
+            measureScoring: 'Cohort',
+            patientBasis: 'boolean'
         })
-        MeasureGroupPage.CreateCohortMeasureGroupAPI()
-        TestData.readMeasure().then((measureResponse) => {
-            const measure = measureResponse.body
+        return TestData.saveMeasureCql(`${measureCql}\n`)
+            .then((response) => {
+                TestData.expectSavedMeasureCql(response)
+                MeasureGroupPage.CreateCohortMeasureGroupAPI()
+                return TestData.readMeasure()
+            })
+            .then((measureResponse) => {
+                const measure = measureResponse.body
 
-            TestData.versionMeasure().then((response) => {
-                expect(response.status).to.eq(200)
+                return TestData.versionMeasure().then((response) => {
+                    expect(response.status).to.eq(200)
 
-                const draftBody: MeasureDraftBody = {
-                    measureName: draftMeasureName,
-                    cqlLibraryName,
-                    model: measure.model,
-                    createdBy: profileOwner,
-                    cql: measure.cql,
-                    elmJson: measure.elmJson,
-                    ecqmTitle: measure.ecqmTitle,
-                    measurementPeriodStart: measure.measurementPeriodStart,
-                    measurementPeriodEnd: measure.measurementPeriodEnd
-                }
+                    const draftBody: MeasureDraftBody = {
+                        measureName: draftMeasureName,
+                        cqlLibraryName,
+                        model: measure.model,
+                        createdBy: profileOwner,
+                        cql: measure.cql,
+                        elmJson: measure.elmJson,
+                        ecqmTitle: measure.ecqmTitle,
+                        measurementPeriodStart: measure.measurementPeriodStart,
+                        measurementPeriodEnd: measure.measurementPeriodEnd
+                    }
 
-                TestData.requestMeasureDraft(draftBody).then((draftResponse) => {
-                    expect(draftResponse.status).to.eq(201)
-                    TestData.writeFixture('measureId1', draftResponse.body.id)
-                    TestData.readMeasure().then((versionResponse) => {
-                        TestData.requestMeasureById('GET', draftResponse.body.id).then((createdDraftResponse) => {
-                            expect(createdDraftResponse.body.measureSetId).to.eq(versionResponse.body.measureSetId)
+                    return TestData.requestMeasureDraft(draftBody).then((draftResponse) => {
+                        expect(draftResponse.status).to.eq(201)
+                        return TestData.writeFixture('measureId1', draftResponse.body.id).then(() => {
+                            return TestData.readMeasure().then((versionResponse) => {
+                                return TestData.requestMeasureById('GET', draftResponse.body.id).then((createdDraftResponse) => {
+                                    expect(createdDraftResponse.body.measureSetId).to.eq(versionResponse.body.measureSetId)
+                                })
+                            })
                         })
                     })
                 })
             })
-        })
-
     })
 
     afterEach(() => {
-        Utilities.deleteVersionedMeasure(measureName, cqlLibraryName)
-        Utilities.deleteMeasure(undefined, undefined, false, false, 1)
+        const deleteInitialVersion = () => Utilities.deleteVersionedMeasure(measureName, cqlLibraryName)
+
+        if (hasSecondVersion) {
+            return Utilities.deleteMeasure(undefined, undefined, false, false, 2)
+                .then(() => Utilities.deleteVersionedMeasure(undefined, undefined, false, false, 1))
+                .then(deleteInitialVersion)
+        }
+
+        return Utilities.deleteMeasure(undefined, undefined, false, false, 1).then(deleteInitialVersion)
     })
 
     const searchForMeasureSet = () => {
@@ -133,6 +148,7 @@ describe('Admin user profile Compare Measure Versions', () => {
         TestData.versionMeasure('major', 1).then((response) => {
             expect(response.status).to.eq(200)
             expect(response.body.version).to.eq('2.0.000')
+            hasSecondVersion = true
         })
         TestData.readMeasureId(1).then((secondVersionId) => {
             TestData.requestMeasureById('GET', secondVersionId).then((secondVersionResponse) => {

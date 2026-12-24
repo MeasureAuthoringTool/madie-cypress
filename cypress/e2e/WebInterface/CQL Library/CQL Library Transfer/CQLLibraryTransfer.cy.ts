@@ -19,7 +19,7 @@ const transferCurrentCqlLibrary = (harpId: string): void => {
     })
 }
 
-describe('CQL Library Transfer', () => {
+describe('CQL Library Transfer', { tags: '@ui' }, () => {
 
     beforeEach('Create CQL Library', () => {
 
@@ -68,7 +68,7 @@ describe('CQL Library Transfer', () => {
     })
 })
 
-describe('CQL Library Transfer - Action Centre buttons', () => {
+describe('CQL Library Transfer - Action Centre buttons', { tags: '@ui' }, () => {
 
     beforeEach('Create Library and Set Access Token', () => {
 
@@ -229,7 +229,7 @@ describe('CQL Library Transfer - Action Centre buttons', () => {
     })
 })
 
-describe('CQL Library Transfer - Multiple instances', () => {
+describe('CQL Library Transfer - Multiple instances', { tags: '@ui' }, () => {
 
     beforeEach('Create CQL Library', () => {
         

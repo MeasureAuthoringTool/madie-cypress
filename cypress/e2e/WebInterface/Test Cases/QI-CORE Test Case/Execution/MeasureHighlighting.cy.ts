@@ -1064,7 +1064,7 @@ let tcJson =
     '  ]\n' +
     '}'
 
-describe('Measure Highlighting', () => {
+describe('Measure Highlighting', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
@@ -1146,7 +1146,7 @@ describe('Measure Highlighting', () => {
     })
 })
 
-describe('Highlighting accurately appears for a single PC measure', () => {
+describe('Highlighting accurately appears for a single PC measure', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1240,7 +1240,7 @@ describe('Highlighting accurately appears for a single PC measure', () => {
     })
 })
 
-describe('Highlighting accurately appears for a multiple PC measure', () => {
+describe('Highlighting accurately appears for a multiple PC measure', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1420,7 +1420,7 @@ describe('Highlighting accurately appears for a multiple PC measure', () => {
     })
 })
 
-describe('Verify multiple IPs on the highlighting tab', () => {
+describe('Verify multiple IPs on the highlighting tab', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
@@ -1500,7 +1500,7 @@ describe('Verify multiple IPs on the highlighting tab', () => {
     })
 })
 
-describe('Highlighting tab shows Results, Definitions, Functions, and Unused sections', () => {
+describe('Highlighting tab shows Results, Definitions, Functions, and Unused sections', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1615,7 +1615,7 @@ describe('Highlighting tab shows Results, Definitions, Functions, and Unused sec
     })
 })
 
-describe('Highlighting tab sub-sections default to expanded but can be collapsed', () => {
+describe('Highlighting tab sub-sections default to expanded but can be collapsed', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1757,7 +1757,7 @@ describe('Highlighting tab sub-sections default to expanded but can be collapsed
     })
 })
 
-describe('Highlighting accurately appears for a measure with same Definition in the library', () => {
+describe('Highlighting accurately appears for a measure with same Definition in the library', { tags: '@ui' }, () => {
     beforeEach('Create measure, measure group, test case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(
             measureName,
@@ -1847,7 +1847,7 @@ describe('Highlighting accurately appears for a measure with same Definition in 
     })
 })
 
-describe('Verify highlighting occurs on a newly versioned measure', () => {
+describe('Verify highlighting occurs on a newly versioned measure', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
@@ -1938,7 +1938,7 @@ describe('Verify highlighting occurs on a newly versioned measure', () => {
     })
 })
 
-describe('Verify highlighting occurs on an old versioned measure', () => {
+describe('Verify highlighting occurs on an old versioned measure', { tags: '@ui' }, () => {
     /*
     Using measure "Chlamydia Screening in WomenFHIR" version 0.2.000 QI-Core v4.1.1
     */

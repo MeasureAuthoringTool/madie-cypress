@@ -8,12 +8,12 @@ const lastActivityStorageName = 'madie_last_activity'
 const idleTimeoutOverrideStorageName = 'madie_idle_timeout_override'
 const WARNING_TITLE = 'Session Expiration Warning'
 
-describe('Session persistence', () => {
+describe('Session persistence', { tags: '@ui' }, () => {
     afterEach(() => {
         return cy.clearLocalStorage(idleTimeoutOverrideStorageName).clearLocalStorage(lastActivityStorageName)
     })
 
-    it('records initial authenticated activity in local storage', () => {
+    it('records initial authenticated activity in local storage', { tags: '@smoke' }, () => {
         step('Login and verify activity tracking starts')
         const loginStartedAt = Date.now()
         OktaLogin.Login()

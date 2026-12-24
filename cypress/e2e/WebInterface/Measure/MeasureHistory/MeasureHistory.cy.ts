@@ -33,7 +33,7 @@ measureData.measureScoring = 'Cohort'
 measureData.patientBasis = 'true'
 measureData.measureCql = measureCQL
 
-describe('Measure History - Create, Update, CMS ID, Sharing and Unsharing Actions', () => {
+describe('Measure History - Create, Update, CMS ID, Sharing and Unsharing Actions', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         measureData.ecqmTitle = measureName + Date.now()
         measureData.cqlLibraryName = cqlLibraryName + Date.now()
@@ -175,7 +175,7 @@ describe('Measure History - Create, Update, CMS ID, Sharing and Unsharing Action
     })
 })
 
-describe('Measure History - Version and Draft actions', () => {
+describe('Measure History - Version and Draft actions', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         measureData.ecqmTitle = measureName + 'Version' + Date.now()
         measureData.cqlLibraryName = cqlLibraryName + 'Version' + Date.now()
@@ -232,7 +232,7 @@ describe('Measure History - Version and Draft actions', () => {
     })
 })
 
-describe('Measure History - Associate Measure and Export Measure actions', () => {
+describe('Measure History - Associate Measure and Export Measure actions', { tags: '@ui' }, () => {
     const qdmMeasure: CreateMeasureOptions = {
         measureScoring: 'Proportion',
         patientBasis: 'false',
@@ -346,7 +346,7 @@ describe('Measure History - Associate Measure and Export Measure actions', () =>
     })
 })
 
-describe('Measure History - Qi Core Export Test case Action', () => {
+describe('Measure History - Qi Core Export Test case Action', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
     deleteDownloadsFolderBeforeEach()
     let qiCoreMeasureName = ''
@@ -399,7 +399,7 @@ describe('Measure History - Qi Core Export Test case Action', () => {
     })
 })
 
-describe('Measure History - QDM Export Test case Action', () => {
+describe('Measure History - QDM Export Test case Action', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
     deleteDownloadsFolderBeforeEach()
 

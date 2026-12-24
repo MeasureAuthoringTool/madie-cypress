@@ -2,6 +2,7 @@ import { verifyDownloadTasks } from 'cy-verify-downloads'
 import { defineConfig } from 'cypress'
 
 const { lighthouse, prepareAudit } = require("@cypress-audit/lighthouse")
+const { plugin: cypressGrepPlugin } = require('@cypress/grep/plugin')
 const fs = require('fs-extra')
 const xlsx = require('xlsx')
 const xml2js = require('xml2js')
@@ -21,7 +22,7 @@ export default defineConfig({
   numTestsKeptInMemory: 0,
   reporter: 'mochawesome',
   reporterOptions: {
-    reportDir: 'cypress/results',
+    reportDir: process.env.CYPRESS_REPORT_DIR || 'cypress/results',
     overwrite: false,
     html: false,
     timestamp: 'mmddyyyy_HHMMss',
@@ -91,7 +92,15 @@ export default defineConfig({
           }
       })
 
-      return require('./cypress/plugins/index.js')(on, config)
+      const environmentConfig = require('./cypress/plugins/index.js')(on, config)
+      const resolvedConfig = {
+        ...config,
+        ...environmentConfig,
+        env: { ...config.env, ...environmentConfig.env },
+        expose: { ...config.expose, ...environmentConfig.expose }
+      }
+      cypressGrepPlugin(resolvedConfig)
+      return resolvedConfig
     },
     baseUrl: 'https://dev-madie.hcqis.org',
   },

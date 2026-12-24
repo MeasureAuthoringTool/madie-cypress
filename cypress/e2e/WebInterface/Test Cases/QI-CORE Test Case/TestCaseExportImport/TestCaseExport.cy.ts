@@ -23,7 +23,7 @@ const downloadsFolder = Cypress.config('downloadsFolder')
 const { deleteDownloadsFolderBeforeAll, deleteDownloadsFolderBeforeEach } = require('cypress-delete-downloads-folder')
 const zipPath = 'cypress/downloads/eCQMTitle4QICore-v0.0.000-FHIR-TestCases.zip'
 
-describe('QI-Core Single Test Case Export', () => {
+describe('QI-Core Single Test Case Export', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
     deleteDownloadsFolderBeforeEach()
@@ -142,7 +142,7 @@ describe('QI-Core Single Test Case Export', () => {
     })
 })
 
-describe('QI-Core Test Case Export for all test cases', () => {
+describe('QI-Core Test Case Export for all test cases', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 

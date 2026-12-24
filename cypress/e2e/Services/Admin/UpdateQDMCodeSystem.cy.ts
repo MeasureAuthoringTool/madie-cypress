@@ -396,7 +396,7 @@ const testCase: TestCase = {
 }
 let harpUser = ''
 
-describe('Admin API - Update CodeSystem value in QDM test cases', () => {
+describe('Admin API - Update CodeSystem value in QDM test cases', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 

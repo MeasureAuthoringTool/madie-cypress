@@ -63,7 +63,7 @@ const replaceCqlFixture = (fileName: string): void => {
     })
 }
 
-describe('Validate CQL Editor tab sticky footer', () => {
+describe('Validate CQL Editor tab sticky footer', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -105,7 +105,7 @@ describe('Validate CQL Editor tab sticky footer', () => {
     })
 })
 
-describe('Measure: CQL Editor', () => {
+describe('Measure: CQL Editor', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -413,7 +413,7 @@ describe('Measure: CQL Editor', () => {
     })
 })
 
-describe('Measure: CQL Editor: valueSet', () => {
+describe('Measure: CQL Editor: valueSet', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -493,7 +493,7 @@ describe('Measure: CQL Editor: valueSet', () => {
     })
 })
 
-describe('CQL errors with included libraries', () => {
+describe('CQL errors with included libraries', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -559,7 +559,7 @@ describe('CQL errors with included libraries', () => {
     })
 })
 
-describe('Measure: CQL Editor: using line : QI Core', () => {
+describe('Measure: CQL Editor: using line : QI Core', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(newCQLTestMeasureName, newCQLTestCqlLibraryName)
         OktaLogin.SessionLogin()
@@ -627,7 +627,7 @@ describe('Measure: CQL Editor: using line : QI Core', () => {
     })
 })
 
-describe('Measure: CQL Editor: using line : FHIR', () => {
+describe('Measure: CQL Editor: using line : FHIR', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(newCQLTestMeasureName, newCQLTestCqlLibraryName)
         OktaLogin.SessionLogin()

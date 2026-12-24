@@ -188,7 +188,7 @@ const addPeriodSaveAndAssertValidJson = (...expectedJson: string[]): void => {
     TestCasesPage.assertJsonEditorText(...expectedJson)
 }
 
-describe('Test Case Builder Basics', () => {
+describe('Test Case Builder Basics', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         const timestamp = Date.now()
         measureName = 'BuilderBasicTC' + timestamp

@@ -39,7 +39,7 @@ let measureCQL =
 const currentMeasureCql = (): string =>
     measureCQL.replace(/^library\s+\S+\s+version\s+'[^']'/, `library ${CqlLibraryName} version '0.0.000'`)
 
-describe('QDM CQL Parameters', () => {
+describe('QDM CQL Parameters', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -221,7 +221,7 @@ describe('QDM CQL Parameters', () => {
     })
 })
 
-describe('Delete Saved Parameters', () => {
+describe('Delete Saved Parameters', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.SessionLogin()
@@ -309,7 +309,7 @@ describe('Delete Saved Parameters', () => {
     })
 })
 
-describe('QDM CQL Parameters - Measure ownership Validations', () => {
+describe('QDM CQL Parameters - Measure ownership Validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.SessionAltLogin()

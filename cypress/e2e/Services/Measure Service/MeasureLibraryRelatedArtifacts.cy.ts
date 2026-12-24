@@ -43,7 +43,7 @@ const relatedArtifactResources = (library: LibraryResource): string[] =>
         .map((artifact) => artifact.resource)
         .filter((resource): resource is string => Boolean(resource))
 
-describe('Measure Library related artifacts', () => {
+describe('Measure Library related artifacts', { tags: '@service' }, () => {
     const uniqueSuffix = Date.now()
     const measureName = `MeasureLibraryRelatedArtifacts${uniqueSuffix}`
     const cqlLibraryName = `MeasureLibraryRelatedArtifactsLibrary${uniqueSuffix}`

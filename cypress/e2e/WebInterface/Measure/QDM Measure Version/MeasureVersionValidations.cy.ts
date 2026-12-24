@@ -59,7 +59,7 @@ function generateQDMCQLWithErrors(libraryName: string): string {
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Versioning validations', () => {
+describe('Measure Versioning validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         measureName = 'TestMeasureA' + Date.now() + randValue
@@ -163,7 +163,7 @@ describe('Measure Versioning validations', () => {
     })
 })
 
-describe('Create Test case for QDM Versioned Measure', () => {
+describe('Create Test case for QDM Versioned Measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue
@@ -207,7 +207,7 @@ describe('Create Test case for QDM Versioned Measure', () => {
     })
 })
 
-describe('Edit Test case for QDM Versioned Measure', () => {
+describe('Edit Test case for QDM Versioned Measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue
@@ -304,7 +304,7 @@ describe('Edit Test case for QDM Versioned Measure', () => {
     })
 })
 
-describe('Non Measure owner unable to create Version', () => {
+describe('Non Measure owner unable to create Version', { tags: '@ui' }, () => {
     before('Create Measure with regular user and Login as Alt user', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue

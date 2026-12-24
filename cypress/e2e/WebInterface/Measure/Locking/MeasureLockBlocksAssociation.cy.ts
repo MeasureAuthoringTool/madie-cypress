@@ -43,7 +43,7 @@ const selectMeasureByName = (measureName: string) => {
     })
 }
 
-describe('Measure Association is not allowed when QiCore measure is locked', () => {
+describe('Measure Association is not allowed when QiCore measure is locked', { tags: '@ui' }, () => {
     beforeEach('Create measures', () => {
         harpUserALT = OktaLogin.getUser(true)
 

@@ -44,22 +44,26 @@ let measureCQL =
     'define function hoursObs(e Encounter):\n' +
     '  duration in hours of e.period'
 
-describe('Non Boolean Measure Observation Actual values', () => {
+const openMeasureForActualValues = () => {
+    MeasuresPage.searchForMeasureByName(measureName)
+    MeasuresPage.actionCenter('edit')
+}
+
+describe('Non Boolean Measure Observation Actual values', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJsonIppPass)
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        OktaLogin.UILogout()
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Verify Actual values for Non Boolean CV Measure', () => {
         //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
+        openMeasureForActualValues()
 
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
@@ -99,17 +103,14 @@ describe('Non Boolean Measure Observation Actual values', () => {
 
         //Click on RunTest Button
         cy.get(TestCasesPage.testCaseMSRPOPLExpected).type('1')
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
-        cy.get(TestCasesPage.runTestButton).should('exist')
-        cy.get(TestCasesPage.runTestButton).should('be.visible')
-        cy.get(TestCasesPage.runTestButton).should('be.enabled')
-        cy.get(TestCasesPage.runTestButton).click()
+        TestCasesPage.saveTestCaseAndWait()
+        TestCasesPage.runTestCaseAndWaitForCompletion()
         cy.get(TestCasesPage.cvMeasureObservationActualValue).should('have.value', '30')
     })
 
     it('Verify Actual values for Non Boolean Ratio Measure with MO', () => {
         //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
+        openMeasureForActualValues()
 
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
@@ -168,32 +169,28 @@ describe('Non Boolean Measure Observation Actual values', () => {
         //Click on RunTest Button
         cy.get(TestCasesPage.testCaseDENOMExpected).type('1')
         cy.get(TestCasesPage.testCaseNUMERExpected).type('1')
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
-        cy.get(TestCasesPage.runTestButton).should('exist')
-        cy.get(TestCasesPage.runTestButton).should('be.visible')
-        cy.get(TestCasesPage.runTestButton).should('be.enabled')
-        cy.get(TestCasesPage.runTestButton).click()
+        TestCasesPage.saveTestCaseAndWait()
+        TestCasesPage.runTestCaseAndWaitForCompletion()
         cy.get(TestCasesPage.denominatorMeasureObservationActualValue).should('have.value', '30')
         cy.get(TestCasesPage.numeratorMeasureObservationActualValue).should('have.value', '30')
     })
 })
 
-describe('Boolean Measure Observation Actual values', () => {
+describe('Boolean Measure Observation Actual values', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJsonIppPass)
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        OktaLogin.UILogout()
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Verify Actual values for Boolean CV Measure', () => {
         //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
+        openMeasureForActualValues()
 
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
@@ -228,17 +225,14 @@ describe('Boolean Measure Observation Actual values', () => {
         //Click on RunTest Button
         TestCasesPage.checkExpectedActualCheckbox(TestCasesPage.testCaseMSRPOPLExpected)
         cy.get(TestCasesPage.testCaseMSRPOPLExpected).should('be.checked')
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
-        cy.get(TestCasesPage.runTestButton).should('exist')
-        cy.get(TestCasesPage.runTestButton).should('be.visible')
-        cy.get(TestCasesPage.runTestButton).should('be.enabled')
-        cy.get(TestCasesPage.runTestButton).click()
+        TestCasesPage.saveTestCaseAndWait()
+        TestCasesPage.runTestCaseAndWaitForCompletion()
         cy.get(TestCasesPage.cvMeasureObservationActualValue).should('have.value', '1')
     })
 
     it('Verify Actual values for Boolean Ratio Measure with MO', () => {
         //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
+        openMeasureForActualValues()
 
         CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
@@ -297,16 +291,13 @@ describe('Boolean Measure Observation Actual values', () => {
         cy.get(TestCasesPage.testCaseNUMERExpected).should('be.checked')
 
         cy.get(TestCasesPage.detailsTab).click()
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        TestCasesPage.saveTestCaseAndWait()
 
         cy.get(TestCasesPage.successMsg).should('be.visible')
 
         TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseDENOMExpected })
 
-        cy.get(TestCasesPage.runTestButton).should('exist')
-        cy.get(TestCasesPage.runTestButton).should('be.visible')
-        cy.get(TestCasesPage.runTestButton).should('be.enabled')
-        cy.get(TestCasesPage.runTestButton).click()
+        TestCasesPage.runTestCaseAndWaitForCompletion()
 
         cy.get(TestCasesPage.denominatorMeasureObservationActualValue).should('have.value', '1')
         cy.get(TestCasesPage.numeratorMeasureObservationActualValue).should('have.value', '14')

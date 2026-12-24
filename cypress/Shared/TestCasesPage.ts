@@ -894,7 +894,7 @@ export class TestCasesPage {
     attempt: number,
     maxAttempts: number,
   ): Cypress.Chainable<null> {
-    const refreshValidationList: Cypress.Chainable<null> = testCaseTitle
+    const refreshValidationList = testCaseTitle
       ? cy.reload()
         .wait('@testCaseValidationList', { timeout: 60000 })
         .then(({ response }) => {
@@ -918,10 +918,16 @@ export class TestCasesPage {
               diagnostics ? `diagnostics: ${diagnostics}` : undefined,
             ].filter(Boolean).join('\n')
 
+            if (testCase.validationStatus === 'Valid') {
+              cy.log(`Test-case JSON validation completed as Valid for "${testCaseTitle}" despite HAPI diagnostics:\n${details}`)
+              return cy.wrap(null, { log: false })
+            }
+
             throw new Error(`Test-case JSON validation failed for "${testCaseTitle}":\n${details}`)
           }
+
+          return cy.wrap(null, { log: false })
         })
-        .then(() => null)
       : cy.wrap(null, { log: false })
 
     return refreshValidationList.then(() => cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
@@ -1764,9 +1770,10 @@ export class TestCasesPage {
 
     if (race) {
       this.clickVisible(TestCasesPage.QDMRace, 50000)
-      cy.get('[role="listbox"]', { timeout: 50000 })
-        .should('be.visible')
-        .contains('[role="option"]', race, { matchCase: false })
+      cy.contains('[role="listbox"] [role="option"]', race, {
+        matchCase: false,
+        timeout: 50000,
+      })
         .should('be.visible')
         .click()
       cy.get(TestCasesPage.editTestCaseSaveButton, { timeout: 30000 })

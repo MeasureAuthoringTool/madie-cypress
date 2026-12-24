@@ -18,7 +18,7 @@ const TCSeries = 'SBTestSeries'
 const TCTitle = 'test case title'
 const TCDescription = 'DENOMFail1651609688032'
 
-describe('Read only for measure, measure group, and test cases that user does not own', () => {
+describe('Read only for measure, measure group, and test cases that user does not own', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Measure Group, and Test Case with alt userLogin', () => {
 

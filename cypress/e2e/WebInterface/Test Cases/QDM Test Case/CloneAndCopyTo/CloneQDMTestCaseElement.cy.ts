@@ -18,7 +18,7 @@ let measureQDMNPBCQL = MeasureCQL.qdmCQLNonPatienBasedTest
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Clone QDM Test Case', () => {
+describe('Clone QDM Test Case', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

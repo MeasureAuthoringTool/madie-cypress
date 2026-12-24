@@ -22,7 +22,7 @@ const replaceCqlFromFixture = (fixture: string): void => {
     MonacoEditor.append(CQLLibraryPage.cqlLibraryEditorTextBox, '', 'center')
 }
 
-describe('Validate Qi-Core CQL on CQL Library page', () => {
+describe('Validate Qi-Core CQL on CQL Library page', { tags: '@ui' }, () => {
     beforeEach('Create CQL library', () => {
         apiCQLLibraryName = 'CqlValidationsLib' + Date.now()
 
@@ -234,7 +234,7 @@ describe('Validate Qi-Core CQL on CQL Library page', () => {
     })
 })
 
-describe('CQL Library: CQL Editor: Qi-Core valueSet', () => {
+describe('CQL Library: CQL Editor: Qi-Core valueSet', { tags: '@ui' }, () => {
     beforeEach('Create CQL library', () => {
         apiCQLLibraryName = 'TestLibrary' + Date.now()
         CQLLibraryPage.createCQLLibraryAPI(apiCQLLibraryName, CQLLibraryPublisher)

@@ -32,7 +32,7 @@ const openComponentDialogAndWaitForInitialData = (): void => {
     })
 }
 
-describe('[MAT-10316] Composite Measure component selection global sorting', () => {
+describe('[MAT-10316] Composite Measure component selection global sorting', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
 

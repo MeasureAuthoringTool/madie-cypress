@@ -20,7 +20,7 @@ let measureQDM = ''
 let measureQDM2 = ''
 
 //Utilizing Qi Core 6.0.0
-describe('Measure Association: Validations using Qi Core 6.0.0', () => {
+describe('Measure Association: Validations using Qi Core 6.0.0', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         //Create New QDM Measure
         measureQDM = 'QDMMeasure4QiCore600' + Date.now() + randValue + 8 + randValue
@@ -91,23 +91,7 @@ describe('Measure Association: Validations using Qi Core 6.0.0', () => {
         TestData.saveCurrentMeasureCql(4).then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', undefined, 4)
 
-        OktaLogin.SessionLogin()
-
-        MeasuresPage.actionCenter('edit')
-
-        cy.get(Header.mainMadiePageButton).click()
-
-        MeasuresPage.actionCenter('edit', 2)
-
-        cy.get(Header.mainMadiePageButton).click()
-
-        MeasuresPage.actionCenter('edit', 3)
-
-        cy.get(Header.mainMadiePageButton).click()
-
-        MeasuresPage.actionCenter('edit', 4)
-
-        cy.get(Header.mainMadiePageButton).click()
+        return OktaLogin.SessionLogin()
     })
 
     it('Association: QDM -> Qi Core 6.0.0 measure: Validations', () => {
@@ -189,7 +173,9 @@ describe('Measure Association: Validations using Qi Core 6.0.0', () => {
 
         //validation test: Qi Core 6.0.0 measure must NOT contain CMS id
         //add cms id to the Qi Core measure
-        MeasuresPage.actionCenter('edit', 3)
+        MeasuresPage.searchForMeasureByName(measureQICore)
+        MeasuresPage.assertMeasureSearchRowContains(3, measureQICore)
+        MeasuresPage.actionCenter('edit', 3, { preventScroll: true })
         cy.get(EditMeasurePage.generateCmsIdButton).click()
         Utilities.waitForElementVisible(EditMeasurePage.cmsIDDialogCancel, 3500)
         Utilities.waitForElementVisible(EditMeasurePage.cmsIDDialogContinue, 3500)
@@ -197,13 +183,16 @@ describe('Measure Association: Validations using Qi Core 6.0.0', () => {
         cy.get(Header.mainMadiePageButton).click()
 
         //add cms id to the QDM measure
-        MeasuresPage.actionCenter('edit', 2)
+        MeasuresPage.searchForMeasureByName(measureQDM2)
+        MeasuresPage.assertMeasureSearchRowContains(2, measureQDM2)
+        MeasuresPage.actionCenter('edit', 2, { preventScroll: true })
         cy.get(EditMeasurePage.generateCmsIdButton).click()
         Utilities.waitForElementVisible(EditMeasurePage.cmsIDDialogCancel, 3500)
         Utilities.waitForElementVisible(EditMeasurePage.cmsIDDialogContinue, 3500)
         cy.get(EditMeasurePage.cmsIDDialogContinue).click()
         cy.get(Header.mainMadiePageButton).click()
 
+        MeasuresPage.clearFilter()
         MeasuresPage.selectMeasure(3)
 
         MeasuresPage.selectMeasure(2)
@@ -229,7 +218,9 @@ describe('Measure Association: Validations using Qi Core 6.0.0', () => {
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, true, 'Initial Population', undefined, 5)
 
         OktaLogin.AltLogin()
-        MeasuresPage.actionCenter('edit', 5, { altUser: true })
+        MeasuresPage.searchForMeasureByName(measureQICore3)
+        MeasuresPage.assertMeasureSearchRowContains(5, measureQICore3, 'selectedAltUser')
+        MeasuresPage.actionCenter('edit', 5, { altUser: true, preventScroll: true })
         CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
 
         cy.get(Header.mainMadiePageButton).click()

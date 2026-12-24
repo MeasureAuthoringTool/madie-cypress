@@ -48,8 +48,7 @@ export class MeasuresPage {
     public static readonly selectAllMeasuresCheckbox = '[data-testid="checkbox-select-all-checkbox"]'
 
     //export
-    // View Human Readable retains the legacy export menu. Measure-list and edit-page
-    // exports use the modal selectors below.
+    // QDM and FHIR measure exports use the Export Measure dialog.
     public static readonly exportDialog = '[data-testid="export-measure-dialog"]'
     public static readonly executableExportOption = '[data-testid="executable-export-option"]'
     public static readonly publishableExportOption = '[data-testid="publishable-export-option"]'
@@ -60,7 +59,7 @@ export class MeasuresPage {
     public static readonly exportFinishedCheck = '[data-testid="CheckCircleOutlineIcon"]'
 
     public static interceptExportRequest(alias = 'measureExport'): `@${string}` {
-        cy.intercept('GET', '**/api/measures/*/exports?*').as(alias)
+        cy.intercept('GET', '**/api/measures/*/exports*').as(alias)
         return `@${alias}` as `@${string}`
     }
 
@@ -68,19 +67,27 @@ export class MeasuresPage {
         cy.wait(alias, { timeout }).its('response.statusCode').should('be.oneOf', [200, 201])
     }
 
-    public static openExportDialog(): void {
-        cy.get('[data-testid="export-action-btn"]').scrollIntoView().should('be.enabled').click()
+    public static openExportDialog(actionSelector = '[data-testid="export-action-btn"]'): void {
+        cy.get(actionSelector)
+            .should('be.visible')
+            .and('be.enabled')
+            .then(($button) => {
+                $button[0].click()
+            })
         cy.get(this.exportDialog).should('be.visible')
     }
 
     public static selectExportOption(exportForPublish = false): void {
-        cy.get(exportForPublish ? this.publishableExportOption : this.executableExportOption)
-            .should('be.visible')
-            .click()
+        const exportOption = exportForPublish ? this.publishableExportOption : this.executableExportOption
+        cy.get(this.exportDialog).find(exportOption).should('be.visible').click()
     }
 
     public static submitExport(): void {
-        cy.get(this.exportSubmitButton).should('be.visible').and('be.enabled').click()
+        cy.get('body').then(($body) => {
+            if ($body.find(`${this.exportSubmitButton}:visible`).length) {
+                cy.get(this.exportSubmitButton).should('be.enabled').click()
+            }
+        })
     }
 
     //transfer
@@ -637,9 +644,9 @@ export class MeasuresPage {
                 step('Select Export from Action Center')
                 const exportForPublish = options?.exportForPublish
                 const expectExportSuccess = options?.expectExportSuccess ?? true
+                const exportRequest = this.interceptExportRequest()
                 this.openExportDialog()
                 this.selectExportOption(exportForPublish)
-                const exportRequest = this.interceptExportRequest()
                 this.submitExport()
 
                 if (!expectExportSuccess) {

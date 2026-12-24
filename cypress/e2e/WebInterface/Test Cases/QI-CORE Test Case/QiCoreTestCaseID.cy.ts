@@ -31,7 +31,7 @@ const measureCQLPFTests = MeasureCQL.CQL_Populations.replace('TestLibrary4664', 
 // functionality for test case Id's is equivalent across models - see QDMTestCaseID.cy.ts for other coverage scenarios
 // scenario below is unique to QiCore since we do not allow test case import for QDM
 
-describe('Import Test cases onto an existing Qi Core measure via file and ensure test case ID / numbering appears', () => {
+describe('Import Test cases onto an existing Qi Core measure via file and ensure test case ID / numbering appears', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 

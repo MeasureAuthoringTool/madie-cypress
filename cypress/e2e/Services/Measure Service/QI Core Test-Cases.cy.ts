@@ -103,7 +103,7 @@ const expectGroupedTestCaseBasics = (response: Cypress.Response<any>, expectedTe
     expect(response.body.title).to.eql(TCTitle)
 }
 
-describe('User without edit access attempts to change a test case', () => {
+describe('User without edit access attempts to change a test case', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -167,7 +167,7 @@ describe('User without edit access attempts to change a test case', () => {
     })
 })
 
-describe('Test Case population values based on Measure Group population definitions', () => {
+describe('Test Case population values based on Measure Group population definitions', { tags: '@service' }, () => {
 
     before('Create Measure and measure group', () => {
 
@@ -290,7 +290,7 @@ describe('Test Case population values based on Measure Group population definiti
     })
 })
 
-describe('Measure Service: Test Case Endpoints', () => {
+describe('Measure Service: Test Case Endpoints', { tags: '@service' }, () => {
 
     let newMeasureNameLocal = ''
     let newCqlLibraryNameLocal = ''
@@ -411,7 +411,7 @@ describe('Measure Service: Test Case Endpoints', () => {
     })
 })
 
-describe('Measure Service: Test Case Endpoints: Validations', () => {
+describe('Measure Service: Test Case Endpoints: Validations', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -501,7 +501,7 @@ describe('Measure Service: Test Case Endpoints: Validations', () => {
     })
 })
 
-describe('Test Case Json Validations', () => {
+describe('Test Case Json Validations', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -593,7 +593,7 @@ describe('Test Case Json Validations', () => {
     })
 })
 
-describe('Measure Service: Test Case Endpoint: Authentication', () => {
+describe('Measure Service: Test Case Endpoint: Authentication', { tags: '@service' }, () => {
 
     before('Create Measure', () => {
 
@@ -635,7 +635,7 @@ describe('Measure Service: Test Case Endpoint: Authentication', () => {
     })
 })
 
-describe('Measure Service: Removed test case import endpoint', () => {
+describe('Measure Service: Removed test case import endpoint', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and measure group', () => {
 
@@ -685,7 +685,7 @@ describe('Measure Service: Removed test case import endpoint', () => {
     })
 })
 
-describe('Duplicate Test Case Title and Group validations', () => {
+describe('Duplicate Test Case Title and Group validations', { tags: '@service' }, () => {
 
     let newMName = ''
     let newCqlLibName = ''

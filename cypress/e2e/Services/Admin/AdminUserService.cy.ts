@@ -1,7 +1,7 @@
 import { OktaLogin } from '../../../Shared/OktaLogin'
 import { TestData } from '../../../Shared/TestData'
 
-describe('Refresh user data from HARP', () => {
+describe('Refresh user data from HARP', { tags: '@service' }, () => {
 
     it('Initiates a user refresh' , () => {
 
@@ -46,7 +46,7 @@ describe('Refresh user data from HARP', () => {
     })
 })
 
-describe('Last login report for user activity', () => {
+describe('Last login report for user activity', { tags: '@service' }, () => {
 
     it('Returns the last login data for all users', () => {
 

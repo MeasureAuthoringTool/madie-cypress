@@ -11,7 +11,7 @@ let CqlLibraryOther = ''
 let CQLLibraryPublisher = 'SemanticBits'
 const invalidLibraryCql = QiCore6Cql.intentionalErrorCql
 
-describe('Version CQL Library with errors', () => {
+describe('Version CQL Library with errors', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
 

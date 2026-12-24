@@ -9,7 +9,7 @@ let newCQLLibraryName = ''
 let CQLLibraryPublisher = 'SemanticBits'
 let harpUserALT = ''
 
-describe('CQL Library Sharing', () => {
+describe('CQL Library Sharing', { tags: '@ui' }, () => {
 
     beforeEach('Create CQL Library', () => {
 

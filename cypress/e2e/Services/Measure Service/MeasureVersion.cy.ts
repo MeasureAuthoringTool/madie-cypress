@@ -131,7 +131,7 @@ const versionedTestCaseUpdateBody = (testCaseId: string) => ({
     json: '{ \n  Encounter: "Office Visit union" \n  Id: "Identifier" \n  value: "Visit out of hours (procedure)" \n}'
 })
 
-describe('Measure Versioning', () => {
+describe('Measure Versioning', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         OktaLogin.setupUserSession(false)
     })
@@ -168,7 +168,7 @@ describe('Measure Versioning', () => {
     })
 })
 
-describe('Version Measure without CQL', () => {
+describe('Version Measure without CQL', { tags: '@service' }, () => {
     before('Create Measure and Set Access Token', () => {
         newMeasureName = measureName + 2 + randValue
         newCQLLibraryName = cqlLibraryName + 2 + randValue
@@ -208,7 +208,7 @@ describe('Version Measure without CQL', () => {
     })
 })
 
-describe('Version Measure with invalid CQL', () => {
+describe('Version Measure with invalid CQL', { tags: '@service' }, () => {
     before('Create Measure and Set Access Token', () => {
         newMeasureName = measureName + 3 + randValue
         newCQLLibraryName = cqlLibraryName + 3 + randValue
@@ -247,7 +247,7 @@ describe('Version Measure with invalid CQL', () => {
     })
 })
 
-describe('Version Measure with invalid test case Json', () => {
+describe('Version Measure with invalid test case Json', { tags: '@service' }, () => {
     before('Create Measure, Test Case and Set Access Token', () => {
         newMeasureName = measureName + 4 + randValue
         newCQLLibraryName = cqlLibraryName + 4 + randValue
@@ -268,7 +268,7 @@ describe('Version Measure with invalid test case Json', () => {
     })
 })
 
-describe('Edit validations for versioned Measure', () => {
+describe('Edit validations for versioned Measure', { tags: '@service' }, () => {
     // Deferred refactor: this scenario intentionally keeps one auth/measure scope across
     // measure-detail, group, and test-case update requests. Extract after adding domain
     // helpers for versioned-measure edit validation so the behavior stays atomic.
@@ -340,7 +340,7 @@ describe('Edit validations for versioned Measure', () => {
     })
 })
 
-describe('Delete validations for versioned Measure', () => {
+describe('Delete validations for versioned Measure', { tags: '@service' }, () => {
     // Deferred refactor: this scenario mixes versioning, measure update, group delete,
     // and test-case delete assertions. Extract with a versioned-measure validation helper
     // instead of splitting the request chain inline.

@@ -12,7 +12,7 @@ let CQLLibraryPublisher = 'ICF'
 let CQLLibraryNameWithUnderscore = 'Test_Library' + Date.now()
 let updatedCQLLibraryName = 'Updated_TestLibrary' + Date.now()
 
-describe('QDM CQL Library Validations', () => {
+describe('QDM CQL Library Validations', { tags: '@ui' }, () => {
 
     before('Create QDM Library', () => {
 

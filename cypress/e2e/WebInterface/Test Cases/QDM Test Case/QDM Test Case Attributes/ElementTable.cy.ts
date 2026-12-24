@@ -20,7 +20,7 @@ let measureCQL = MeasureCQL.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Quantity Attribute -- Adding multiple attributes', () => {
+describe('Quantity Attribute -- Adding multiple attributes', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureName = 'QDMTestMeasure' + Date.now()
         CqlLibraryName = 'QDMTestLibrary' + Date.now()

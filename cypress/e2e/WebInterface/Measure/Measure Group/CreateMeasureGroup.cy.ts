@@ -31,7 +31,7 @@ let measureCQL =
 
 const invalidMeasureCql = measureCQL.replace('define "Numerator":\n\ttrue', 'define "Numerator":')
 
-describe('Validate Measure Group -- scoring and populations', () => {
+describe('Validate Measure Group -- scoring and populations', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue
@@ -399,7 +399,7 @@ describe('Validate Measure Group -- scoring and populations', () => {
     })
 })
 
-describe('Validate Population Basis', () => {
+describe('Validate Population Basis', { tags: '@ui' }, () => {
     let randValue = Math.floor(Math.random() * 1000 + 1)
     newMeasureName = measureName + randValue
     newCqlLibraryName = CqlLibraryName + randValue

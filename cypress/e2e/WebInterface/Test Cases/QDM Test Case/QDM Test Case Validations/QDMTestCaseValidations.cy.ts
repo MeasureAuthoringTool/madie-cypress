@@ -23,7 +23,7 @@ const measureQDMCQL = QdmCql.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Test Case Ownership Validations for QDM Measures', () => {
+describe('Test Case Ownership Validations for QDM Measures', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -84,7 +84,7 @@ describe('Test Case Ownership Validations for QDM Measures', () => {
     })
 })
 
-describe('Create Test Case Validations', () => {
+describe('Create Test Case Validations', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         measureName = 'QDMTCValidationsCreate' + Date.now()
@@ -173,7 +173,7 @@ describe('Create Test Case Validations', () => {
     })
 })
 
-describe('Edit Test Case Validations', () => {
+describe('Edit Test Case Validations', { tags: '@ui' }, () => {
 
     beforeEach('Create QDM Measure and Test Case and, then, Login', () => {
         measureName = 'QDMTCValidationsEdit' + Date.now()

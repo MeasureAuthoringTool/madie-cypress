@@ -5,7 +5,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { ReviewDialogPage } from '../../../../Shared/ReviewDialogPage'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe.skip('MAT-10150 Mark Library Ready for Review dialog', () => {
+describe.skip('MAT-10150 Mark Library Ready for Review dialog', { tags: ['@ui', '@reviewer'] }, () => {
     let ownedFhirLibraryName = ''
     let ownedQdmLibraryName = ''
 

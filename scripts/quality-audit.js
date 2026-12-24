@@ -18,6 +18,7 @@ const failOn = new Set(
 const ignoredDirectories = new Set([
     '.git',
     'artifacts',
+    'ci-artifacts',
     'cypress/downloads',
     'cypress/results',
     'lighthouse-report',

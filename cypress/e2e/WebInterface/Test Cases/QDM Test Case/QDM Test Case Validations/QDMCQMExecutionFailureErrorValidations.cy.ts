@@ -62,7 +62,7 @@ function generateQDMCQLWithErrors(libraryName: string): string {
     )
 }
 
-describe('QDM CQM-Execution failure error validations: CQL Errors and missing group', () => {
+describe('QDM CQM-Execution failure error validations: CQL Errors and missing group', { tags: '@ui' }, () => {
     beforeEach('Create Measure, and Test Case', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName
@@ -136,7 +136,7 @@ describe('QDM CQM-Execution failure error validations: CQL Errors and missing gr
     })
 })
 
-describe('QDM CQM-Execution failure error validations: Valueset not found in Vsac', () => {
+describe('QDM CQM-Execution failure error validations: Valueset not found in Vsac', { tags: '@ui' }, () => {
     beforeEach('Create Measure, and Test Case', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName
@@ -177,7 +177,7 @@ describe('QDM CQM-Execution failure error validations: Valueset not found in Vsa
     })
 })
 
-describe('QDM CQM-Execution failure error validations: Data transformation- MADiE Measure to CQMMeasure', () => {
+describe('QDM CQM-Execution failure error validations: Data transformation- MADiE Measure to CQMMeasure', { tags: '@ui' }, () => {
     beforeEach('Create Measure, and Test Case', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

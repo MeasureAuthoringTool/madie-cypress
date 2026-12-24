@@ -16,7 +16,7 @@ let measureScoring = 'Cohort'
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Ownership Validations for QDM Measures', () => {
+describe('Measure Ownership Validations for QDM Measures', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 

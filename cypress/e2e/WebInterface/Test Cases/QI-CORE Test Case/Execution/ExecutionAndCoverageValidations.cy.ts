@@ -20,7 +20,7 @@ const testCase: TestCase = {
 const validTestCaseJson = TestCaseJson.TestCaseJson_Valid
 const measureCQL = QiCore4Cql.reduced_CQL_Multiple_Populations
 
-describe('Run / Execute Test case and verify passing percentage and coverage', () => {
+describe('Run / Execute Test case and verify passing percentage and coverage', { tags: '@ui' }, () => {
     beforeEach('Create measure and group, translate CQL, and open it for test-case UI coverage', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore4, {
             measureCql: measureCQL
