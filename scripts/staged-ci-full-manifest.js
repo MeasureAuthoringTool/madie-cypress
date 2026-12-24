@@ -88,8 +88,8 @@ for (const file of walk(e2eRoot).sort()) {
 }
 
 const phases = [
-  { name: 'service', tags: '@service', workers: 1, gate: true, specs: service },
-  { ...smokeManifest.phases[0], gate: true },
+  { name: 'service', tags: '@service', workers: 1, specs: service },
+  { ...smokeManifest.phases[0] },
   { name: 'ui', tags: '@ui+-@smoke+-@reviewer+-@exclusive', workers: 3, specs: ui },
   { name: 'constrained-ui', tags: '@ui+@reviewer', workers: 1, specs: reviewer }
 ]

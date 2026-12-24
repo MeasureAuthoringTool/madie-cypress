@@ -3,8 +3,8 @@
 /**
  * Runs a staged-CI manifest. This is deliberately independent of
  * Jenkins' legacy global rerun stage: each phase retains its own report and
- * failed-test retry list. The full route gates Smoke on Service and UI on
- * Smoke; targeted routes may select only their requested phases.
+ * failed-test retry list. A failed phase does not prevent later phases from
+ * running; targeted routes may select only their requested phases.
  */
 
 const fs = require('fs')
@@ -300,32 +300,13 @@ const outcomes = requestedPhase && !firstPhase
   : []
 const selectedPhases = requestedPhase ? phases.filter((phase) => phase.name === requestedPhase) : phases
 for (const phase of selectedPhases) {
-  const blockingPhase = outcomes.find((outcome) => !outcome.passed && outcome.gate)
-  if (blockingPhase) {
-    const outcome = { name: phase.name, passed: false, blockedBy: blockingPhase.name, attempts: [] }
-    writePhaseOutcome(phase.name, outcome)
-    outcomes.push(outcome)
-    writeStagedSummary(outcomes)
-    console.error(`Staged CI skipped ${phase.name}: ${blockingPhase.name} failed after its phase-local retries.`)
-    continue
-  }
   const outcome = runPhase(phase)
-  outcome.gate = Boolean(phase.gate)
   writePhaseOutcome(phase.name, outcome)
   outcomes.push(outcome)
   writeStagedSummary(outcomes)
   if (!outcome.passed) {
-    console.error(`Staged CI ${phase.gate ? 'stopping after' : 'continuing after'} ${phase.name} failed after its phase-local retries.`)
+    console.error(`Staged CI continuing after ${phase.name} failed after its phase-local retries.`)
   }
-}
-
-if (requestedPhase && outcomes.at(-1)?.gate && !outcomes.at(-1).passed) {
-  for (const phase of phases.slice(phases.findIndex((phase) => phase.name === requestedPhase) + 1)) {
-    const outcome = { name: phase.name, passed: false, blockedBy: requestedPhase, attempts: [] }
-    writePhaseOutcome(phase.name, outcome)
-    outcomes.push(outcome)
-  }
-  writeStagedSummary(outcomes)
 }
 
 const failed = requestedPhase

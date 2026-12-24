@@ -48,8 +48,7 @@ export class MeasuresPage {
     public static readonly selectAllMeasuresCheckbox = '[data-testid="checkbox-select-all-checkbox"]'
 
     //export
-    // QDM measure exports retain the legacy menu. FHIR measure exports use the
-    // modal selectors below.
+    // QDM and FHIR measure exports use the Export Measure dialog.
     public static readonly exportDialog = '[data-testid="export-measure-dialog"]'
     public static readonly executableExportOption = '[data-testid="executable-export-option"]'
     public static readonly publishableExportOption = '[data-testid="publishable-export-option"]'
@@ -68,36 +67,19 @@ export class MeasuresPage {
         cy.wait(alias, { timeout }).its('response.statusCode').should('be.oneOf', [200, 201])
     }
 
-    public static openExportDialog(): void {
-        cy.get('[data-testid="export-action-btn"]').scrollIntoView().should('be.enabled').click()
-        cy.get('body').should(($body) => {
-            expect(
-                $body.find(`${this.executableExportOption}:visible`).length ||
-                    $body.find('[role="menuitem"]:visible').length,
-                'export options'
-            ).to.be.greaterThan(0)
-        })
+    public static openExportDialog(actionSelector = '[data-testid="export-action-btn"]'): void {
+        cy.get(actionSelector)
+            .should('be.visible')
+            .and('be.enabled')
+            .then(($button) => {
+                $button[0].click()
+            })
+        cy.get(this.exportDialog).should('be.visible')
     }
 
     public static selectExportOption(exportForPublish = false): void {
         const exportOption = exportForPublish ? this.publishableExportOption : this.executableExportOption
-        const menuOptionLabel = exportForPublish ? 'Publishable Export' : 'Executable Export'
-
-        cy.get('body').should(($body) => {
-            expect(
-                $body.find(`${exportOption}:visible`).length ||
-                    $body.find(`[role="menuitem"]:visible`).filter((_, item) => item.textContent?.includes(menuOptionLabel)).length,
-                `${menuOptionLabel} option`
-            ).to.be.greaterThan(0)
-        })
-        cy.get('body').then(($body) => {
-            if ($body.find(`${exportOption}:visible`).length) {
-                cy.get(exportOption).should('be.visible').click()
-                return
-            }
-
-            cy.contains('[role="menuitem"]:visible', menuOptionLabel).should('be.visible').click()
-        })
+        cy.get(this.exportDialog).find(exportOption).should('be.visible').click()
     }
 
     public static submitExport(): void {

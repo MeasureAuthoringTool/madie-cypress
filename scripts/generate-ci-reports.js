@@ -66,7 +66,8 @@ function readPhase(outcome) {
   const attempts = outcome.attempts.map(attempt => readAttempt(outcome.name, attempt)).filter(Boolean)
   const final = attempts.at(-1)
   if (!final) return null
-  return { name: outcome.name, lane: outcome.name === 'service' ? '@service' : '@ui', attempts, final }
+  const lane = outcome.name === 'service' ? '@service' : outcome.name === 'smoke' ? '@smoke' : '@ui'
+  return { name: outcome.name, lane, attempts, final }
 }
 
 function durationLabel(durationMs) {
@@ -93,15 +94,22 @@ const summary = readJson(path.join(stagedDir, 'summary.json'))
 const phases = (Array.isArray(summary?.outcomes) ? summary.outcomes : []).map(readPhase).filter(Boolean)
 if (!phases.length) warnings.push('No staged-CI outcome/failure-summary artifacts were found.')
 
-const totals = { '@service': { passed: 0, failed: 0 }, '@ui': { passed: 0, failed: 0 } }
+const totals = { '@service': { passed: 0, failed: 0 }, '@smoke': { passed: 0, failed: 0 }, '@ui': { passed: 0, failed: 0 } }
 const failedTests = []
 const flakyTests = []
 const specs = new Map()
 let durationMs = 0
 
 for (const phase of phases) {
-  totals[phase.lane].passed += phase.final.passed
-  totals[phase.lane].failed += phase.final.failed
+  const finalResults = new Map()
+  for (const attempt of phase.attempts) {
+    for (const result of attempt.testResults) {
+      finalResults.set(`${cleanText(result.file)}\u0000${cleanText(result.title)}`, result)
+    }
+  }
+  const countedResults = [...finalResults.values()]
+  totals[phase.lane].passed += countedResults.filter(result => result.state === 'passed').length
+  totals[phase.lane].failed += countedResults.filter(result => result.state === 'failed').length
   durationMs += phase.attempts.reduce((total, attempt) => total + elapsedDuration(attempt), 0)
   const finalFailures = new Set(phase.final.failures.map(failure => `${cleanText(failure.file)}\u0000${cleanText(failure.title)}`))
   const priorFailures = new Map()
@@ -113,11 +121,14 @@ for (const phase of phases) {
     }
   }
   flakyTests.push(...[...priorFailures.entries()].filter(([key]) => !finalFailures.has(key)).map(([, test]) => test))
-  for (const spec of phase.final.specDurations) {
+  for (const spec of phase.attempts[0].specDurations) {
     const file = cleanText(spec.file || 'Unknown spec')
     const key = `${phase.lane}\u0000${file}`
     const current = specs.get(key) || { file, lane: phase.lane, durationMs: 0, testCount: 0 }
-    current.durationMs += Math.max(0, Number(spec.durationMs) || 0)
+    const resultDuration = phase.attempts[0].testResults
+      .filter(result => cleanText(result.file) === file)
+      .reduce((sum, result) => sum + Math.max(0, Number(result.durationMs) || 0), 0)
+    current.durationMs += Math.max(Math.max(0, Number(spec.durationMs) || 0), resultDuration)
     current.testCount += Math.max(0, Number(spec.testCount) || 0)
     specs.set(key, current)
   }
@@ -130,6 +141,7 @@ for (const phase of phases) {
 }
 
 const service = totals['@service']
+const smoke = totals['@smoke']
 const ui = totals['@ui']
 const retries = flakyTests.reduce((count, test) => count + Math.max(1, test.attempts - 1), 0)
 const details = {
@@ -137,8 +149,9 @@ const details = {
   build,
   branch,
   durationMin: Number((durationMs / 60000).toFixed(2)),
-  overallPassRate: percent(service.passed + ui.passed, service.failed + ui.failed),
+  overallPassRate: percent(service.passed + smoke.passed + ui.passed, service.failed + smoke.failed + ui.failed),
   servicePassRate: percent(service.passed, service.failed),
+  smokePassRate: percent(smoke.passed, smoke.failed),
   uiPassRate: percent(ui.passed, ui.failed),
   retries,
   phases: phases.map(phase => ({ name: phase.name, lane: phase.lane, attempts: phase.attempts.map(attempt => ({ name: attempt.name, passed: attempt.passed, failed: attempt.failed, skipped: attempt.skipped, durationMs: elapsedDuration(attempt), startedAt: attempt.startedAt, endedAt: attempt.endedAt })) })),
@@ -218,8 +231,8 @@ const runTestRows = [...runTestRowsByKey.values()].sort((left, right) =>
 )
 
 fs.mkdirSync(outputDir, { recursive: true })
-const headers = ['Date', 'Build', 'Branch', 'OverallPassRate', 'ServicePassRate', 'UIPassRate', 'Duration', 'DurationMin', 'ServicePass', 'ServiceFail', 'UIPass', 'UIFail', 'Retries']
-const row = [date, build, branch, details.overallPassRate, details.servicePassRate, details.uiPassRate, durationHms(durationMs), details.durationMin, service.passed, service.failed, ui.passed, ui.failed, retries]
+const headers = ['Date', 'Build', 'Branch', 'OverallPassRate', 'ServicePassRate', 'UIPassRate', 'Duration', 'DurationMin', 'ServicePass', 'ServiceFail', 'UIPass', 'UIFail', 'Retries', 'SmokePass', 'SmokeFail', 'SmokePassRate']
+const row = [date, build, branch, details.overallPassRate, details.servicePassRate, details.uiPassRate, durationHms(durationMs), details.durationMin, service.passed, service.failed, ui.passed, ui.failed, retries, smoke.passed, smoke.failed, details.smokePassRate]
 fs.writeFileSync(path.join(outputDir, 'run-row.csv'), `${headers.join(',')}\n${row.map(csvCell).join(',')}\n`)
 fs.writeFileSync(path.join(outputDir, `run-details-build-${build}.json`), `${JSON.stringify(details, null, 2)}\n`)
 fs.writeFileSync(path.join(outputDir, 'run-test-rows.json'), `${JSON.stringify(runTestRows, null, 2)}\n`)
@@ -262,11 +275,12 @@ const html = `<!doctype html>
   <p class="meta">Build ${escapeHtml(build)} · ${escapeHtml(date)} · ${escapeHtml(branch)}</p>
   <section class="metrics">
     <div class="metric">Overall pass rate<b>${escapeHtml(details.overallPassRate)}%</b></div>
+    <div class="metric">Tests<b>${service.passed + smoke.passed + ui.passed} passed / ${service.failed + smoke.failed + ui.failed} failed</b></div>
     <div class="metric">Total duration<b>${escapeHtml(durationHms(durationMs))}</b></div>
     <div class="metric">Flaky retries<b>${escapeHtml(retries)}</b></div>
     <div class="metric">Final failures<b>${escapeHtml(failedTests.length)}</b></div>
   </section>
-  <h2>Lane Breakdown</h2><div class="table-wrap">${table(['Lane', 'Passed', 'Failed', 'Pass rate'], [['@service', service.passed, service.failed, `${details.servicePassRate}%`], ['@ui', ui.passed, ui.failed, `${details.uiPassRate}%`] ])}</div>
+  <h2>Lane Breakdown</h2><div class="table-wrap">${table(['Lane', 'Passed', 'Failed', 'Pass rate'], [['@service', service.passed, service.failed, `${details.servicePassRate}%`], ['@smoke', smoke.passed, smoke.failed, `${details.smokePassRate}%`], ['@ui', ui.passed, ui.failed, `${details.uiPassRate}%`] ])}</div>
   <h2>Failed Tests &amp; Triage</h2><div class="table-wrap">${htmlFailures}</div>
   <h2>Flaky Tests (Passed on Retry)</h2><div class="table-wrap">${htmlFlaky}</div>
   <h2>Top 5 Slowest Specs</h2><div class="table-wrap">${htmlSlowest}</div>

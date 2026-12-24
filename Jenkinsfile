@@ -186,7 +186,7 @@ pipeline {
       when {
         expression {
           ['test:staged:full', 'test:staged:ui', 'test:staged:smoke', 'dev:staged:smoke'].contains(params.TEST_SCRIPT) &&
-            (params.TEST_SCRIPT != 'test:staged:full' || fileExists('artifacts/staged-ci/service/outcome.json') && readFile('artifacts/staged-ci/service/outcome.json').contains('"passed": true'))
+            (params.TEST_SCRIPT != 'test:staged:full' || fileExists('artifacts/staged-ci/service/outcome.json'))
         }
       }
       agent {
@@ -214,7 +214,7 @@ pipeline {
       when {
         expression {
           ['test:staged:full', 'test:staged:ui'].contains(params.TEST_SCRIPT) &&
-            fileExists('artifacts/staged-ci/smoke/outcome.json') && readFile('artifacts/staged-ci/smoke/outcome.json').contains('"passed": true')
+            fileExists('artifacts/staged-ci/smoke/outcome.json')
         }
       }
       agent {
@@ -241,8 +241,7 @@ pipeline {
       when {
         expression {
           ['test:staged:full', 'test:staged:ui'].contains(params.TEST_SCRIPT) &&
-            fileExists('artifacts/staged-ci/ui/outcome.json') && fileExists('artifacts/staged-ci/smoke/outcome.json') &&
-            readFile('artifacts/staged-ci/smoke/outcome.json').contains('"passed": true')
+            fileExists('artifacts/staged-ci/ui/outcome.json') && fileExists('artifacts/staged-ci/smoke/outcome.json')
         }
       }
       agent {
@@ -722,8 +721,14 @@ pipeline {
             String stagedOutcomeLines = stagedPhases.collect { phase ->
               def outcomeText = stagedOutcomes[phase]
               if (!outcomeText) return "• ${phase}: no outcome file"
-              String phaseStatus = outcomeText.contains('"blockedBy"') ? 'BLOCKED' : outcomeText.contains('"passed": true') ? 'PASS' : outcomeText.contains('"reason"') ? 'INCOMPLETE' : 'FAIL'
-              return "• ${phase}: ${phaseStatus}"
+              def phaseData = new groovy.json.JsonSlurperClassic().parseText(outcomeText)
+              String phaseStatus = phaseData.blockedBy ? 'BLOCKED' : phaseData.passed ? 'PASS' : phaseData.reason ? 'INCOMPLETE' : 'FAIL'
+              if (!phaseData.initialMetrics) return "• ${phase}: ${phaseStatus}"
+              int initialTotal = (phaseData.initialMetrics.testsPassing ?: 0) + (phaseData.initialMetrics.testsFailing ?: 0)
+              int finalFailed = phaseData.finalMetrics?.testsFailing ?: 0
+              int finalPassed = Math.max(0, initialTotal - finalFailed)
+              int retryCount = Math.max(0, (phaseData.attempts?.size() ?: 0) - 1)
+              return "• ${phase}: ${phaseStatus} — ${finalPassed} passed, ${finalFailed} failed, ${retryCount} retr${retryCount == 1 ? 'y' : 'ies'}"
             }.join('\n')
             countsBlock = stagedOutcomeLines
             normalizedSummary = ''

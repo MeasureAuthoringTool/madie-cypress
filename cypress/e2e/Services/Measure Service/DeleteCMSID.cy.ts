@@ -10,7 +10,7 @@ let CqlLibraryName = 'DeleteCMSIDLib' + Date.now()
 let harpUser = ''
 let harpUserALT = ''
 
-describe('Delete CMS ID for QI-Core Measure', { tags: '@service' }, () => {
+describe('Delete CMS ID for QDM Measure', { tags: '@service' }, () => {
     before('Login', () => {
         harpUserALT = OktaLogin.getUser(true)
         harpUser = OktaLogin.setupUserSession(false)
@@ -45,17 +45,21 @@ describe('Delete CMS ID for QI-Core Measure', { tags: '@service' }, () => {
             })
         cy.log('CMS ID Generated successfully')
 
-        OktaLogin.UILogout()
+        return TestData.requestMeasureLock('DELETE').then((response) => {
+            expect(response.status).to.eql(200)
+            expect(response.body.locked).to.be.false
+            return OktaLogin.UILogout()
+        })
     })
 
     after('Log out and Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     // Keep the non-owner authorization check before the successful delete because
     // the admin path removes the shared CMS ID created in the suite setup.
     it('Verify Error Message when Non Measure Owner tries to delete CMS ID', () => {
-        OktaLogin.setupUserSession(false)
+        OktaLogin.setupUserSession(true)
 
         TestData.readMeasureId().then((measureId) => {
             TestData.readFixture('cmsId').then((cmsId) => {

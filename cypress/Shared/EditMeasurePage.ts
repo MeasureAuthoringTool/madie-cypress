@@ -477,8 +477,8 @@ export class EditMeasurePage {
     }
 
     private static openActionCenter(): void {
+        cy.scrollTo('top')
         cy.get(this.editMeasureButtonActionBtn)
-            .scrollIntoView()
             .should('be.visible')
             .closest('button')
             .should('be.enabled')
@@ -512,7 +512,7 @@ export class EditMeasurePage {
                 const exportForPublish = options?.exportForPublish
 
                 const exportRequest = MeasuresPage.interceptExportRequest()
-                MeasuresPage.openExportDialog()
+                MeasuresPage.openExportDialog('[data-testid="ExportMeasure"]')
                 MeasuresPage.selectExportOption(exportForPublish)
                 MeasuresPage.submitExport()
 
