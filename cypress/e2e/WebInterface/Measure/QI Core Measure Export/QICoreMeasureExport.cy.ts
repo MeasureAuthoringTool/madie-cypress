@@ -377,7 +377,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, be
             )
 
             expect(bodyText).to.include(
-                'Citations and References\nCitation\t\n\nText 1\n\n\nJustification\tDescription:\n\nText 3'
+                'Citations and References\nCitation\t\n\nText 1\n\n\nJustification\tDescription: Text 3'
             )
 
             //Data Requirements
@@ -419,7 +419,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, be
                     'ValueSet: http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1016'
             )
 
-            expect(bodyText).to.include('Generated using version 0.5.6 of the sample-content-ig Liquid templates')
+            expect(bodyText).to.include('Generated using version 0.5.8 of the sample-content-ig Liquid templates')
         })
     })
 })
@@ -628,7 +628,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, af
             )
 
             expect(bodyText).to.include(
-                'Citations and References\nCitation\t\n\nText 1\n\n\nJustification\tDescription:\n\nText 3'
+                'Citations and References\nCitation\t\n\nText 1\n\n\nJustification\tDescription: Text 3'
             )
 
             //Data Requirements
@@ -670,7 +670,7 @@ describe('QI-Core Measure Export: Validating contents of Human Readable file, af
                     'ValueSet: http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1016'
             )
 
-            expect(bodyText).to.include('Generated using version 0.5.6 of the sample-content-ig Liquid templates')
+            expect(bodyText).to.include('Generated using version 0.5.8 of the sample-content-ig Liquid templates')
         })
     })
 })

@@ -231,6 +231,19 @@ const runTestRows = [...runTestRowsByKey.values()].sort((left, right) =>
 )
 
 fs.mkdirSync(outputDir, { recursive: true })
+const slackPhaseLines = (Array.isArray(summary?.outcomes) ? summary.outcomes : []).map(outcome => {
+  const status = outcome.blockedBy ? 'BLOCKED' : outcome.passed ? 'PASS' : outcome.reason ? 'INCOMPLETE' : 'FAIL'
+  const label = outcome.name === 'constrained-ui' ? 'reviewer UI' : outcome.name
+  if (outcome.reason) return `• ${label}: ${status} — ${cleanText(outcome.reason)}`
+  if (outcome.blockedBy) return `• ${label}: ${status} — blocked by ${cleanText(outcome.blockedBy)}`
+  if (!outcome.initialMetrics) return `• ${label}: ${status}`
+  const initialTotal = (outcome.initialMetrics.testsPassing || 0) + (outcome.initialMetrics.testsFailing || 0)
+  const finalFailed = outcome.finalMetrics?.testsFailing || 0
+  const finalPassed = Math.max(0, initialTotal - finalFailed)
+  const retryCount = Math.max(0, (outcome.attempts?.length || 0) - 1)
+  return `• ${label}: ${status} — ${finalPassed} passed, ${finalFailed} failed, ${retryCount} ${retryCount === 1 ? 'retry' : 'retries'}`
+})
+fs.writeFileSync(path.join(outputDir, 'staged-slack-phases.txt'), `${slackPhaseLines.join('\n')}\n`)
 const headers = ['Date', 'Build', 'Branch', 'OverallPassRate', 'ServicePassRate', 'UIPassRate', 'Duration', 'DurationMin', 'ServicePass', 'ServiceFail', 'UIPass', 'UIFail', 'Retries', 'SmokePass', 'SmokeFail', 'SmokePassRate']
 const row = [date, build, branch, details.overallPassRate, details.servicePassRate, details.uiPassRate, durationHms(durationMs), details.durationMin, service.passed, service.failed, ui.passed, ui.failed, retries, smoke.passed, smoke.failed, details.smokePassRate]
 fs.writeFileSync(path.join(outputDir, 'run-row.csv'), `${headers.join(',')}\n${row.map(csvCell).join(',')}\n`)

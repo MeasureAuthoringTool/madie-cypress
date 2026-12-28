@@ -718,19 +718,14 @@ pipeline {
               incompletePhases ? "❌ Staged execution was incomplete: ${incompletePhases.join(', ')} did not produce a complete Cypress result." :
               reportFailed ? '❌ Staged reporting or artifact archiving did not complete.' :
               "❌ Staged test failures remain after phase-local retries: ${failedTestPhases.join(', ')}. Blocked phases: ${blockedPhases.join(', ') || 'none'}."
-            String stagedOutcomeLines = stagedPhases.collect { phase ->
-              def outcomeText = stagedOutcomes[phase]
-              if (!outcomeText) return "• ${phase}: no outcome file"
-              def phaseData = new groovy.json.JsonSlurperClassic().parseText(outcomeText)
-              String phaseStatus = phaseData.blockedBy ? 'BLOCKED' : phaseData.passed ? 'PASS' : phaseData.reason ? 'INCOMPLETE' : 'FAIL'
-              if (!phaseData.initialMetrics) return "• ${phase}: ${phaseStatus}"
-              int initialTotal = (phaseData.initialMetrics.testsPassing ?: 0) + (phaseData.initialMetrics.testsFailing ?: 0)
-              int finalFailed = phaseData.finalMetrics?.testsFailing ?: 0
-              int finalPassed = Math.max(0, initialTotal - finalFailed)
-              int retryCount = Math.max(0, (phaseData.attempts?.size() ?: 0) - 1)
-              return "• ${phase}: ${phaseStatus} — ${finalPassed} passed, ${finalFailed} failed, ${retryCount} retr${retryCount == 1 ? 'y' : 'ies'}"
-            }.join('\n')
-            countsBlock = stagedOutcomeLines
+            String stagedPhasesPath = "${ws}/ci-artifacts/staged-slack-phases.txt"
+            boolean hasStagedPhaseSummary = fileExists(stagedPhasesPath)
+            countsBlock = hasStagedPhaseSummary
+              ? readFile(stagedPhasesPath).trim()
+              : stagedPhases.collect { phase -> "• ${phase}: phase summary unavailable" }.join('\n')
+            if (hasStagedPhaseSummary && missingOutcomePhases) {
+              countsBlock += "\n" + missingOutcomePhases.collect { phase -> "• ${phase}: INCOMPLETE — no outcome file" }.join('\n')
+            }
             normalizedSummary = ''
             trendBlock = ''
             List<String> summaryLinks = []

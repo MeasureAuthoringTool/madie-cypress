@@ -103,9 +103,10 @@ describe('Admin user profile Owned Libraries', { tags: ['@ui', '@admin'] }, () =
         TestData.draftCqlLibrary((libraryId) => ({
             id: libraryId,
             cqlLibraryName: libraryName,
-            model: 'QI-Core v4.1.1'
+            model: SupportedModels.qiCore6
         })).then((response) => {
             expect(response.status).to.eq(201)
+            expect(response.body.model).to.eq(SupportedModels.qiCore6)
             TestData.writeCqlLibraryId(response.body.id, 1)
             createdLibraryCount = 2
         })

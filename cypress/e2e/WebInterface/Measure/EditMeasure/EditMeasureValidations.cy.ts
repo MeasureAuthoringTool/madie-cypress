@@ -91,7 +91,7 @@ describe('Edit Measure Validations', { tags: '@ui' }, () => {
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleTextbox).clear().focus().blur()
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should(
             'contain.text',
-            'eCQM Abbreviated Title is required'
+            'Measure Abbreviated Title is required'
         )
 
         //Verify if create measure button is disabled
@@ -103,7 +103,7 @@ describe('Edit Measure Validations', { tags: '@ui' }, () => {
             .type('This test is for measure name validation.This test is')
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should(
             'contain.text',
-            'eCQM Abbreviated Title cannot be more than 32 characters'
+            'Measure Abbreviated Title cannot be more than 32 characters'
         )
 
         cy.get(EditMeasurePage.measurementInformationSaveButton).should('be.disabled')
