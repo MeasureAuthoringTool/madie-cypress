@@ -49,7 +49,7 @@ function readSpecificManifest() {
     throw new Error('Staged specific run requires at least one Cypress spec file.')
   }
 
-  return { phases: [{ name: 'specific', tags: '', workers: 1, specs }], allSpecs: specs }
+  return { phases: [{ name: 'specific', tags: '', workers: 3, specs }], allSpecs: specs }
 }
 
 const manifest = manifestName === 'full'
