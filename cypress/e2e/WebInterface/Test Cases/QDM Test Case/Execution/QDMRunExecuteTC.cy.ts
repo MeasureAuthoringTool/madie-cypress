@@ -6,7 +6,6 @@ import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
 import { Utilities } from '../../../../../Shared/Utilities'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { MeasureCQL } from '../../../../../Shared/MeasureCQL'
 import { TestData } from '../../../../../Shared/TestData'
 
@@ -249,15 +248,14 @@ describe('Run / Execute QDM Test Case button validations', { tags: '@ui' }, () =
     })
 
     it('Run / Execute Test Case button is disabled  -- Missing group / population selections', () => {
+        TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
         TestCasesPage.CreateQDMTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, validTestCaseJson)
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
 
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        cy.get(EditMeasurePage.testCasesTab).scrollIntoView()
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        TestCasesPage.openTestCasesTab(TestCasesPage.executeTestCaseButton)
         cy.get(TestCasesPage.executeTestCaseButton).should('be.disabled')
 
         TestCasesPage.clickEditforCreatedTestCase()

@@ -257,6 +257,10 @@ export class MeasureGroupPage {
     public static readonly leftPanelBaseConfigTab = '[data-testid="leftPanelMeasureBaseConfigurationTab"]'
     public static readonly qdmMeasureReportingTab = '[datatestid=leftPanelMeasureReportingTab]'
 
+    //Composite Base Configuration fields
+    public static readonly compositeScoring = '[data-testid="scoring-select"]'
+    public static readonly compositeOpportunityOption = '[data-testid="opportunity-option"]'
+
     //QDM Base Configuration fields
     public static readonly qdmScoring = '[data-testid="scoring-select"]'
     public static readonly qdmScoringCohort = '[data-testid="scoring-option-COHORT"]'

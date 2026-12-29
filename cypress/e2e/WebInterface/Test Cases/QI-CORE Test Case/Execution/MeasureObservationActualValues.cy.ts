@@ -6,7 +6,6 @@ import { Utilities } from '../../../../../Shared/Utilities'
 import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { TestData } from '../../../../../Shared/TestData'
 
 const now = Date.now()
@@ -46,6 +45,7 @@ let measureCQL =
 
 const openMeasureForActualValues = () => {
     MeasuresPage.searchForMeasureByName(measureName)
+    MeasuresPage.assertMeasureSearchRowContains(0, measureName)
     MeasuresPage.actionCenter('edit')
 }
 
@@ -233,8 +233,6 @@ describe('Boolean Measure Observation Actual values', { tags: '@ui' }, () => {
     it('Verify Actual values for Boolean Ratio Measure with MO', () => {
         //Click on Edit Measure
         openMeasureForActualValues()
-
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')

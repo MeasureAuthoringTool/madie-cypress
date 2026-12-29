@@ -5,8 +5,7 @@ import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { Utilities } from '../../../../Shared/Utilities'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
-import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
-import { Header } from '../../../../Shared/Header'
+import { TestData } from '../../../../Shared/TestData'
 
 let newMeasureName = ''
 let newCqlLibraryName = ''
@@ -220,6 +219,7 @@ describe('Warning Messages on Population updates', { tags: '@ui' }, () => {
         newCqlLibraryName = CqlLibraryName + Date.now()
 
         CreateMeasurePage.CreateQICoreMeasureAPI(newMeasureName, newCqlLibraryName, measureCQL_multiplePopulations)
+        TestData.saveMeasureCql(measureCQL_multiplePopulations).then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateRatioMeasureGroupAPI(
             false,
             false,
@@ -230,11 +230,11 @@ describe('Warning Messages on Population updates', { tags: '@ui' }, () => {
         )
         OktaLogin.SessionLogin()
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        return cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
     })
 
     afterEach('Logout', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Verify warning message when the Measure scoring is updated', () => {

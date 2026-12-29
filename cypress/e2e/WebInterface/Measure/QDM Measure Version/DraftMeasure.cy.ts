@@ -139,13 +139,15 @@ describe('Draft and Version Validations -- CQL and Group are correct', { tags: '
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-
-        cy.get(Header.mainMadiePageButton).click()
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
+                OktaLogin.SessionLogin()
+                MeasuresPage.actionCenter('edit')
+                return cy.get(Header.mainMadiePageButton).click()
+            })
     })
 
     afterEach('Clean up and Logout', () => {
@@ -215,7 +217,7 @@ describe('Draft and Version Validations -- CQL and Group are correct', { tags: '
         MeasuresPage.waitForMeasureListRefresh('@searchDraftMeasure')
         cy.get(MeasuresPage.measureListTitles).should('contain', updatedMeasuresPageName)
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        CQLEditorPage.openMonacoCqlEditor()
         MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, 'library ' + newCqlLibraryName)
     })
 })

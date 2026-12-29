@@ -54,6 +54,7 @@ export class TestCaseBuilder {
     public static readonly availableTab = '[data-testid="available-tab"]'
     public static readonly addedTab = '[data-testid="added-tab"]'
     public static readonly jsonTab = '[data-testid="json-tab"]'
+    public static readonly closeResourceEditorButton = '[data-testid="close-resource-editor-button"]'
 
     public static readonly addAttribute = '[data-testid="add-attribute-dialog-button"]'
 
@@ -129,7 +130,7 @@ export class TestCaseBuilder {
                 }
             })
         cy.get(this.addedTab).should('have.attr', 'aria-selected', 'true')
-        cy.contains('tbody tr', searchTerm, { matchCase: false })
+        this.addedResourceRow(searchTerm)
             .find('[aria-label="Edit"] button')
             .should('be.visible')
             .click()
@@ -168,6 +169,25 @@ export class TestCaseBuilder {
                         .first()
                         .click()
                 })
+        })
+    }
+
+    public static addedResourceRow(profileName: string): Cypress.Chainable<JQuery<HTMLElement>> {
+        return cy.contains('tbody tr', profileName, { matchCase: false })
+    }
+
+    public static openAddedResourceByProfile(profileName: string): void {
+        this.addedResourceRow(profileName)
+            .find('[aria-label="Edit"] button')
+            .should('be.visible')
+            .click()
+        cy.get(this.closeResourceEditorButton).should('be.visible')
+    }
+
+    public static assertAddedResourceViewOnly(profileName: string): void {
+        this.addedResourceRow(profileName).within(() => {
+            cy.contains('button', 'View').should('be.visible')
+            cy.get('[aria-label="Edit"] button').should('not.exist')
         })
     }
 

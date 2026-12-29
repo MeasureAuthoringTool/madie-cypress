@@ -6,7 +6,7 @@ import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
 import { TestData } from '../../../../../Shared/TestData'
 import { Utilities } from '../../../../../Shared/Utilities'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
-import { QiCore4Cql } from '../../../../../Shared/FHIRMeasuresCQL'
+import { QiCore6Cql } from '../../../../../Shared/FHIRMeasuresCQL'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 
 const now = Date.now()
@@ -18,22 +18,24 @@ const testCase: TestCase = {
     group: 'SBTestSeries'
 }
 const validTestCaseJson = TestCaseJson.TestCaseJson_Valid
-const measureCQL = QiCore4Cql.reduced_CQL_Multiple_Populations
+const measureCQL = QiCore6Cql.reduced_CQL_Multiple_Populations
 
 describe('Run / Execute Test case and verify passing percentage and coverage', { tags: '@ui' }, () => {
     beforeEach('Create measure and group, translate CQL, and open it for test-case UI coverage', () => {
-        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore4, {
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL
         })
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne')
-        TestData.saveMeasureCql(`${measureCQL}\n`).then((response) => {
-            TestData.expectSavedMeasureCql(response)
-        })
-        OktaLogin.SessionLogin()
-        MeasuresPage.searchForMeasureByName(measureName)
-        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
-        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
-        return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+        return TestData.saveMeasureCql(`${measureCQL}\n`)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne')
+                return OktaLogin.SessionLogin().then(() => {
+                    MeasuresPage.searchForMeasureByName(measureName)
+                    MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+                    MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
+                    return cy.get(EditMeasurePage.testCasesTab).should('be.visible')
+                })
+            })
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -41,7 +43,14 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
     })
 
     it('Run / Execute single passing Test Case', () => {
-        TestCasesPage.createTestCase(testCase.title, testCase.description, testCase.group, validTestCaseJson, false, true)
+        TestCasesPage.createTestCase(
+            testCase.title,
+            testCase.description,
+            testCase.group,
+            validTestCaseJson,
+            false,
+            true
+        )
 
         TestCasesPage.clickEditforCreatedTestCase()
 
@@ -73,8 +82,14 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
     })
 
     it('Run / Execute one passing and one failing Test Cases', () => {
-        //Navigate to Test Cases page and add Test Case details
-        TestCasesPage.createTestCase('PassingTestCase', testCase.description, testCase.group, validTestCaseJson, false, true)
+        TestCasesPage.createTestCase(
+            'PassingTestCase',
+            testCase.description,
+            testCase.group,
+            validTestCaseJson,
+            false,
+            true
+        )
 
         TestCasesPage.clickEditforCreatedTestCase()
         TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
@@ -88,20 +103,22 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
 
         //create a test case that will fail:
 
-        TestCasesPage.createTestCase('FailingTestCase', testCase.description, testCase.group, validTestCaseJson, false, true)
-        TestCasesPage.clickEditforCreatedTestCase()
-        TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
-        TestCasesPage.checkExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)
-        TestCasesPage.saveTestCaseAndWait()
+        TestCasesPage.createTestCase(
+            'FailingTestCase',
+            testCase.description,
+            testCase.group
+        )
 
-        TestCasesPage.uncheckExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)
-        TestCasesPage.saveTestCaseAndWait()
+        TestData.requestMeasureTestCase('GET').then(({ body }) => {
+            return TestData.requestMeasureTestCase('PUT', { ...body, json: validTestCaseJson })
+                .its('status').should('be.oneOf', [200, 202])
+        })
 
-        //Click on Execute Test Case button on Edit Test Case page
-        TestCasesPage.returnToTestCasesList(TestCasesPage.executeTestCaseButton)
+        //The new case keeps the default false expected value while the first case expects true.
+        TestCasesPage.waitForValidationComplete('FailingTestCase')
         TestCasesPage.executeTestCasesAndWaitForCompletion()
-        cy.get(TestCasesPage.testCaseStatus).eq(1).should('contain.text', 'Pass')
-        cy.get(TestCasesPage.testCaseStatus).eq(0).should('contain.text', 'Fail')
+        TestCasesPage.assertTestCaseStatus('PassingTestCase', 'Pass')
+        TestCasesPage.assertTestCaseStatus('FailingTestCase', 'Fail')
 
         //verify Passing Tab's text
         cy.get(TestCasesPage.testCaseListPassingPercTab).should('exist')
@@ -128,11 +145,7 @@ describe('Run / Execute Test case and verify passing percentage and coverage', {
 
         TestCasesPage.clickEditforCreatedTestCase()
         TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
-        TestCasesPage.checkExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)
-        TestCasesPage.saveTestCaseAndWait()
-
-        TestCasesPage.uncheckExpectedActualCheckbox(TestCasesPage.testCaseIPPExpected)
-        TestCasesPage.saveTestCaseAndWait()
+        cy.get(TestCasesPage.testCaseIPPExpected).should('not.be.checked')
 
         //Click on Execute Test Case button on Edit Test Case page
         TestCasesPage.returnToTestCasesList(TestCasesPage.executeTestCaseButton)

@@ -216,12 +216,12 @@ describe('Measure Association: Validations using Qi Core 6.0.0', { tags: '@ui' }
         let measureQICore3 = 'QICore600Measure3' + Date.now() + randValue + 9 + randValue
         CreateMeasurePage.CreateMeasureAPI(measureQICore3, measureQICore3, SupportedModels.qiCore6, options, 5)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, true, 'Initial Population', undefined, 5)
+        TestData.saveCurrentMeasureCql({ measureNumber: 5, owner: 'selectedAltUser' }).then(TestData.expectSavedMeasureCql)
 
         OktaLogin.AltLogin()
         MeasuresPage.searchForMeasureByName(measureQICore3)
         MeasuresPage.assertMeasureSearchRowContains(5, measureQICore3, 'selectedAltUser')
         MeasuresPage.actionCenter('edit', 5, { altUser: true, preventScroll: true })
-        CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
 
         cy.get(Header.mainMadiePageButton).click()
         Utilities.waitForElementVisible(MeasuresPage.allMeasuresTab, 35000)

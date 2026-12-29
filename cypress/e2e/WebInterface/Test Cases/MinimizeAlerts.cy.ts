@@ -70,9 +70,8 @@ describe('Minimize Alerts - Measure with a CQL error', { tags: '@ui' }, () => {
     })
 
     it('Minimize alert when Test Case shift dates failure shows error', () => {
-        //Navigate to Test Cases page
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        // Create the test case from the current editor tab; the helper opens the list and waits for its request.
+        TestCasesPage.createTestCase('empty testcase', 'nothing', 'abc')
 
         // Red error box shows with these 2 error messages
         cy.get(TestCasesPage.testCaseExecutionError).should('be.visible')
@@ -87,9 +86,6 @@ describe('Minimize Alerts - Measure with a CQL error', { tags: '@ui' }, () => {
                 'have.text',
                 'No Population Criteria is associated with this measure. Please review the Population Criteria tab.'
             )
-
-        // create empty test case
-        TestCasesPage.createTestCase('empty testcase', 'nothing', 'abc')
 
         // shift dates 2 years
         cy.get(TestCasesPage.leftNavExpand).click()

@@ -54,16 +54,16 @@ describe('Measure History - Create, Update, CMS ID, Sharing and Unsharing Action
     })
 
     it('Verify that Measure Create and Update actions are recorded in Measure History', () => {
-        //Update Measure
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        //Update CQL so the history records a real measure update.
+        return TestData.saveMeasureCql(`${measureCQL}\n`).then(TestData.expectSavedMeasureCql).then(() => {
+            MeasuresPage.actionCenter('edit')
+            EditMeasurePage.actionCenter(EditMeasureActions.viewHistory)
+            cy.get('[data-testid="measure-history-cell-1_actionType"]').should('contain.text', 'CREATED')
+            cy.get('[data-testid="measure-history-cell-1_performedBy"]').should('contain.text', harpUser)
+            cy.get(MeasuresPage.userActionRow).should('contain.text', 'UPDATED')
+            cy.get(MeasuresPage.harpIdRow).should('contain.text', harpUser)
+        })
 
-        //Go to Measure History and verify that Create and Update actions are recorded
-        EditMeasurePage.actionCenter(EditMeasureActions.viewHistory)
-        cy.get('[data-testid="measure-history-cell-1_actionType"]').should('contain.text', 'CREATED')
-        cy.get('[data-testid="measure-history-cell-1_performedBy"]').should('contain.text', harpUser)
-        cy.get(MeasuresPage.userActionRow).should('contain.text', 'UPDATED')
-        cy.get(MeasuresPage.harpIdRow).should('contain.text', harpUser)
     })
 
     it('Verify that Create and Delete CMS ID actions are recorded in Measure History', () => {
@@ -91,39 +91,44 @@ describe('Measure History - Create, Update, CMS ID, Sharing and Unsharing Action
         cy.get(MeasuresPage.harpIdRow).should('contain.text', harpUser)
         cy.get(MeasuresPage.additionalActionRow).should('contain.text', 'Created CMS ID')
 
-        OktaLogin.UILogout()
-
-        //Delete CMS ID
-        OktaLogin.setupAdminSession()
-        TestData.readMeasureId().then((measureId) => {
-            TestData.readFixture('cmsId').then((cmsId) => {
-                TestData.readMeasureSetId().then((measureSetId) => {
-                    TestData.requestWithAccessToken({
-                        url: `/api/admin/measures/${measureId}/delete-cms-id?cmsId=${cmsId}`,
-                        method: 'DELETE',
-                        headers: {
-                            harpId: harpUser
-                        }
-                    }).then((response) => {
-                        expect(response.status).to.eql(200)
-                        expect(response.body).to.eql(
-                            `CMS id of ${cmsId} was deleted successfully from measure set with measure set id of ${measureSetId}`
-                        )
+        return OktaLogin.UILogout()
+            .then(() => {
+                //Delete CMS ID with the admin token.
+                OktaLogin.setupAdminSession()
+                return cy.getCookie('accessToken').should('exist')
+            })
+            .then(() => {
+                return TestData.readMeasureId().then((measureId) => {
+                    return TestData.readFixture('cmsId').then((cmsId) => {
+                        return TestData.readMeasureSetId().then((measureSetId) => {
+                            return TestData.requestWithAccessToken({
+                                url: `/api/admin/measures/${measureId}/delete-cms-id?cmsId=${cmsId}`,
+                                method: 'DELETE',
+                                headers: {
+                                    harpId: harpUser
+                                }
+                            }).then((response) => {
+                                expect(response.status).to.eql(200)
+                                expect(response.body).to.eql(
+                                    `CMS id of ${cmsId} was deleted successfully from measure set with measure set id of ${measureSetId}`
+                                )
+                            })
+                        })
                     })
                 })
             })
-        })
-
-        OktaLogin.setupUserSession(false)
-        OktaLogin.SessionLogin()
-        //wait until page / tabs loads
-        Utilities.waitForElementVisible(LandingPage.myMeasuresTab, 20700)
-        cy.get(LandingPage.myMeasuresTab).should('exist')
-        cy.get(LandingPage.myMeasuresTab).should('be.visible')
-
-        //Go to Measure History and verify that Delete CMS ID is recorded
-        MeasuresPage.actionCenter('viewHistory')
-        cy.get(MeasuresPage.additionalActionRow).should('contain.text', 'Deleted CMS ID ')
+            .then(() => {
+                OktaLogin.setupUserSession(false)
+                return OktaLogin.SessionLogin()
+            })
+            .then(() => {
+                return cy.get(LandingPage.myMeasuresTab).should('be.visible')
+            })
+            .then(() => {
+                //Go to Measure History and verify that Delete CMS ID is recorded.
+                MeasuresPage.actionCenter('viewHistory')
+                cy.get(MeasuresPage.additionalActionRow).should('contain.text', 'Deleted CMS ID ')
+            })
     })
 
     it('Verify that Measure Sharing and Unsharing actions are recorded in Measure History', () => {
@@ -217,8 +222,24 @@ describe('Measure History - Version and Draft actions', { tags: '@ui' }, () => {
         cy.get(EditMeasurePage.editMeasureButtonActionBtn).should('be.visible').click()
 
         //Draft Measure
+        cy.intercept('POST', '**/api/measures/*/draft').as('createMeasureDraft')
         EditMeasurePage.actionCenter(EditMeasureActions.draft)
-        cy.get(EditMeasurePage.editMeasureButtonActionBtn).click()
+        cy.wait('@createMeasureDraft').then(({ response }) => {
+            expect(response?.statusCode).to.eq(201)
+            expect(response?.body.id).to.be.a('string')
+
+            return cy
+                .get(Header.mainMadiePageButton)
+                .should('be.visible')
+                .click()
+                .then(() => {
+                    return cy
+                        .get(MeasuresPage.getMeasureActionSelector(response!.body.id))
+                        .should('be.visible')
+                        .and('have.text', 'Edit')
+                        .click()
+                })
+        })
 
         //Go to Measure History and verify that Measure Draft action is recorded
         EditMeasurePage.actionCenter(EditMeasureActions.viewHistory)

@@ -349,13 +349,15 @@ describe('Error Message on Codes tab', { tags: '@ui' }, () => {
         newCqlLibraryName = 'QiCoreCodeSearchLib' + now + randValue + 5
 
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, newCqlLibraryName, measureCQLWithCode)
-        TestData.saveMeasureCql(measureCQLWithCode).then(TestData.expectSavedMeasureCql)
-        OktaLogin.SessionLogin()
-
-        MeasuresPage.actionCenter('edit')
-
-        cy.get(EditMeasurePage.cqlEditorTab).click()
-        CQLEditorPage.expandCQLBuilderPanel()
+        return TestData.saveMeasureCql(measureCQLWithCode)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                OktaLogin.SessionLogin()
+                MeasuresPage.actionCenter('edit')
+                cy.get(EditMeasurePage.cqlEditorTab).click()
+                CQLEditorPage.expandCQLBuilderPanel()
+                return cy.get(CQLEditorPage.codesTab).should('be.visible')
+            })
     })
 
     afterEach('Clean up and Logout', () => {
@@ -370,7 +372,7 @@ describe('Error Message on Codes tab', { tags: '@ui' }, () => {
         cy.get(CQLEditorPage.savedCodesTab).should('be.visible')
 
         //Add errors to CQL
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, 'define "test":')
+        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, 'define "test":')
         cy.get(EditMeasurePage.cqlEditorSaveButton).click()
 
         //Navigate to Codes tab

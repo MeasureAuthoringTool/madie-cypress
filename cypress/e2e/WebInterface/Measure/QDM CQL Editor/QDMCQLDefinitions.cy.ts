@@ -288,7 +288,7 @@ describe('QDM CQL Definitions', { tags: '@ui' }, () => {
         cy.get(CQLEditorPage.definitionsTab).click()
 
         //Make changes to CQL editor
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '// dirty-check edit')
 
         //Navigate to Saved Definitions tab
         cy.get(CQLEditorPage.savedDefinitionsTab).click()
@@ -359,7 +359,7 @@ describe('QDM CQL Definitions', { tags: '@ui' }, () => {
 
 describe('QDM CQL Definitions - Expression Editor Name Option Validations', { tags: '@ui' }, () => {
     afterEach('Clean up and Logout', () => {
-        Utilities.deleteMeasure(measureName, CqlLibraryName)
+        return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
     it('QDM CQL Definitions Expression editor Name options are not available when CQL has errors', () => {
@@ -369,9 +369,9 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', { ta
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL_withError)
         OktaLogin.Login()
 
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         cy.get('[data-testid="groups-tab"]').click()
         cy.get('[data-testid="base-configuration-types-input"]')
@@ -391,6 +391,8 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', { ta
         OktaLogin.UILogout()
 
         OktaLogin.Login()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
         cy.get(EditMeasurePage.cqlEditorTab).click()
         CQLEditorPage.expandCQLBuilderPanel()
@@ -419,8 +421,9 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', { ta
 
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.Login()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         cy.get('[data-testid="groups-tab"]').click()
         cy.get('[data-testid="base-configuration-types-input"]')

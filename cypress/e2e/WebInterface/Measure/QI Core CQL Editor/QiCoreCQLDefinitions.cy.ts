@@ -321,8 +321,7 @@ describe('Qi-Core CQL Definitions Builder', { tags: '@ui' }, () => {
         MeasuresPage.actionCenter('edit')
         cy.get(EditMeasurePage.cqlEditorTab).click()
         //Make changes to CQL editor
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, '// dirty change')
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql(measureCQL)}\n// dirty change`)
         cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled')
 
         cy.get(CQLEditorPage.expandCQLBuilder).click()

@@ -8,6 +8,7 @@ import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
 import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { QdmCql } from '../../../../../Shared/QDMMeasuresCQL'
+import { TestData } from '../../../../../Shared/TestData'
 
 const now = Date.now()
 let measureName = 'CQMExecutionFEV' + now
@@ -186,21 +187,22 @@ describe('QDM CQM-Execution failure error validations: Data transformation- MADi
         measureData.measureCql = qdmMeasureCQLwNonVsacValueset
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
+        TestData.saveMeasureCql(qdmMeasureCQLwNonVsacValueset).then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
         TestCasesPage.CreateQDMTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, QDMTCJson)
 
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
+        return cy.get(MeasuresPage.measureListTitles).should('be.visible')
     })
 
     afterEach('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     //f
     it("A message is displayed if the measure's CQL Valueset not found in Vsac", () => {
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Navigate to Test Case page
         cy.get(EditMeasurePage.testCasesTab).click()
@@ -212,7 +214,7 @@ describe('QDM CQM-Execution failure error validations: Data transformation- MADi
         Utilities.waitForElementVisible(TestCasesPage.testCaseSyntaxError, 105000)
         cy.get(TestCasesPage.testCaseSyntaxError).should(
             'contain.text',
-            'An error exists with the measure CQL, please review the CQL Editor tab.'
+            'Failed to fetch VSAC value set expansions'
         )
 
         //confirm that the Run Test button is disabled

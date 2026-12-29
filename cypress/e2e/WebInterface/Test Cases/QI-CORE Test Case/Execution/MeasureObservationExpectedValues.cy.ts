@@ -6,7 +6,7 @@ import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { TestCasesPage } from '../../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
+import { TestData } from '../../../../../Shared/TestData'
 
 const now = Date.now()
 const measureName = 'MOExpectedValues' + now
@@ -179,22 +179,24 @@ describe('Measure Observation Expected values', { tags: '@ui' }, () => {
 describe('Measure observation expected result', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName)
-        TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
-        OktaLogin.Login()
+        return cy
+            .readFile('cypress/fixtures/CQLForFluentFunction.txt')
+            .then((cql) => TestData.saveMeasureCql(cql).then(TestData.expectSavedMeasureCql))
+            .then(() => {
+                TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, testCaseJson)
+                return OktaLogin.Login()
+            })
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Verify Measure Observation expected result for CV measure', () => {
         //Click on Edit Measure
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-
-        CQLEditorPage.openMonacoCqlEditor(30000, false)
-        cy.readFile('cypress/fixtures/CQLForFluentFunction.txt').then((cql) => {
-            CQLEditorPage.saveMonacoCql({ appendText: cql, collapseEditor: true, waitForDisabled: true })
-        })
 
         //Click on the measure group tab
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
@@ -245,12 +247,9 @@ describe('Measure observation expected result', { tags: '@ui' }, () => {
 
     it('Verify Measure Observation expected result for Ratio measure', () => {
         //Click on Edit Measure
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-
-        CQLEditorPage.openMonacoCqlEditor(30000, false)
-        cy.readFile('cypress/fixtures/CQLForFluentFunction.txt').then((cql) => {
-            CQLEditorPage.saveMonacoCql({ appendText: cql, collapseEditor: true, waitForDisabled: true })
-        })
 
         //Create Measure Group
         cy.get(EditMeasurePage.measureGroupsTab).click()

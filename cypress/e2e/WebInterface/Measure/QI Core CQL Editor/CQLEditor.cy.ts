@@ -268,7 +268,7 @@ describe('Measure: CQL Editor', { tags: '@ui' }, () => {
         //Click on the CQL Editor tab
         CQLEditorPage.openMonacoCqlEditor(30000, false)
         cy.readFile('cypress/fixtures/CQLForFluentFunction.txt').then((cql) => {
-            MonacoEditor.replaceDocument(
+            MonacoEditor.replaceDocumentAfterNativeClear(
                 EditMeasurePage.monacoCqlEditor,
                 `${cql}\ndefine "Concept Test":\n  Concept {Code '66071002' from "SNOMED-CT",Code 'B18.1' from "ICD-10-CM"} display 'Type B viral hepatitis'`
             )

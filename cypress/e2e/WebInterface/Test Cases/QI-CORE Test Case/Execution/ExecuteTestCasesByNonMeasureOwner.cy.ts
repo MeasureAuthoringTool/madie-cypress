@@ -19,28 +19,48 @@ const validTestCaseJson = TestCaseJson.TestCaseJson_Valid
 const warningTestCaseJson = TestCaseJson.TestCaseJson_with_warnings
 const measureCQLPFTests = QiCore4Cql.reduced_CQL_Multiple_Populations
 
+const checkAndSaveExpectedCheckboxes = (selections: Array<{ selector: string; index?: number }>): void => {
+    selections.forEach(({ selector, index }) => {
+        TestCasesPage.checkExpectedActualCheckbox(selector, { index })
+
+        cy.get(TestCasesPage.editTestCaseSaveButton).then(($saveButton) => {
+            if (!$saveButton.is(':disabled')) {
+                TestCasesPage.saveTestCaseAndWait()
+            }
+        })
+
+        TestCasesPage.openExpectedActualTab({ checkboxSelector: selector })
+        const checkbox = typeof index === 'number' ? cy.get(selector).eq(index) : cy.get(selector)
+        checkbox.should('be.checked')
+    })
+}
+
 describe('Ability to run valid test cases whether or not the user is the owner of the measure or if the measure has not been shared with the user', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
-        MeasureGroupPage.CreateProportionMeasureGroupAPI(
-            0,
-            false,
-            'Initial Population',
-            '',
-            '',
-            'Initial Population',
-            '',
-            'Initial Population',
-            'boolean',
-        )
-        TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription)
-        TestData.saveMeasureCql(measureCQLPFTests).then(TestData.expectSavedMeasureCql)
-        OktaLogin.Login()
+        return TestData.saveMeasureCql(measureCQLPFTests)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateProportionMeasureGroupAPI(
+                    0,
+                    false,
+                    'Initial Population',
+                    '',
+                    '',
+                    'Initial Population',
+                    '',
+                    'Initial Population',
+                    'boolean',
+                )
+                TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription)
+                OktaLogin.Login()
 
-        //Click on Edit Measure
-        MeasuresPage.actionCenter('edit')
-        TestCasesPage.clickEditforCreatedTestCase()
-        return cy.get(TestCasesPage.monacoJsonEditorSurface).should('be.visible')
+                MeasuresPage.searchForMeasureByName(measureName)
+                MeasuresPage.assertMeasureSearchRowContains(0, measureName)
+                MeasuresPage.actionCenter('edit')
+                TestCasesPage.clickEditforCreatedTestCase()
+                return cy.get(TestCasesPage.monacoJsonEditorSurface).should('be.visible')
+            })
     })
 
     afterEach('Logout and Clean up Measures', () => {
@@ -54,21 +74,14 @@ describe('Ability to run valid test cases whether or not the user is the owner o
             // Add JSON to the test case.
             TestCasesPage.waitForJsonEditorReady()
             TestCasesPage.editTestCaseJson(validTestCaseJson, false, true)
-
-            Utilities.waitForElementEnabled(TestCasesPage.editTestCaseSaveButton, 9500)
-            cy.get(TestCasesPage.editTestCaseSaveButton).click()
-            Utilities.waitForElementDisabled(TestCasesPage.editTestCaseSaveButton, 9500)
+            TestCasesPage.saveTestCaseAndWait()
 
             TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
-            TestCasesPage.ensureExpectedActualCheckboxesAfterFhirExpansion([
+            checkAndSaveExpectedCheckboxes([
                 { selector: TestCasesPage.testCaseIPPExpected },
                 { selector: TestCasesPage.testCaseDENOMExpected },
                 { selector: TestCasesPage.testCaseNUMERExpected },
-            ], [], 3, false)
-
-            Utilities.waitForElementEnabled(TestCasesPage.editTestCaseSaveButton, 9500)
-            cy.get(TestCasesPage.editTestCaseSaveButton).click()
-            Utilities.waitForElementDisabled(TestCasesPage.editTestCaseSaveButton, 9500)
+            ])
 
             //Verify Highlighting tab before clicking on Run Test button
             cy.get(TestCasesPage.tcHighlightingTab).click()
@@ -82,6 +95,8 @@ describe('Ability to run valid test cases whether or not the user is the owner o
             OktaLogin.AltLogin()
 
             cy.get(LandingPage.allMeasuresTab).click()
+            MeasuresPage.searchForMeasureByName(measureName)
+            MeasuresPage.assertMeasureSearchRowContains(0, measureName)
 
             //Click on Edit Measure
             MeasuresPage.actionCenter('edit')
@@ -93,10 +108,7 @@ describe('Ability to run valid test cases whether or not the user is the owner o
             cy.get(TestCasesPage.executeTestCaseButton).should('exist')
             cy.get(TestCasesPage.executeTestCaseButton).should('be.visible')
 
-            Utilities.waitForElementEnabled(TestCasesPage.executeTestCaseButton, 23500)
-            cy.get(TestCasesPage.executeTestCaseButton).invoke('click')
-            cy.get(TestCasesPage.executeTestCaseButton).click()
-            cy.get(TestCasesPage.executeTestCaseButton).click()
+            TestCasesPage.executeTestCasesAndWaitForCompletion()
             cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
 
             //verify Passing Tab's text
@@ -121,24 +133,16 @@ describe('Ability to run valid test cases whether or not the user is the owner o
             TestCasesPage.waitForJsonEditorReady()
             TestCasesPage.editTestCaseJson(validTestCaseJson, false, true)
 
-            Utilities.waitForElementEnabled(TestCasesPage.editTestCaseSaveButton, 9500)
-            cy.get(TestCasesPage.editTestCaseSaveButton).should('be.visible')
-            cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
-            cy.get(TestCasesPage.editTestCaseSaveButton).click()
+            TestCasesPage.saveTestCaseAndWait()
 
             cy.get('.toast').should('have.text', 'Test case updated successfully with warnings in JSON')
-            Utilities.waitForElementDisabled(TestCasesPage.editTestCaseSaveButton, 9500)
 
             TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
-            TestCasesPage.checkExpectedActualCheckboxes([
+            checkAndSaveExpectedCheckboxes([
                 { selector: TestCasesPage.testCaseIPPExpected },
                 { selector: TestCasesPage.testCaseDENOMExpected },
                 { selector: TestCasesPage.testCaseNUMERExpected },
             ])
-
-            cy.get(TestCasesPage.editTestCaseSaveButton).should('be.visible')
-            cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
-            cy.get(TestCasesPage.editTestCaseSaveButton).click()
 
             //Verify Highlighting tab before clicking on Run Test button
             cy.get(TestCasesPage.tcHighlightingTab).click()
@@ -152,6 +156,8 @@ describe('Ability to run valid test cases whether or not the user is the owner o
             OktaLogin.AltLogin()
 
             cy.get(LandingPage.allMeasuresTab).click()
+            MeasuresPage.searchForMeasureByName(measureName)
+            MeasuresPage.assertMeasureSearchRowContains(0, measureName)
 
             //Click on Edit Measure
             MeasuresPage.actionCenter('edit')
@@ -195,12 +201,10 @@ describe('Ability to run valid test cases whether or not the user is the owner o
         //Add json to the test case
         TestCasesPage.editTestCaseJson(warningTestCaseJson, false, true)
 
-        cy.get(TestCasesPage.editTestCaseSaveButton).should('be.visible')
-        cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        TestCasesPage.saveTestCaseAndWait()
+        cy.get('.toast').should('have.text', 'Test case updated successfully with warnings in JSON')
 
         cy.get(TestCasesPage.detailsTab).scrollIntoView().click()
-        cy.get('.toast').should('have.text', 'Test case updated successfully with warnings in JSON')
 
         cy.get(EditMeasurePage.testCasesTab).should('be.visible')
         cy.get(EditMeasurePage.testCasesTab).click()
@@ -228,6 +232,8 @@ describe('Ability to run valid test cases whether or not the user is the owner o
 
         cy.get(LandingPage.allMeasuresTab).click()
         Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 25000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
 
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')

@@ -144,6 +144,7 @@ skipped in TEST until reviewer functionality is promoted there.
 
 ### UI reliability
 
+- **MAT-10896 — Invalid Patient `meta.profile` in the Added tab:** After the product fix is available, add a negative UI test using a dedicated malformed test-case bundle. Start from a valid QI-Core bundle, change only the Patient resource's `meta.profile` from an array to a string, save/import the test case, and open its Added tab. Verify the page stays usable and shows the product-defined validation feedback instead of throwing `entryProfiles.map is not a function`; confirm the JSON can still be opened and corrected. Keep `TestCaseJson_Valid` valid and confirm the exact feedback contract with the ticket before asserting its text.
 - Remaining raw numeric Expected/Actual consumers and legacy openings without concrete readiness selectors.
 - Replace remaining `QiCore6Cql.cqlCMS1017` consumers with the self-contained ratio/encounter fixture or refreshed VSAC OIDs. TEST returns `400` for every VSAC value set declared by the legacy fixture; the focused ratio encounter smoke scenario now passes with the self-contained fixture.
 - Remaining forced interactions in `TestCasesPage.ts`, import validation, highlighting, and editor flows.

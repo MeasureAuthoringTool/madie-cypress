@@ -176,10 +176,16 @@ describe('Create Test case for QDM Versioned Measure', { tags: '@ui' }, () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                return OktaLogin.SessionLogin().then(() => {
+                    MeasuresPage.searchForMeasureByName(newMeasureName)
+                    MeasuresPage.actionCenter('edit')
+                    return cy.then(() => undefined)
+                })
+            })
     })
 
     afterEach('Logout and Clean up', () => {
@@ -317,19 +323,12 @@ describe('Non Measure owner unable to create Version', { tags: '@ui' }, () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        cy.clearCookies()
-        cy.clearLocalStorage()
-        cy.setAccessTokenCookie()
-
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-        cy.clearCookies()
-        cy.clearLocalStorage()
-        cy.setAccessTokenCookie()
-
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        OktaLogin.AltLogin()
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                return OktaLogin.AltLogin()
+            })
     })
 
     after('Logout and Clean up', () => {

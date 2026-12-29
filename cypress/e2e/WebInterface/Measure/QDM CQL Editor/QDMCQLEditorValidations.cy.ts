@@ -316,7 +316,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
         //Add CQL
         cy.get(EditMeasurePage.cqlEditorTab).click()
 
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMCQLRetrieve_WithoutFilter.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMCQLRetrieve_WithoutFilter.txt')
 
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.errorMsg, 60000)
@@ -332,7 +332,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
         //Add CQL
         cy.get(EditMeasurePage.cqlEditorTab).click()
 
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMCQLWithoutIncludedLibraryVersion.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMCQLWithoutIncludedLibraryVersion.txt')
 
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.errorMsg, 60000)
@@ -346,7 +346,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
     
         CQLEditorPage.clickCQLEditorTab()
     
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QCMCQLWithPrivateAccessModifier.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QCMCQLWithPrivateAccessModifier.txt')
     
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.successfulCQLSaveNoErrors, 20700)
@@ -361,7 +361,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
     
         CQLEditorPage.clickCQLEditorTab()
     
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMPractitionerContext.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMPractitionerContext.txt')
     
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.successfulCQLSaveNoErrors, 20700)

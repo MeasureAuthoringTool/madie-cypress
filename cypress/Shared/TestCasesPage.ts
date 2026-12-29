@@ -871,7 +871,7 @@ export class TestCasesPage {
   }
 
   public static openTestCasesTabAndWaitForList(): Cypress.Chainable<void> {
-    cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseList')
+    cy.intercept({ url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseList')
 
     this.openTestCasesTab(this.testCaseListTable)
 
@@ -883,7 +883,7 @@ export class TestCasesPage {
 
   public static waitForValidationComplete(testCaseTitle?: string, maxAttempts = 24): Cypress.Chainable<null> {
     if (testCaseTitle) {
-      cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseValidationList')
+      cy.intercept({ url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseValidationList')
     }
 
     return this.waitForValidationCompleteAttempt(testCaseTitle, 0, maxAttempts)
@@ -905,7 +905,8 @@ export class TestCasesPage {
           expect(testCase, `test case "${testCaseTitle}" in validation response`).to.exist
 
           const outcome = testCase?.hapiOperationOutcome
-          if (outcome?.successful === false || (outcome?.code ?? 0) >= 400) {
+          const validationInProgress = ['Pending', 'Validating'].includes(testCase.validationStatus)
+          if (!validationInProgress && (outcome?.successful === false || (outcome?.code ?? 0) >= 400)) {
             const diagnostics = outcome.outcomeResponse?.issue
               ?.map((issue: { diagnostics?: string }) => issue.diagnostics)
               .filter(Boolean)
@@ -1303,11 +1304,8 @@ export class TestCasesPage {
     getCheckbox()
       .should('exist')
       .should('be.checked')
-      .then(($checkbox) => {
-        $checkbox[0].scrollIntoView({ block: 'center', inline: 'center' })
-      })
       .should('be.visible')
-      .click({ scrollBehavior: false })
+      .uncheck({ scrollBehavior: 'center' })
 
     getCheckbox().should('not.be.checked')
   }

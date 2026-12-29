@@ -3,7 +3,6 @@ import { OktaLogin } from '../../../../../Shared/OktaLogin'
 import { Utilities } from '../../../../../Shared/Utilities'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
 import { TestCasesPage } from '../../../../../Shared/TestCasesPage'
@@ -232,26 +231,27 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', { 
         measureData.altUser = false
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestCasesPage.CreateQDMTestCaseAPI(
-            testCaseTitle,
-            testCaseSeries,
-            testCaseDescription,
-            testCaseJson,
-            false,
-            false
-        )
-        OktaLogin.SessionLogin()
+        return TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql).then(() => {
+            TestCasesPage.CreateQDMTestCaseAPI(
+                testCaseTitle,
+                testCaseSeries,
+                testCaseDescription,
+                testCaseJson,
+                false,
+                false
+            )
+            return OktaLogin.SessionLogin()
+        })
     })
 
     afterEach('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Test Case expected / actual measure observation field aligns with what has been entered in the population criteria and other appropriate fields and sections', () => {
         //Click on Edit Measure
         MeasuresPage.searchForMeasureByName(measureName)
         MeasuresPage.actionCenter('edit', 0, measureData)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //fill out group details
         cy.get(EditMeasurePage.measureGroupsTab).click()
@@ -348,7 +348,6 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', { 
         //Click on Edit Measure
         MeasuresPage.searchForMeasureByName(measureName)
         MeasuresPage.actionCenter('edit', 0, measureData)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //fill out group details
         cy.get(EditMeasurePage.measureGroupsTab).click()
@@ -460,19 +459,22 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         measureData.altUser = false
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestData.saveMeasureCql(measureCQL2RunObservations).then(TestData.expectSavedMeasureCql)
-        TestCasesPage.CreateQDMTestCaseAPI(
-            testCaseTitle,
-            testCaseSeries,
-            testCaseDescription,
-            QDMTCJsonwMOElements,
-            false,
-            false
-        )
-        OktaLogin.SessionLogin()
-
-        MeasuresPage.actionCenter('edit', 0, measureData)
-        return cy.then(() => undefined)
+        return TestData.saveMeasureCql(measureCQL2RunObservations)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                TestCasesPage.CreateQDMTestCaseAPI(
+                    testCaseTitle,
+                    testCaseSeries,
+                    testCaseDescription,
+                    QDMTCJsonwMOElements,
+                    false,
+                    false
+                )
+                return OktaLogin.SessionLogin()
+            })
+            .then(() => {
+                MeasuresPage.actionCenter('edit', 0, measureData)
+            })
     })
 
     afterEach('Clean up', () => {
@@ -549,7 +551,7 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         //click on the Expected / Actual tab
         TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.runQDMTestCaseBtn })
 
-        TestCasesPage.runTestCaseAndWaitForCompletion(TestCasesPage.runQDMTestCaseBtn)
+        cy.get(TestCasesPage.runQDMTestCaseBtn).should('be.visible').and('be.enabled').click()
 
         cy.get(TestCasesPage.ippActualCheckBox).should('contain.value', '1')
         cy.get(TestCasesPage.denomActualCheckBox).should('contain.value', '1')

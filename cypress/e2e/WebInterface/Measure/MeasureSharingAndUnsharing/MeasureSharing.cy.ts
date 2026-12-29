@@ -392,8 +392,6 @@ describe("Remove user's share access from a measure", { tags: '@ui' }, () => {
         MeasuresPage.assertMeasureSearchRowContains(0, removeShareMeasureName)
         MeasuresPage.actionCenter('edit')
 
-        cy.get(EditMeasurePage.testCasesTab).click()
-
         // Add a test case to prove edit access.
         TestCasesPage.createTestCase('fresh tc', 'created by harpUserAlt', 'PASS')
 

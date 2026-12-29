@@ -251,23 +251,27 @@ describe('Run / Execute Test case for multiple Population Criteria', { tags: '@u
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: measureCQL
         })
-        MeasureGroupPage.CreateProportionMeasureGroupAPI(
-            0,
-            false,
-            'Initial Population',
-            '',
-            '',
-            'Initial Population',
-            '',
-            'Initial Population',
-            'boolean'
-        )
-        TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, validTestCaseJson)
-        OktaLogin.SessionLogin()
-        MeasuresPage.searchForMeasureByName(measureName)
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-        return cy.then(() => undefined)
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateProportionMeasureGroupAPI(
+                    0,
+                    false,
+                    'Initial Population',
+                    '',
+                    '',
+                    'Initial Population',
+                    '',
+                    'Initial Population',
+                    'boolean'
+                )
+                TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, validTestCaseJson)
+                return OktaLogin.SessionLogin().then(() => {
+                    MeasuresPage.searchForMeasureByName(measureName)
+                    MeasuresPage.actionCenter('edit')
+                    return cy.then(() => undefined)
+                })
+            })
     })
 
     afterEach('Logout and Clean up Measures', () => {

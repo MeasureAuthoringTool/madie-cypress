@@ -388,9 +388,11 @@ describe('Updates on Base Configuration page', { tags: '@ui' }, () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        return TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql).then(() => {
+            OktaLogin.SessionLogin()
+            MeasuresPage.actionCenter('edit')
+            return cy.get(EditMeasurePage.cqlEditorTab).should('be.visible')
+        })
     })
 
     afterEach('Clean up and Logout', () => {
