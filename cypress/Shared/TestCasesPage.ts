@@ -174,10 +174,53 @@ export class TestCasesPage {
   //QDM Test Case
   public static readonly qdmExpansionRadioOptionGroup = '[data-testid="manifest-expansion-radio-buttons-group"]'
   public static readonly qdmExpansionSubTab = '[data-testid="nav-link-expansion"]'
+  public static readonly testCaseSidebarExpandIcon = '[data-testid="test-case-sidebar-expand-icon"]'
+  public static readonly testCaseConfigurationNavCollapser = '[data-testid="test-case-configuration-nav-collapser"]'
   public static readonly qdmManifestSelectDropDownBox = '[id="manifest-select"]'
   public static readonly qdmMantifestMayFailTestOption = '[data-testid="manifest-option-ecqm-update-2022-05-05"]'
   public static readonly qdmManifestSaveBtn = '[data-testid="manifest-expansion-save-button"]'
   public static readonly qdmManifestSuccess = '[data-testid="manifest-expansion-success-text"]'
+  public static readonly draftOverridesTable = '[data-testid="draft-value-set-overrides-table"]'
+  public static readonly draftOverridesTableBody = '[data-testid="draft-value-set-overrides-table-body"]'
+  public static readonly viewExpansionModal = '[data-testid="view-value-set-expansion-modal"]'
+  public static readonly viewExpansionUrl = '[data-testid="view-value-set-expansion-url-input"]'
+  public static readonly viewExpansionEditor = '[data-testid="view-value-set-expansion-json-editor"]'
+  public static readonly viewExpansionClose = '[data-testid="view-value-set-expansion-close-button"]'
+
+  public static draftOverrideRow(identifier: string): string {
+    return `[data-testid="draft-value-set-override-row-${identifier}"]`
+  }
+
+  public static includeDraftSwitch(identifier: string): string {
+    return `[data-testid="include-draft-switch-${identifier}"]`
+  }
+
+  public static includeDraftControl(identifier: string): string {
+    return `[data-testid="include-draft-${identifier}"]`
+  }
+
+  public static viewExpansionButton(identifier: string): string {
+    return `[data-testid="view-expansion-${identifier}"]`
+  }
+
+  public static openExpansionSubTab(readySelector = this.qdmExpansionRadioOptionGroup): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.get('body').then(($body) => {
+      if ($body.find(this.testCaseSidebarExpandIcon).length) {
+        cy.get(this.testCaseSidebarExpandIcon).should('be.visible').click()
+      }
+    }).then(() => cy.get('body').then(($body) => {
+      if (!$body.find(this.qdmExpansionSubTab).length) {
+        cy.get(this.testCaseConfigurationNavCollapser).should('be.visible').click()
+      }
+    })).then(() => {
+      cy.get(this.qdmExpansionSubTab).should('be.visible').then(($tab) => {
+        if ($tab.attr('aria-selected') !== 'true') {
+          $tab[0].click()
+        }
+      })
+      return cy.get(readySelector).should('be.visible')
+    })
+  }
 
   //CQL area on Test Case page
   public static readonly tcCQLArea = '[data-testid="test-case-cql-editor"]'

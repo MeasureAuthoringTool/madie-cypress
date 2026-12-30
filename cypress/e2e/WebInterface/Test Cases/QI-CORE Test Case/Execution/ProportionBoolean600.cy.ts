@@ -40,9 +40,9 @@ describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@u
             MeasureScoring.Proportion,
             pops
         )
-        TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
-
-        return OktaLogin.SessionLogin()
+        return TestData.saveCurrentMeasureCql()
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => OktaLogin.SessionLogin())
     })
 
     after('Logout', () => {
@@ -50,6 +50,8 @@ describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@u
     })
 
     it('End to End Proportion Episode Measure, Pass Result', () => {
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
 
         //Navigate to Test Cases page and add Test Case details
@@ -79,6 +81,8 @@ describe('Measure Creation and Testing: Proportion Episode Measure', { tags: '@u
         //import the tests cases from selected / dragged and dropped .zip file
         cy.get(TestCasesPage.importTestCaseBtnOnModal).click()
 
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        cy.get(TestCasesPage.testCaseListTable).should('contain.text', importedTestCaseTitle)
         TestCasesPage.waitForValidationComplete(importedTestCaseTitle)
 
         Utilities.waitForElementVisible(TestCasesPage.executeTestCaseButton, 30000)

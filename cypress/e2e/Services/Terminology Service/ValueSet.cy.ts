@@ -52,6 +52,29 @@ describe('Terminology Service: Value Set', { tags: '@service' }, () => {
         })
     })
 
+    for (const includeDraft of [false, true]) {
+        it(`PUT FHIR value set expansion accepts includeDraft=${includeDraft}`, () => {
+            TestData.requestWithAccessToken<Array<{ resourceType: string; url: string }>>({
+                url: '/api/terminology/value-sets/fhir',
+                method: 'PUT',
+                body: {
+                    profile: '',
+                    activeOnly: 'false',
+                    includeExpansion: true,
+                    valueSetParams: [{
+                        oid: '2.16.840.1.113883.3.464.1003.101.12.1001',
+                        url: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1001',
+                        includeDraft
+                    }]
+                }
+            }).then((response) => {
+                expect(response.status).to.eq(200)
+                expect(response.body).to.have.length(1)
+                expect(response.body[0].resourceType).to.eq('ValueSet')
+            })
+        })
+    }
+
     it('GET valueSet: valueSet not found', () => {
 
         TestData.requestWithAccessToken<any>({
