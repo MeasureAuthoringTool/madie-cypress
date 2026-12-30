@@ -80,7 +80,7 @@ describe('Measure action center accessibility', { tags: ['@reviewer', '@accessib
 
 })
 
-describe('Measure export dialog accessibility', () => {
+describe('Measure export dialog accessibility', { tags: '@accessibility' }, () => {
     let measureName = ''
 
     beforeEach('Create and select an exportable measure', () => {
