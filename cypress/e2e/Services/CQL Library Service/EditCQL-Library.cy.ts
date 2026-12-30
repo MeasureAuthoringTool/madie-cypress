@@ -33,7 +33,7 @@ const requestLibraryUpdate = (
     })
 }
 
-describe('Edit CQL Library', () => {
+describe('Edit CQL Library', { tags: '@service' }, () => {
     let cqlLibraryName = ''
 
     before(() => {
@@ -103,7 +103,7 @@ describe('Edit CQL Library', () => {
     })
 })
 
-describe('Edi CQL Library - Ownership Validations', () => {
+describe('Edi CQL Library - Ownership Validations', { tags: '@service' }, () => {
     let cqlLibraryName = ''
     let harpUserAlt = ''
 

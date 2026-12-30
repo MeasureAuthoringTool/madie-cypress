@@ -94,7 +94,7 @@ const scenarios: Record<string, ValidationDisplayScenario> = {
     }
 }
 
-describe('Test case list validation display by measure model', () => {
+describe('Test case list validation display by measure model', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
 

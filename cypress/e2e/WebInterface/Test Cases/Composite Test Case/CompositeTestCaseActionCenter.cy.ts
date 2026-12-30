@@ -119,7 +119,7 @@ const openFirstTestCaseJsonAndAssertNames = (expectedFamily: string, expectedGiv
 }
 
 // Enable these specs once MAT-10118 is available by default.
-describe.skip('[MAT-10118] Composite test case action center', () => {
+describe.skip('[MAT-10118] Composite test case action center', { tags: '@ui' }, () => {
     let setup: CompositeActionCenterSetup
 
     beforeEach('Create composite setup', () => {

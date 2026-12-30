@@ -24,7 +24,7 @@ const requestAdminLibrary = <T>(
     })
 }
 
-describe('CQL Library Sharing Service', () => {
+describe('CQL Library Sharing Service', { tags: '@service' }, () => {
 
     beforeEach('Create CQL Library', () => {
 
@@ -59,7 +59,7 @@ describe('CQL Library Sharing Service', () => {
     })
 })
 
-describe('CQL Library sharing Validations', () => {
+describe('CQL Library sharing Validations', { tags: '@service' }, () => {
 
     beforeEach('Create CQL Library', () => {
 

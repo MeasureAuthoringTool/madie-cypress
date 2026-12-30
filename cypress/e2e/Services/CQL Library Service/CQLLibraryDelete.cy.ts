@@ -77,7 +77,7 @@ const deleteAllCqlLibraryVersions = (
     })
 }
 
-describe('Delete CQL Library', () => {
+describe('Delete CQL Library', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 

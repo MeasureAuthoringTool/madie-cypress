@@ -6,7 +6,7 @@ import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
 // MAT-10154: Enable when LibraryReviewStatus is available in TEST.
-describe.skip('MAT-10154 Library Review Status header', () => {
+describe.skip('MAT-10154 Library Review Status header', { tags: ['@ui', '@reviewer'] }, () => {
     let readyFhirLibraryName = ''
     let readySharedQdmLibraryName = ''
     let notReadyQdmLibraryName = ''
@@ -76,7 +76,7 @@ describe.skip('MAT-10154 Library Review Status header', () => {
 })
 
 // MAT-10191: Enable when LibraryReviewStatus persistence is available in TEST.
-describe.skip('MAT-10191 Library Review Status header updates', () => {
+describe.skip('MAT-10191 Library Review Status header updates', { tags: ['@ui', '@reviewer'] }, () => {
     let libraryName = ''
 
     const createLibraryWithReviewStatus = (

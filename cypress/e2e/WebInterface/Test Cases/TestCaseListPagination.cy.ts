@@ -21,7 +21,7 @@ let measureCQL = 'library CohortEpisodeEncounter1699460161402 version \'0.0.000\
     'define "Initial Population":\n' +
     '   Global."Inpatient Encounter"'
 
-describe('Test Case List Pagination', () => {
+describe('Test Case List Pagination', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Test Cases and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)

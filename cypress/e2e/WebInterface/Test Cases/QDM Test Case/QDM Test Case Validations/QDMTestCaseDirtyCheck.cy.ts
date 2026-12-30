@@ -21,7 +21,7 @@ const measureQDMCQL = QdmCql.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Dirty Check Validations', () => {
+describe('Dirty Check Validations', { tags: '@ui' }, () => {
     beforeEach('Create QDM Measure, Test Case and Login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

@@ -11,7 +11,7 @@ let CqlLibraryName = ''
 const measureCQL = MeasureCQL.ICFCleanTest_CQL
 const acceptedMeasureNameValues = ['(', ')', '<', '>', '%', '#', '&', '-', '/', "'", ':', ',', '%ZZ', '%3', '9%']
 
-describe('Edit Measure Validations', () => {
+describe('Edit Measure Validations', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         measureName = 'TestMeasure' + Date.now() + randValue
         CqlLibraryName = 'MeasureTypeTestLibrary' + Date.now() + randValue
@@ -91,7 +91,7 @@ describe('Edit Measure Validations', () => {
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleTextbox).clear().focus().blur()
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should(
             'contain.text',
-            'eCQM Abbreviated Title is required'
+            'Measure Abbreviated Title is required'
         )
 
         //Verify if create measure button is disabled
@@ -103,7 +103,7 @@ describe('Edit Measure Validations', () => {
             .type('This test is for measure name validation.This test is')
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should(
             'contain.text',
-            'eCQM Abbreviated Title cannot be more than 32 characters'
+            'Measure Abbreviated Title cannot be more than 32 characters'
         )
 
         cy.get(EditMeasurePage.measurementInformationSaveButton).should('be.disabled')
@@ -126,7 +126,7 @@ describe('Edit Measure Validations', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         measureName = 'TestMeasure' + Date.now() + randValue

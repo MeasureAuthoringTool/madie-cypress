@@ -1,4 +1,3 @@
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { CreateMeasureOptions, CreateMeasurePage } from '../../../../../Shared/CreateMeasurePage'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { MeasureCQL } from '../../../../../Shared/MeasureCQL'
@@ -18,7 +17,7 @@ const testCase: TestCase = {
     group: 'SBTestSeries',
 }
 
-describe('QDM Test Cases : RAV Sub tab validations', () => {
+describe('QDM Test Cases : RAV Sub tab validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Measure Group, Test case and Log in', () => {
         const createMeasure: CreateMeasureOptions = {
             ecqmTitle: measureName,
@@ -29,15 +28,16 @@ describe('QDM Test Cases : RAV Sub tab validations', () => {
         }
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(createMeasure)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
+        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
         TestCasesPage.CreateQDMTestCaseAPI(testCase.title, testCase.group, testCase.description)
 
-        OktaLogin.Login()
+        OktaLogin.SessionLogin()
+        return cy.get(MeasuresPage.measureListTitles).should('be.visible')
     })
 
     afterEach('Log out and Clean up', () => {
-        Utilities.deleteMeasure(measureName, CqlLibraryName)
+        return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
     it('RAV sub tab is visible on Edit Test case Highlighting page when RAV is included', () => {
@@ -225,9 +225,6 @@ describe('QDM Test Cases : RAV Sub tab validations', () => {
     it('Test Case Coverage Percentage updated based on the RAV selection', () => {
         //Click on Edit Button
         MeasuresPage.actionCenter('edit')
-
-        //Save CQL
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Click on Measure Group tab
         Utilities.waitForElementVisible(EditMeasurePage.measureGroupsTab, 30000)

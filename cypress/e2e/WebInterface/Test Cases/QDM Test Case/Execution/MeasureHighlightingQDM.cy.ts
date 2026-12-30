@@ -23,7 +23,7 @@ const QDMTCJson = TestCaseJson.tcJSON_QDM_Value
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test Case Highlighting', () => {
+describe('QDM Test Case Highlighting', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, measure group, test case and login', () => {
 
@@ -70,7 +70,7 @@ describe('QDM Test Case Highlighting', () => {
     })
 })
 
-describe('QDM Test Case Highlighting - Definitions, Functions, and Unused sections', () => {
+describe('QDM Test Case Highlighting - Definitions, Functions, and Unused sections', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, measure group, test case and login', () => {
 
@@ -130,7 +130,7 @@ describe('QDM Test Case Highlighting - Definitions, Functions, and Unused sectio
     })
 })
 
-describe('QDM Test Case Highlighting accurately appears for a single PC measure', () => {
+describe('QDM Test Case Highlighting accurately appears for a single PC measure', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, measure group, test case and login', () => {
 
@@ -190,7 +190,7 @@ describe('QDM Test Case Highlighting accurately appears for a single PC measure'
     })
 })
 
-describe('QDM Test Case Highlighting accurately appears for a multiple PC measure', () => {
+describe('QDM Test Case Highlighting accurately appears for a multiple PC measure', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, measure group, test case and login', () => {
 

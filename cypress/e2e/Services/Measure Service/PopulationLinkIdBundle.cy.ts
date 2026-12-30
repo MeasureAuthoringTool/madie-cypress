@@ -78,7 +78,7 @@ const requireExport = <T>(value: T | undefined, description: string): T => {
     return value
 }
 
-describe('Measure bundle population link ID extensions', () => {
+describe('Measure bundle population link ID extensions', { tags: '@service' }, () => {
     const measureName = `PopulationLinkIdBundle${Date.now()}`
     const cqlLibraryName = `PopulationLinkIdBundleLibrary${Date.now()}`
     const cql = `${QiCore6Cql.cqlCMS125}\n\ndefine function "Measure Observation"(): 1`

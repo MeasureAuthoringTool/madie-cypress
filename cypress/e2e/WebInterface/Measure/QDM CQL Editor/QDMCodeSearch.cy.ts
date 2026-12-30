@@ -65,7 +65,7 @@ let measureCQL_withCode =
 const currentMeasureCqlWithCode = (): string =>
     measureCQL_withCode.replace(/^library\s+\S+\s+version\s+'[^']'/, `library ${CqlLibraryName} version '0.0.000'`)
 
-describe('QDM Code Search fields', () => {
+describe('QDM Code Search fields', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL, false)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -473,7 +473,7 @@ describe('QDM Code Search fields', () => {
     })
 })
 
-describe('Error Message on Codes tab', () => {
+describe('Error Message on Codes tab', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL_withCode)
         TestData.saveMeasureCql(measureCQL_withCode).then(TestData.expectSavedMeasureCql)

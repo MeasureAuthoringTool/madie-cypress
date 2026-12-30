@@ -988,6 +988,31 @@ export class TestData {
         })
     }
 
+    public static selectCurrentMeasureManifestExpansion(
+        manifestId = 'ecqm-update-2022-05-05'
+    ): Cypress.Chainable<Cypress.Response<MeasureBody>> {
+        cy.UMLSAPIKeyLogin()
+        return this.requestWithAccessToken<Array<{ id: string; title: string }>>({
+            url: '/api/terminology/manifest-list',
+            method: 'GET'
+        }).then(({ body: manifests }) => {
+            const manifest = manifests.find(({ id }) => id === manifestId)
+            expect(manifest, `manifest ${manifestId}`).to.exist
+            return this.readMeasure().then(({ body: measure }) =>
+                this.readMeasureId().then((measureId) =>
+                    this.requestWithAccessToken<MeasureBody>({
+                        url: `/api/measures/${measureId}/test-case-config`,
+                        method: 'PUT',
+                        body: {
+                            ...measure.testCaseConfiguration,
+                            manifestExpansion: manifest
+                        }
+                    })
+                )
+            )
+        })
+    }
+
     public static requestHumanReadable(
         measureNumber = 0,
         options: Partial<Cypress.RequestOptions> = {}

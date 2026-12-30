@@ -17,7 +17,7 @@ const measureScoring = 'Cohort'
 const booleanPatientBasisQDM_CQL = MeasureCQL.returnBooleanPatientBasedQDM_CQL
 const simpleQDMMeasureCQL = MeasureCQL.simpleQDM_CQL
 
-describe('Validate QDM Population Criteria section -- scoring and populations', () => {
+describe('Validate QDM Population Criteria section -- scoring and populations', { tags: '@ui' }, () => {
     const measureData: CreateMeasureOptions = {}
 
     beforeEach('Create Measure and login', () => {
@@ -313,7 +313,7 @@ describe('Validate QDM Population Criteria section -- scoring and populations', 
     })
 })
 
-describe('No values in QDM PC fields, when no CQL', () => {
+describe('No values in QDM PC fields, when no CQL', { tags: '@ui' }, () => {
     const measureData: CreateMeasureOptions = {}
 
     beforeEach('Create Measure and login', () => {
@@ -355,7 +355,7 @@ describe('No values in QDM PC fields, when no CQL', () => {
     })
 })
 
-describe('Save Population Criteria on QDM measure', () => {
+describe('Save Population Criteria on QDM measure', { tags: '@ui' }, () => {
     const measureData: CreateMeasureOptions = {}
 
     beforeEach('Create Measure and login', () => {
@@ -412,7 +412,7 @@ describe('Save Population Criteria on QDM measure', () => {
     })
 })
 
-describe('Validations: Population Criteria: Return Types -- Boolean', () => {
+describe('Validations: Population Criteria: Return Types -- Boolean', { tags: '@ui' }, () => {
     const measureData: CreateMeasureOptions = {}
 
     beforeEach('Create Measure and login', () => {
@@ -472,7 +472,7 @@ describe('Validations: Population Criteria: Return Types -- Boolean', () => {
     })
 })
 
-describe('Validations: Population Criteria: Return Types -- Non-Boolean', () => {
+describe('Validations: Population Criteria: Return Types -- Non-Boolean', { tags: '@ui' }, () => {
     const measureData: CreateMeasureOptions = {}
 
     beforeEach('Create Measure and login', () => {

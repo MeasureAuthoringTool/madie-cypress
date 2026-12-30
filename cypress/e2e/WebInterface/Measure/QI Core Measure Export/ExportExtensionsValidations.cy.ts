@@ -26,7 +26,7 @@ const expectedCoding = {
 }
 const exportFileName = 'AutoTestTitle-v0.0.000-FHIR'
 
-describe('Check extensions data in QiCore 6.0.0 export', () => {
+describe('Check extensions data in QiCore 6.0.0 export', { tags: '@ui' }, () => {
     const measureName = 'ExportExtensionsCheck' + Date.now()
     const CqlLibraryName = 'ExportExtensionsCheckLib' + Date.now()
 

@@ -124,7 +124,7 @@ const measureCQLPatient =
     '  DateTime((year from start of "Measurement Period" - 2), 10, 1, 0, 0, 0, 0, 0)'
 const measureData: CreateMeasureOptions = {}
 
-describe('Create and Update QDM Test Case', () => {
+describe('Create and Update QDM Test Case', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue
     newCQLLibraryName = CqlLibraryName + randValue
 
@@ -238,7 +238,7 @@ describe('Create and Update QDM Test Case', () => {
     })
 })
 
-describe('Non Boolean Test case Expected Values', () => {
+describe('Non Boolean Test case Expected Values', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue + 1
     newCQLLibraryName = CqlLibraryName + randValue + 1
 
@@ -285,7 +285,7 @@ describe('Non Boolean Test case Expected Values', () => {
     })
 })
 
-describe('Create and update QDM Test case validations', () => {
+describe('Create and update QDM Test case validations', { tags: '@ui' }, () => {
     newMeasureName = measureName + randValue + 5
     newCQLLibraryName = CqlLibraryName + randValue + 5
 

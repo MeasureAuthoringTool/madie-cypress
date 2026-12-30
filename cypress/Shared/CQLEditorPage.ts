@@ -298,7 +298,10 @@ export class CQLEditorPage {
 
     public static applyParameter(parameterName: string, parameterType: string): void {
         cy.get(CQLEditorPage.applyParametersExpressionButton).should('be.enabled').click()
-        MonacoEditor.appendToLineContaining(EditMeasurePage.monacoCqlEditor, `parameter "${parameterName}"`, ` ${parameterType}`)
+        const parameterDeclaration = `parameter "${parameterName}"`
+        MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, parameterDeclaration)
+        MonacoEditor.appendToLineContaining(EditMeasurePage.monacoCqlEditor, parameterDeclaration, ` ${parameterType}`)
+        MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, `${parameterDeclaration} ${parameterType}`)
     }
 
     public static minimizeAlerts(hiddenAlertSelector: string): void {

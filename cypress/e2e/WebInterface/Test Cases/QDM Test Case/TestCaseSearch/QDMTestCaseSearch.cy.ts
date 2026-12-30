@@ -8,6 +8,7 @@ import { TestCasesPage } from '../../../../../Shared/TestCasesPage'
 import { MeasureCQL } from '../../../../../Shared/MeasureCQL'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { Header } from '../../../../../Shared/Header'
+import { TestData } from '../../../../../Shared/TestData'
 
 let testCaseTitle2nd = 'Second TC - Title for Auto Test'
 let testCaseDescription2nd = 'SecondTC-DENOMFail' + Date.now()
@@ -23,7 +24,7 @@ let CqlLibraryName = 'ProportionPatient' + Date.now()
 
 const measureData: CreateMeasureOptions = {}
 
-describe('QDM Test Case Search, Filter, and sorting by Test Case number', () => {
+describe('QDM Test Case Search, Filter, and sorting by Test Case number', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         measureData.ecqmTitle = measureQDMManifestName
         measureData.cqlLibraryName = CqlLibraryName
@@ -35,31 +36,31 @@ describe('QDM Test Case Search, Filter, and sorting by Test Case number', () => 
 
         //Create New Measure
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        MeasureGroupPage.CreateProportionMeasureGroupAPI(
-            0,
-            false,
-            'Initial Population',
-            '',
-            'Denominator Exceptions',
-            'Numerator',
-            '',
-            'Denominator'
-        )
-        TestCasesPage.CreateQDMTestCaseAPI('QDMManifestTC', 'QDMManifestTCGroup', 'QDMManifestTC', '', false, false)
-        OktaLogin.Login()
-
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-
-        // add SDE to test case coverage
-        cy.get(EditMeasurePage.measureGroupsTab).should('be.visible')
-        cy.get(EditMeasurePage.measureGroupsTab).click()
-
-        MeasureGroupPage.includeSdeData()
+        return TestData.saveMeasureCql(qdmManifestTestCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateProportionMeasureGroupAPI(
+                    0,
+                    false,
+                    'Initial Population',
+                    '',
+                    'Denominator Exceptions',
+                    'Numerator',
+                    '',
+                    'Denominator'
+                )
+                TestCasesPage.CreateQDMTestCaseAPI('QDMManifestTC', 'QDMManifestTCGroup', 'QDMManifestTC', '', false, false)
+                return OktaLogin.Login()
+            })
+            .then(() => MeasuresPage.actionCenter('edit'))
+            .then(() => {
+                cy.get(EditMeasurePage.measureGroupsTab).should('be.visible').click()
+                MeasureGroupPage.includeSdeData()
+            })
     })
 
     afterEach('Clean up', () => {
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('QDM Test Case search and filter functionality', () => {

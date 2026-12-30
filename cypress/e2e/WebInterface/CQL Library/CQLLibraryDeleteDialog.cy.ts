@@ -6,7 +6,7 @@ import { OktaLogin } from '../../../Shared/OktaLogin'
 import { SupportedModels } from '../../../Shared/CreateMeasurePage'
 import { TestData } from '../../../Shared/TestData'
 
-describe('CQL Library delete dialog', () => {
+describe('CQL Library delete dialog', { tags: '@ui' }, () => {
     let libraryName = ''
 
     beforeEach(() => {

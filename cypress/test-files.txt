@@ -21,7 +21,7 @@ cypress/e2e/WebInterface/Measure/QDM CQL Editor/QDMLibraryIncludes.cy.ts
 cypress/e2e/WebInterface/Measure/QI Core CQL Editor/MeasureBundle.cy.ts
 cypress/e2e/WebInterface/Measure/QI Core CQL Editor/QiCoreCodeSearch.cy.ts
 cypress/e2e/WebInterface/Measure/QI Core CQL Editor/QiCoreLibraryIncludes.cy.ts
-cypress/e2e/WebInterface/Smoke Tests/QICORE 6.0.0 End To End Measure and Test Cases/ProportionBoolean600.cy.ts
+cypress/e2e/WebInterface/Test Cases/QI-CORE Test Case/Execution/ProportionBoolean600.cy.ts
 cypress/e2e/WebInterface/Test Cases/QI-CORE Test Case/Execution/ExecuteTestCasesByNonMeasureOwner.cy.ts
 cypress/e2e/WebInterface/Test Cases/QI-CORE Test Case/Execution/ExecutionAndCoverageValidations.cy.ts
 cypress/e2e/WebInterface/Test Cases/QI-CORE Test Case/TestCaseExportImport/ExpectedValuesForObservations.cy.ts

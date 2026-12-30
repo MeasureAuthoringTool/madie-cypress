@@ -6,7 +6,7 @@ import { Utilities } from "../../../../Shared/Utilities"
 const measureName = 'MeasureOwnerNamesDisplay' + Date.now()
 const CqlLibraryName = 'MeasureOwnerNamesDisplayLib' + Date.now()
 
-describe('Measure Owner Names Display', () => {
+describe('Measure Owner Names Display', { tags: '@ui' }, () => {
 
 
     before('Login', () => {

@@ -106,7 +106,7 @@ let measureCQL =
     'define "October 1 Two Years Prior to the Measurement Period":\n' +
     '  DateTime((year from start of "Measurement Period" - 2), 10, 1, 0, 0, 0, 0, 0)'
 
-describe('Validating Stratification tabs', () => {
+describe('Validating Stratification tabs', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(
             measureName,

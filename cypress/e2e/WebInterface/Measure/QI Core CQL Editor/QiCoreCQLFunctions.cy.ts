@@ -62,7 +62,7 @@ const currentMeasureCql = (): string =>
         `library ${CqlLibraryName} version '0.0.000'`
     )
 
-describe('Qi Core CQL Functions', () => {
+describe('Qi Core CQL Functions', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 
@@ -226,7 +226,7 @@ describe('Qi Core CQL Functions', () => {
     })
 })
 
-describe('Qi-Core CQL Functions - Measure ownership Validations', () => {
+describe('Qi-Core CQL Functions - Measure ownership Validations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and Login', () => {
 

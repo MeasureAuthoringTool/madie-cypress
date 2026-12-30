@@ -13,7 +13,7 @@ let harpUser = ''
 let updatedCQLLibraryName = ''
 const validCql = LibraryCQL.validCQL4QICORELib
 
-describe('Library History - Create, Update, Sharing and Unsharing Actions', () => {
+describe('Library History - Create, Update, Sharing and Unsharing Actions', { tags: '@ui' }, () => {
 
     beforeEach('Create Library and Login', () => {
         CQLLibraryName = 'HistoryLibrary' + Date.now()
@@ -110,7 +110,7 @@ describe('Library History - Create, Update, Sharing and Unsharing Actions', () =
     })
 })
 
-describe('Library History - Version and Draft actions', () => {
+describe('Library History - Version and Draft actions', { tags: '@ui' }, () => {
     let createdLibraryIds: string[] = []
 
     beforeEach('Create Library and Set Access Token', () => {
@@ -199,7 +199,7 @@ describe('Library History - Version and Draft actions', () => {
     })
 })
 
-describe('Library History - Transfer action', () => {
+describe('Library History - Transfer action', { tags: '@ui' }, () => {
     let ownershipTransferred = false
 
     beforeEach('Create Library and Set Access Token', () => {

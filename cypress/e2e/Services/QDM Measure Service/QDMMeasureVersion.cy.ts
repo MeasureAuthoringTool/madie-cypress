@@ -74,7 +74,7 @@ let measureCQL_WithParsingAndVSACErrors =
     'define "Denominator": \'\'\n' +
     '\t  "Initial Population"'
 
-describe('Measure Versioning', () => {
+describe('Measure Versioning', { tags: '@service' }, () => {
     newMeasureName = measureName + 1 + randValue
     newCQLLibraryName = cqlLibraryName + 1 + randValue
 
@@ -127,7 +127,7 @@ describe('Measure Versioning', () => {
     })
 })
 
-describe('Measure Version : Non Measure owner validation', () => {
+describe('Measure Version : Non Measure owner validation', { tags: '@service' }, () => {
     before('Create Measure', () => {
         newMeasureName = measureName + 5 + randValue
         newCQLLibraryName = cqlLibraryName + 5 + randValue
@@ -156,7 +156,7 @@ describe('Measure Version : Non Measure owner validation', () => {
     })
 })
 
-describe('Version Measure without CQL', () => {
+describe('Version Measure without CQL', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         newMeasureName = measureName + 2 + randValue
         newCQLLibraryName = cqlLibraryName + 2 + randValue
@@ -203,7 +203,7 @@ describe('Version Measure without CQL', () => {
     })
 })
 
-describe('Version Measure with invalid CQL', () => {
+describe('Version Measure with invalid CQL', { tags: '@service' }, () => {
     beforeEach('Create Measure and Set Access Token', () => {
         newMeasureName = measureName + 3 + randValue
         newCQLLibraryName = cqlLibraryName + 3 + randValue

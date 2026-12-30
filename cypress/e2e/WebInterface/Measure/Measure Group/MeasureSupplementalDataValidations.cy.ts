@@ -31,7 +31,7 @@ const restoreDenomDefinition = (): void => {
     MonacoEditor.replaceDocumentAfterNativeClear(EditMeasurePage.monacoCqlEditor, measureCQL)
 }
 
-describe('Validations between Supplemental Data Elements with the CQL definitions', () => {
+describe('Validations between Supplemental Data Elements with the CQL definitions', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(0, false, 'ipp', '', '', 'num', '', 'ipp', 'boolean')

@@ -132,7 +132,7 @@ let cql= 'library CohortListQDMPositiveEncounterPerformed1723119423497 version \
     ' "Medication" OrderMedication1  where OrderMedication1.authorDatetime during "Measurement Period"'
 
 
-describe('CQL Builder Lookups: QDM', () => {
+describe('CQL Builder Lookups: QDM', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 

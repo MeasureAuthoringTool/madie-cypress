@@ -32,7 +32,7 @@ const ratioScoringUnit = {
     }
 }
 
-describe('MAT-10666 Expected/Actual episode results', () => {
+describe('MAT-10666 Expected/Actual episode results', { tags: '@ui' }, () => {
     const hobIncidenceDensityPopulations: MeasureGroups = {
         initialPopulation: 'MAT-10666 HOB Encounter Result',
         denominator: 'MAT-10666 HOB Encounter Result',

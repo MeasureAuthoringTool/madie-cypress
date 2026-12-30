@@ -41,7 +41,7 @@ let QDMCqlLibraryName = 'QDMMeasureSearchLib' + Date.now()
 let newMeasureName = ''
 let tempCqlLibName = ''
 
-describe('Measure List Page Searching', () => {
+describe('Measure List Page Searching', { tags: '@ui' }, () => {
     let measureName = ''
     let CqlLibraryName = ''
 
@@ -125,7 +125,7 @@ describe('Measure List Page Searching', () => {
     })
 })
 
-describe('Measure Filter on measure list page and searching with filters', () => {
+describe('Measure Filter on measure list page and searching with filters', { tags: '@ui' }, () => {
     before('Login', () => {
         //Create New Qi Core Measure
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {

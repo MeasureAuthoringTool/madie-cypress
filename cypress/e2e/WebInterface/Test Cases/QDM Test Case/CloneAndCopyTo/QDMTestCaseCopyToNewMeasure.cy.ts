@@ -25,7 +25,7 @@ const testCase: TestCase = {
 const existingMeasureCql = QdmCql.stiForPeopleWithHIV.replace('HIVSTITesting', measureName)
 const basicCql = QdmCql.QDMSimpleCQL.replace('ProportionPatient1689182327602', measureName)
 
-describe('Copy test cases from existing measure into new measure', () => {
+describe('Copy test cases from existing measure into new measure', { tags: '@ui' }, () => {
     /*
         Using the static measure as our basis - assuming this will always be in MADiE
         Sexually Transmitted Infection (STI) Testing for People with HIV
@@ -220,7 +220,7 @@ describe('Copy test cases from existing measure into new measure', () => {
     })
 })
 
-describe('Copy to new measure - partial success case', () => {
+describe('Copy to new measure - partial success case', { tags: '@ui' }, () => {
 
     const measure1Options: CreateMeasureOptions = {
         measureCql: basicCql,

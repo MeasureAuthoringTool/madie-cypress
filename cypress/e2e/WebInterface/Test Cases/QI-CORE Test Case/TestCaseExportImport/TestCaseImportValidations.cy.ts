@@ -38,7 +38,7 @@ const createUniqueMeasureNames = (prefix: string) => {
     CqlLibraryName = `${prefix}Lib${uniqueSuffix}`
 }
 
-describe('Test Case Import: functionality tests', () => {
+describe('Test Case Import: functionality tests', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
     deleteDownloadsFolderBeforeEach()
@@ -200,7 +200,7 @@ describe('Test Case Import: functionality tests', () => {
     })
 })
 
-describe('Test Case Import validations for versioned Measures', () => {
+describe('Test Case Import validations for versioned Measures', { tags: '@ui' }, () => {
 
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
 
@@ -280,7 +280,7 @@ describe('Test Case Import validations for versioned Measures', () => {
     })
 })
 
-describe('Test Case Import: File structure Not Accurate validation tests', () => {
+describe('Test Case Import: File structure Not Accurate validation tests', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 
@@ -388,7 +388,7 @@ describe('Test Case Import: File structure Not Accurate validation tests', () =>
     })
 })
 
-describe('Test Case Import: New Test cases on measure validations: uniqueness tests related to family name and given name', () => {
+describe('Test Case Import: New Test cases on measure validations: uniqueness tests related to family name and given name', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 
@@ -488,7 +488,7 @@ describe('Test Case Import: New Test cases on measure validations: uniqueness te
     })
 })
 
-describe('Test case uniqueness error validation', () => {
+describe('Test case uniqueness error validation', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 
@@ -597,7 +597,7 @@ describe('Test case uniqueness error validation', () => {
     })
 })
 
-describe('Test Case Import: New Test cases on measure validations: PC does not match between measures', () => {
+describe('Test Case Import: New Test cases on measure validations: PC does not match between measures', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 

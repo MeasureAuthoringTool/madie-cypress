@@ -28,7 +28,7 @@ const createUniqueMeasureNames = () => {
     CqlLibraryName = `ExportBundleTypeLib${uniqueSuffix}`
 }
 
-describe('QI-Core: Export Bundle options for Non Measure Owner: Transaction or Collection', () => {
+describe('QI-Core: Export Bundle options for Non Measure Owner: Transaction or Collection', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeEach()
 
@@ -89,7 +89,7 @@ describe('QI-Core: Export Bundle options for Non Measure Owner: Transaction or C
     })
 })
 
-describe('QI-Core: Single Test Case on Measure: Export / Import', () => {
+describe('QI-Core: Single Test Case on Measure: Export / Import', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeEach()
 
@@ -204,7 +204,7 @@ describe('QI-Core: Single Test Case on Measure: Export / Import', () => {
     })
 })
 
-describe('QI-Core: Multiple Test Case on Measure: Export / Import', () => {
+describe('QI-Core: Multiple Test Case on Measure: Export / Import', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeEach()
 

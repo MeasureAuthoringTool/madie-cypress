@@ -15,7 +15,7 @@ const CqlLibraryName = 'QiCoreManifestExpansionLib' + now
 const measureCQLPFTests = MeasureCQL.CQL_Populations
 const testCaseJson = TestCaseJson.TestCaseJson_Valid
 
-describe('Validating QICore Expansion -> Manifest', () => {
+describe('Validating QICore Expansion -> Manifest', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateProportionMeasureGroupAPI(

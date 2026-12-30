@@ -27,7 +27,7 @@ const opts: CreateMeasureOptions = {
 }
 const today = dayjs().format('MM/DD/YYYY')
 
-describe('Check all variations of calculated dates', () => {
+describe('Check all variations of calculated dates', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Test Case', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
         TestData.saveMeasureCql(opts.measureCql!).then(TestData.expectSavedMeasureCql)

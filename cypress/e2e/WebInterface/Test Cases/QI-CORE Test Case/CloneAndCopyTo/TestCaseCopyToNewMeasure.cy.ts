@@ -21,7 +21,7 @@ const basicCql = QiCore4Cql.stndBasicQICoreCQL.replace('TestLibrary1709929148231
 
 // need to find a new measure for this
 
-describe('Copy test cases from existing measure into new measure', () => {
+describe('Copy test cases from existing measure into new measure', { tags: '@ui' }, () => {
     /*
         Using the static measure as our basis - assuming this will always be in MADiE
         Bone Density Evaluation for Patients with Prostate Cancer and Receiving Androgen Deprivation TherapyFHIR 
@@ -160,7 +160,7 @@ describe('Copy test cases from existing measure into new measure', () => {
     })
 })
 
-describe('Copy to new measure - partial success case', () => {
+describe('Copy to new measure - partial success case', { tags: '@ui' }, () => {
 
     const measureOptions: CreateMeasureOptions = {
         measureCql: basicCql,

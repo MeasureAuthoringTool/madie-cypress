@@ -45,7 +45,7 @@ const measureCQL =
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Test Case Attributes', () => {
+describe('Test Case Attributes', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

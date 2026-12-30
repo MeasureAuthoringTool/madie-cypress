@@ -14,7 +14,7 @@ const { deleteDownloadsFolderBeforeAll } = require('cypress-delete-downloads-fol
 const measureCQL = MeasureCQL.zipfileExportQICore
 const expectedFileName = 'eCQMTitle4QICore-v0.0.000-FHIR.zip'
 
-describe('FHIR Measure Export, Not the Owner', () => {
+describe('FHIR Measure Export, Not the Owner', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {

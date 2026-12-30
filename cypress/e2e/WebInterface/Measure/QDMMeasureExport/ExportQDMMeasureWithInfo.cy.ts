@@ -34,7 +34,7 @@ const exportAndUnzipMeasure = (exportOptions: MeasureActionOptions): void => {
 const cqlWarnings = (annotations: Array<{ errorSeverity?: string; type?: string }>) =>
     annotations.filter((annotation) => annotation.errorSeverity === 'warning' && annotation.type === 'CqlToElmError')
 
-describe('Successful QDM Measure Export with Info', () => {
+describe('Successful QDM Measure Export with Info', { tags: '@ui' }, () => {
     const exportOptions: MeasureActionOptions = {
         exportForPublish: false
     }
@@ -78,7 +78,7 @@ describe('Successful QDM Measure Export with Info', () => {
     })
 })
 
-describe('Successful QDM Measure Export for Publish', () => {
+describe('Successful QDM Measure Export for Publish', { tags: '@ui' }, () => {
     const exportOptions: MeasureActionOptions = {
         exportForPublish: true
     }

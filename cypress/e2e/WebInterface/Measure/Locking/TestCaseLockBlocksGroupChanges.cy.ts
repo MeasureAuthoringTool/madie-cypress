@@ -18,7 +18,7 @@ const tc: TestCase = {
 }
 let harpUserALT = ''
 
-describe('Changes to groups are not allowed when a test case is locked by another user', () => {
+describe('Changes to groups are not allowed when a test case is locked by another user', { tags: '@ui' }, () => {
     beforeEach('Create measures', () => {
         harpUserALT = OktaLogin.getUser(true)
 

@@ -24,7 +24,7 @@ let testCaseJson = TestCaseJson.QDMTestCaseJson
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Draft and Version Validations -- add and cannot create draft of a draft that already exists tests', () => {
+describe('Draft and Version Validations -- add and cannot create draft of a draft that already exists tests', { tags: '@ui' }, () => {
     beforeEach('Create Measure, add Cohort group and Login', () => {
         newMeasureName = 'QDMDraft' + Date.now() + randValue
         newCqlLibraryName = 'QDMDraftLib' + Date.now() + randValue
@@ -127,7 +127,7 @@ describe('Draft and Version Validations -- add and cannot create draft of a draf
     })
 })
 
-describe('Draft and Version Validations -- CQL and Group are correct', () => {
+describe('Draft and Version Validations -- CQL and Group are correct', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Group, Test case and Login', () => {
         newMeasureName = 'QDMDraft2' + Date.now() + randValue
         newCqlLibraryName = 'QDMDraft2Lib' + Date.now() + randValue
@@ -139,13 +139,15 @@ describe('Draft and Version Validations -- CQL and Group are correct', () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-
-        cy.get(Header.mainMadiePageButton).click()
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
+                OktaLogin.SessionLogin()
+                MeasuresPage.actionCenter('edit')
+                return cy.get(Header.mainMadiePageButton).click()
+            })
     })
 
     afterEach('Clean up and Logout', () => {
@@ -215,7 +217,7 @@ describe('Draft and Version Validations -- CQL and Group are correct', () => {
         MeasuresPage.waitForMeasureListRefresh('@searchDraftMeasure')
         cy.get(MeasuresPage.measureListTitles).should('contain', updatedMeasuresPageName)
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        CQLEditorPage.openMonacoCqlEditor()
         MonacoEditor.assertRenderedText(EditMeasurePage.monacoCqlEditor, 'library ' + newCqlLibraryName)
     })
 })

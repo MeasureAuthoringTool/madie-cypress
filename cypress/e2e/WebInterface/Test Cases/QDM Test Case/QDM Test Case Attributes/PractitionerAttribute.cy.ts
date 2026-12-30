@@ -19,7 +19,7 @@ const measureCQL = MeasureCQL.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Practitioner Attribute', () => {
+describe('Practitioner Attribute', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

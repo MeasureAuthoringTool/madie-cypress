@@ -68,7 +68,7 @@ const createNewTestCaseAfterVersioning = (executeTestCases = false): string => {
     return newTestCaseTitle
 }
 
-describe('Test Cases: Versioned Measure: Create, Edit, Delete Test Case', () => {
+describe('Test Cases: Versioned Measure: Create, Edit, Delete Test Case', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and Login', () => {
         measureName = 'ProportionEpisode' + Date.now()
         CqlLibraryName = 'ProportionEpisode' + Date.now()

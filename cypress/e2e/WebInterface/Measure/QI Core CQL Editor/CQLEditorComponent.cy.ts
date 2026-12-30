@@ -43,7 +43,7 @@ const measureCQL_WithErrors = 'library qwerty version \'0.0.000\'\n' +
     'valueset "HPV Test": \'\')\n' +
     'context Patient\n'
 
-describe('Validate errors/warnings/success messages on CQL editor component on save', () => {
+describe('Validate errors/warnings/success messages on CQL editor component on save', { tags: '@ui' }, () => {
 
     const newMeasureName = measureName + 1
     const newCqlLibraryName = CqlLibraryName + 1

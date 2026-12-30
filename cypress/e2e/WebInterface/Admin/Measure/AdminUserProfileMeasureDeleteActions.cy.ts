@@ -1,5 +1,5 @@
 import { AdminUserProfilePage } from '../../../../Shared/AdminUserProfilePage'
-import { CreateMeasurePage } from '../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../Shared/CreateMeasurePage'
 import { Environment } from '../../../../Shared/Environment'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
@@ -8,7 +8,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { MeasureDraftBody, TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Admin user profile measure delete action states', () => {
+describe('Admin user profile measure delete action states', { tags: ['@ui', '@admin'] }, () => {
     let measureName = ''
     let cqlLibraryName = ''
     let measureOwner = ''
@@ -59,7 +59,7 @@ describe('Admin user profile measure delete action states', () => {
                     const draftBody: MeasureDraftBody = {
                         measureName,
                         cqlLibraryName,
-                        model: measure.model,
+                        model: SupportedModels.qiCore6,
                         createdBy: measureOwner,
                         cql: measure.cql,
                         elmJson: measure.elmJson,
@@ -69,6 +69,7 @@ describe('Admin user profile measure delete action states', () => {
                     }
                     TestData.requestMeasureDraft(draftBody).then((draftResponse) => {
                         expect(draftResponse.status).to.eq(201)
+                        expect(draftResponse.body.model).to.eq(SupportedModels.qiCore6)
                         TestData.writeFixture('measureId1', draftResponse.body.id)
                     })
                 })

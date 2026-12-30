@@ -66,7 +66,7 @@ const assertTextCell =
         expect(cellText).to.eq(expectedValue ?? '')
     }
 
-describe('CQL Library List Page Sort by Columns', () => {
+describe('CQL Library List Page Sort by Columns', { tags: '@ui' }, () => {
     beforeEach('Login', () => {
         OktaLogin.SessionLogin()
     })

@@ -120,7 +120,7 @@ const cqlDefinitionNameAsKeyword =
     'define fluent function "test"():\n' +
     '\t true'
 
-describe('QDM CQL Definitions', () => {
+describe('QDM CQL Definitions', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql)
@@ -288,7 +288,7 @@ describe('QDM CQL Definitions', () => {
         cy.get(CQLEditorPage.definitionsTab).click()
 
         //Make changes to CQL editor
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '// dirty-check edit')
 
         //Navigate to Saved Definitions tab
         cy.get(CQLEditorPage.savedDefinitionsTab).click()
@@ -357,9 +357,9 @@ describe('QDM CQL Definitions', () => {
     })
 })
 
-describe('QDM CQL Definitions - Expression Editor Name Option Validations', () => {
+describe('QDM CQL Definitions - Expression Editor Name Option Validations', { tags: '@ui' }, () => {
     afterEach('Clean up and Logout', () => {
-        Utilities.deleteMeasure(measureName, CqlLibraryName)
+        return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
     it('QDM CQL Definitions Expression editor Name options are not available when CQL has errors', () => {
@@ -369,9 +369,9 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', () =
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL_withError)
         OktaLogin.Login()
 
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         cy.get('[data-testid="groups-tab"]').click()
         cy.get('[data-testid="base-configuration-types-input"]')
@@ -391,6 +391,8 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', () =
         OktaLogin.UILogout()
 
         OktaLogin.Login()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
         cy.get(EditMeasurePage.cqlEditorTab).click()
         CQLEditorPage.expandCQLBuilderPanel()
@@ -419,8 +421,9 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', () =
 
         CreateMeasurePage.CreateQDMMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.Login()
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         cy.get('[data-testid="groups-tab"]').click()
         cy.get('[data-testid="base-configuration-types-input"]')
@@ -480,7 +483,7 @@ describe('QDM CQL Definitions - Expression Editor Name Option Validations', () =
     })
 })
 
-describe('QDM CQL Definitions - Measure ownership Validations', () => {
+describe('QDM CQL Definitions - Measure ownership Validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         randValue = Math.floor(Math.random() * 1000 + 4)
         CqlLibraryName = CqlLibraryName + randValue

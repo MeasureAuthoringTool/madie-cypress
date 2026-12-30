@@ -63,7 +63,7 @@ const importWithSavedPatient = (json: string): Cypress.Chainable<Cypress.Respons
     })
 }
 
-describe('Test Case Import', () => {
+describe('Test Case Import', { tags: '@service' }, () => {
     beforeEach('Create Measure and measure group', () => {
         OktaLogin.setupUserSession(false)
 
@@ -119,7 +119,7 @@ describe('Test Case Import', () => {
     })
 })
 
-describe('Test Case Import -- Non Measure owner validation', () => {
+describe('Test Case Import -- Non Measure owner validation', { tags: '@service' }, () => {
     beforeEach('Create Measure and measure group', () => {
         OktaLogin.setupUserSession(false)
 
@@ -147,7 +147,7 @@ describe('Test Case Import -- Non Measure owner validation', () => {
     })
 })
 
-describe('Test Case import for versioned Measure', () => {
+describe('Test Case import for versioned Measure', { tags: '@service' }, () => {
     beforeEach('Create Measure and measure group', () => {
         newMeasureName = measureName + randValue + 5
         newCQLLibraryName = cqlLibraryName + randValue + 5
@@ -178,7 +178,7 @@ describe('Test Case import for versioned Measure', () => {
     })
 })
 
-describe('Multiple Test Case Import', () => {
+describe('Multiple Test Case Import', { tags: '@service' }, () => {
     beforeEach('Create Measure, measure group and Test Cases', () => {
         newMeasureName = measureName + randValue + 6
         newCQLLibraryName = cqlLibraryName + randValue + 6

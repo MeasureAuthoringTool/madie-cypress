@@ -33,7 +33,7 @@ const measureData: CreateMeasureOptions = {
     patientBasis: 'false'
 }
 
-describe('Verify QDM Measure Export file contents', () => {
+describe('Verify QDM Measure Export file contents', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {
@@ -75,7 +75,7 @@ describe('Verify QDM Measure Export file contents', () => {
     })
 })
 
-describe('QDM Measure Export, Not the Owner', () => {
+describe('QDM Measure Export, Not the Owner', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {
@@ -107,7 +107,7 @@ describe('QDM Measure Export, Not the Owner', () => {
     })
 })
 
-describe('Successful QDM Measure Export with versioned measure', () => {
+describe('Successful QDM Measure Export with versioned measure', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     before('Create New Measure and Login', () => {

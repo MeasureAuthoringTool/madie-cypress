@@ -16,17 +16,20 @@
 //import '@undefinedlabs/scope-agent/cypress/support'
 
 // Import commands.js using ES2015 syntax:
-import './failedTestFilter'
 import 'cypress-real-events'
 import './commands'
 import cypress = require('cypress')
 import '@cypress-audit/lighthouse/commands'
 import { Environment } from '../Shared/Environment'
 const addContext = require('mochawesome/addContext')
+const { register: registerCypressGrep } = require('@cypress/grep')
 require('cy-verify-downloads').addCustomCommand()
 export {}
 
 require('cypress-commands')
+
+registerCypressGrep()
+require('./failedTestFilter')
 
 let allocatedUser: string | null = null
 let allocatedAltUser: string | null = null
@@ -59,6 +62,7 @@ before(() => {
                 expect(user, 'No users available').to.not.be.null
                 allocatedUser = user as string
                 Cypress.expose('selectedUser', user)
+                return undefined
             })
             .then(() => {
                 return cy.task('getAvailableAltUser').then((altUser) => {

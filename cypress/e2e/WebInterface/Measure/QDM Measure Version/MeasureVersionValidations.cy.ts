@@ -59,7 +59,7 @@ function generateQDMCQLWithErrors(libraryName: string): string {
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Versioning validations', () => {
+describe('Measure Versioning validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 2000 + 3)
         measureName = 'TestMeasureA' + Date.now() + randValue
@@ -163,7 +163,7 @@ describe('Measure Versioning validations', () => {
     })
 })
 
-describe('Create Test case for QDM Versioned Measure', () => {
+describe('Create Test case for QDM Versioned Measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue
@@ -176,10 +176,16 @@ describe('Create Test case for QDM Versioned Measure', () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                return OktaLogin.SessionLogin().then(() => {
+                    MeasuresPage.searchForMeasureByName(newMeasureName)
+                    MeasuresPage.actionCenter('edit')
+                    return cy.then(() => undefined)
+                })
+            })
     })
 
     afterEach('Logout and Clean up', () => {
@@ -207,7 +213,7 @@ describe('Create Test case for QDM Versioned Measure', () => {
     })
 })
 
-describe('Edit Test case for QDM Versioned Measure', () => {
+describe('Edit Test case for QDM Versioned Measure', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue
@@ -304,7 +310,7 @@ describe('Edit Test case for QDM Versioned Measure', () => {
     })
 })
 
-describe('Non Measure owner unable to create Version', () => {
+describe('Non Measure owner unable to create Version', { tags: '@ui' }, () => {
     before('Create Measure with regular user and Login as Alt user', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         let newMeasureName = measureName + randValue
@@ -317,19 +323,12 @@ describe('Non Measure owner unable to create Version', () => {
         measureData.measureCql = measureCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        cy.clearCookies()
-        cy.clearLocalStorage()
-        cy.setAccessTokenCookie()
-
-        OktaLogin.SessionLogin()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
-        cy.clearCookies()
-        cy.clearLocalStorage()
-        cy.setAccessTokenCookie()
-
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
-        OktaLogin.AltLogin()
+        return TestData.saveMeasureCql(measureCQL)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population')
+                return OktaLogin.AltLogin()
+            })
     })
 
     after('Logout and Clean up', () => {

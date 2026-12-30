@@ -22,7 +22,7 @@ const replaceCqlFixture = (): void => {
     })
 }
 
-describe('Measure Observations', () => {
+describe('Measure Observations', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -275,7 +275,7 @@ describe('Measure Observations', () => {
     })
 })
 
-describe('Measure Observations and Stratification -- non-owner tests', () => {
+describe('Measure Observations and Stratification -- non-owner tests', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -507,7 +507,7 @@ describe('Measure Observations and Stratification -- non-owner tests', () => {
     })
 })
 
-describe('Measure Observation - Expected Values', () => {
+describe('Measure Observation - Expected Values', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue
@@ -719,7 +719,7 @@ describe('Measure Observation - Expected Values', () => {
     })
 })
 
-describe('Validate Measure Observation Parameters', () => {
+describe('Validate Measure Observation Parameters', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         let randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue

@@ -18,7 +18,7 @@ let measureScoring = 'Cohort'
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Clone QDM Test Case', () => {
+describe('Clone QDM Test Case', { tags: '@ui' }, () => {
 
     before('Create measure and login', () => {
 

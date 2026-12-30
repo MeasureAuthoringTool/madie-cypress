@@ -5,7 +5,7 @@ import { TestCase, TestCasesPage } from '../../../../../Shared/TestCasesPage'
 import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
 import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
+import { TestData } from '../../../../../Shared/TestData'
 
 const now = Date.now()
 let measureName = 'TestMeasure' + now
@@ -120,7 +120,7 @@ const invalidTestCaseJson =
     '  ]\n' +
     '}'
 
-describe('Run / Execute Invalid Test Cases', () => {
+describe('Run / Execute Invalid Test Cases', { tags: '@ui' }, () => {
     beforeEach('Login and Create Measure', () => {
         measureName = 'TestMeasure' + Date.now()
         CqlLibraryName = 'RETCBVLibrary' + Date.now()
@@ -131,14 +131,17 @@ describe('Run / Execute Invalid Test Cases', () => {
         cy.clearAllSessionStorage({ log: true })
 
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
-        MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
-        TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, invalidTestCaseJson)
-        OktaLogin.Login()
+        return TestData.saveCurrentMeasureCql()
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial Population', 'Encounter')
+                TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, invalidTestCaseJson)
+                return OktaLogin.Login()
+            })
     })
 
     afterEach('Logout and Clean up', () => {
-        Utilities.deleteMeasure()
-        OktaLogin.UILogout()
+        return Utilities.deleteMeasure().then(() => OktaLogin.UILogout())
     })
 
     it('Run / Execute Invalid Test case on Test Case list page when the Execute Invalid Test case option is enabled', () => {
@@ -172,7 +175,6 @@ describe('Run / Execute Invalid Test Cases', () => {
     it('Run / Execute Invalid Test case on Edit Test Case page when the Execute Invalid Test case option is enabled', () => {
         //Click on Edit Measure
         MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //Navigate to Test Cases page and enable Execute invalid Test cases option
         TestCasesPage.openTestCasesTab(TestCasesPage.executionOptionsSubTab)

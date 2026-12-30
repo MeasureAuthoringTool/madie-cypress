@@ -32,6 +32,13 @@ UI specs should use the browser for:
 
 Page objects should not own token handling, fixture-path construction, or service request mechanics.
 
+## Staged CI Phases
+
+Run Service, Smoke, UI, and Reviewer UI phases independently. A test failure in
+one phase must not skip later phases; retain each phase's retry result and report
+all failures in the final build status. A missing phase outcome is an incomplete
+run and must remain visible in the final summary.
+
 ## Helper Rules
 
 Before creating a new helper:

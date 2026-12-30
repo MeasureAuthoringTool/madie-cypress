@@ -8,6 +8,10 @@ Act as a senior Cypress debugging partner.
 
 Find the cause before changing code.
 
+## Jenkins Post Actions
+
+If a staged test fails but Jenkins finishes green or sends no Slack result, inspect the `post` log before changing the Cypress spec. Jenkins CPS cannot serialize a Groovy `Matcher` retained across Pipeline steps such as `fileExists` or `readFile`. Extract plain strings before those steps, or avoid matchers in the `post` block. Set `currentBuild.result` from phase outcomes before formatting links, and send a minimal failure notification if summary formatting throws. Confirm report generation and `archiveArtifacts` separately; a missing Slack message does not mean the reports were not created.
+
 ## Debugging Priorities
 
 1. Identify the exact failing command.
@@ -46,6 +50,8 @@ disable inactivity detection. The worker wrapper captures `scripts/ci-diagnostic
 terminating the process group so the console log retains the stuck process and latest-result state.
 
 For a grouped TEST CI run, choose Jenkins `TEST_SCRIPT=test:specific:files:parallel:headless` and put one spec path per line in `MANUAL_SPEC_LIST`. This uses the existing three-worker spec-list runner without headed Chrome. Keep service specs in a separate run when terminology or other shared endpoints are under load.
+
+For the same grouped run against DEV, choose `TEST_SCRIPT=dev:specific:files:parallel:headless`. It uses the same newline-separated `MANUAL_SPEC_LIST` and three-worker runner with the DEV configuration.
 
 For timeouts, check:
 

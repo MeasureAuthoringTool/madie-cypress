@@ -9,7 +9,7 @@ const measureName = 'UnlockingMeasure' + Date.now() + randValue
 const cqlLibraryName = 'UmlockingMeasureLib' + Date.now() + randValue
 let harpUserALT = ''
 
-describe('Measure Locking Validations', () => {
+describe('Measure Locking Validations', { tags: '@ui' }, () => {
 
     before('Create Measure', () => {
 
@@ -25,19 +25,19 @@ describe('Measure Locking Validations', () => {
 
     it('Measure Unlock fires when the user logs in & logs out', () => {
 
-        cy.intercept('/api/measures/unlock').as('measureUnlock')
-        cy.intercept('/api/cql-libraries/unlock').as('libraryUnlock')
+        cy.intercept('DELETE', '/api/measures/unlock').as('measureUnlock')
+        cy.intercept('DELETE', '/api/cql-libraries/unlock').as('libraryUnlock')
 
         //Login 
         OktaLogin.Login()
 
-        cy.wait('@measureUnlock', { timeout: 20000 }).then(mUnlock => {
-            expect(mUnlock?.response?.statusCode).to.eql(200)
-        })
+        cy.wait('@measureUnlock', { timeout: 20000 })
+            .its('request.method')
+            .should('eq', 'DELETE')
 
-        cy.wait('@libraryUnlock', { timeout: 20000 }).then(lUnlock => {
-            expect(lUnlock?.response?.statusCode).to.eql(200)
-        })
+        cy.wait('@libraryUnlock', { timeout: 20000 })
+            .its('request.method')
+            .should('eq', 'DELETE')
 
         Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 60000)
 

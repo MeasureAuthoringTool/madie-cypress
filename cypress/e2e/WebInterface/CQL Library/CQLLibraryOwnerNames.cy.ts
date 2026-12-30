@@ -7,7 +7,7 @@ import { Utilities } from "../../../Shared/Utilities"
 
 const CqlLibraryName = 'LibraryOwnerNamesDisplay' + Date.now()
 
-describe('Library Owner Names Display', () => {
+describe('Library Owner Names Display', { tags: '@ui' }, () => {
 
 
     before('Login', () => {

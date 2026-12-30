@@ -39,7 +39,7 @@ const getExtensionByUrl = (extensions: any[], url: string) => {
 const scoringUnitUrl = 'http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoringUnit'
 const criteriaReferenceUrl = 'http://hl7.org/fhir/StructureDefinition/cqf-criteriaReference'
 
-describe('Measure Bundle end points', () => {
+describe('Measure Bundle end points', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure and login', () => {
 
@@ -138,7 +138,7 @@ describe('Measure Bundle end points', () => {
     })
 })
 
-describe('Measure bundle end point returns stratifications', () => {
+describe('Measure bundle end point returns stratifications', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 
@@ -375,7 +375,7 @@ describe('Measure bundle end point returns stratifications', () => {
     })
 })
 
-describe('Verify the criteria reference for measure observations', () => {
+describe('Verify the criteria reference for measure observations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure', () => {
 

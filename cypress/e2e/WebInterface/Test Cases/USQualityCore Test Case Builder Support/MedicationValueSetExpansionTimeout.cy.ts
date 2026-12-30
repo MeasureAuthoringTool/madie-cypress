@@ -54,7 +54,7 @@ const testCaseJson = (includeMedicationCoding: boolean): string => {
     return JSON.stringify(bundle)
 }
 //MAT-10819: Medication value-set expansion timeout validation Need to fix the test case to avoid the timeout issue. The test case is skipped for now.
-describe.skip('Medication value-set expansion timeout validation', () => {
+describe.skip('Medication value-set expansion timeout validation', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
 

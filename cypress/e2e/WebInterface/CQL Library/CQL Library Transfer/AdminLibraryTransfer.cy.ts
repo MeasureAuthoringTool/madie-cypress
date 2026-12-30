@@ -10,7 +10,7 @@ const CQLLibraryName = 'AdminTransferLibrary' + Date.now()
 const CQLLibraryPublisher = 'SemanticBits'
 let harpUserALT = ''
 
-describe('CQL Library Transfer performed by Admin user', () => {
+describe('CQL Library Transfer performed by Admin user', { tags: ['@ui', '@admin'] }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryPage.createCQLLibraryAPI(CQLLibraryName, CQLLibraryPublisher)
 

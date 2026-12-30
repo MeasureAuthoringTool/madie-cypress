@@ -177,7 +177,7 @@ let measureCQL_with_Concept_Constructor = 'library ProportionPatient174232550682
     'Code \'B18.1\' from "ICD-10-CM"\n' +
     '} display \'Type B viral hepatitis'
 
-describe('Validate errors/warnings/success messages on CQL editor component on save', () => {
+describe('Validate errors/warnings/success messages on CQL editor component on save', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -316,7 +316,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
         //Add CQL
         cy.get(EditMeasurePage.cqlEditorTab).click()
 
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMCQLRetrieve_WithoutFilter.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMCQLRetrieve_WithoutFilter.txt')
 
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.errorMsg, 60000)
@@ -332,7 +332,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
         //Add CQL
         cy.get(EditMeasurePage.cqlEditorTab).click()
 
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMCQLWithoutIncludedLibraryVersion.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMCQLWithoutIncludedLibraryVersion.txt')
 
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.errorMsg, 60000)
@@ -346,7 +346,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
     
         CQLEditorPage.clickCQLEditorTab()
     
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QCMCQLWithPrivateAccessModifier.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QCMCQLWithPrivateAccessModifier.txt')
     
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.successfulCQLSaveNoErrors, 20700)
@@ -361,7 +361,7 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
     
         CQLEditorPage.clickCQLEditorTab()
     
-        MonacoEditor.replaceDocumentFromFile('cypress/fixtures/QDMPractitionerContext.txt', EditMeasurePage.monacoCqlEditor)
+        CQLEditorPage.replaceMonacoCqlDocumentFromFile('cypress/fixtures/QDMPractitionerContext.txt')
     
         CQLEditorPage.submitMonacoCqlForValidation()
         Utilities.waitForElementVisible(CQLEditorPage.successfulCQLSaveNoErrors, 20700)

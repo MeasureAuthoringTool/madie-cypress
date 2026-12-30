@@ -13,7 +13,7 @@ let updatedCqlLibraryName = ''
 const versionNumber = '1.0.000'
 const validCql = QiCore6Cql.CQL_For_Cohort_Six
 
-describe('Action Center Buttons - Draft and Version Validations', () => {
+describe('Action Center Buttons - Draft and Version Validations', { tags: '@ui' }, () => {
 
     before('Create CQL Library for duplicate name test', () => {
         //create a single use CQL Library used for duplicate-name draft test

@@ -1,16 +1,15 @@
-import { CreateMeasureOptions, CreateMeasurePage } from "../../../../../Shared/CreateMeasurePage"
-import { OktaLogin } from "../../../../../Shared/OktaLogin"
-import { Utilities } from "../../../../../Shared/Utilities"
-import { EditMeasurePage } from "../../../../../Shared/EditMeasurePage"
-import { MeasuresPage } from "../../../../../Shared/MeasuresPage"
-import { CQLEditorPage } from "../../../../../Shared/CQLEditorPage"
-import { MeasureGroupPage } from "../../../../../Shared/MeasureGroupPage"
-import { TestCaseJson } from "../../../../../Shared/TestCaseJson"
-import { TestCasesPage } from "../../../../../Shared/TestCasesPage"
-import { Header } from "../../../../../Shared/Header"
-import { MeasureCQL } from "../../../../../Shared/MeasureCQL"
-import { Toasts } from "../../../../../Shared/Toasts"
-import { TestData } from "../../../../../Shared/TestData"
+import { CreateMeasureOptions, CreateMeasurePage } from '../../../../../Shared/CreateMeasurePage'
+import { OktaLogin } from '../../../../../Shared/OktaLogin'
+import { Utilities } from '../../../../../Shared/Utilities'
+import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
+import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
+import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
+import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
+import { TestCasesPage } from '../../../../../Shared/TestCasesPage'
+import { Header } from '../../../../../Shared/Header'
+import { MeasureCQL } from '../../../../../Shared/MeasureCQL'
+import { Toasts } from '../../../../../Shared/Toasts'
+import { TestData } from '../../../../../Shared/TestData'
 
 const measureName = 'RatioListQDMPositiveEncounterPerformedWithMO' + Date.now()
 const CqlLibraryName = 'RatioListQDMPositiveEncounterPerformedWithMO' + Date.now()
@@ -21,9 +20,10 @@ const testCaseSeries = 'SBTestSeries'
 const testCaseJson = TestCaseJson.QDMTestCaseJson
 const QDMTCJsonwMOElements = TestCaseJson.QDMTCJsonwMOElements
 const measureCQL2RunObservations = MeasureCQL.CQLQDMObservationRun
-const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients version \'3.0.000\'\n\n' +
-    'using QDM version \'5.6\'\n\n' +
-    'include MATGlobalCommonFunctionsQDM version \'1.0.000\' called Global\n\n' +
+const measureCQL =
+    "library HospitalHarmHyperglycemiainHospitalizedPatients version '3.0.000'\n\n" +
+    "using QDM version '5.6'\n\n" +
+    "include MATGlobalCommonFunctionsQDM version '1.0.000' called Global\n\n" +
     'valueset "birth date": \'urn:oid:2.16.840.1.113883.3.560.100.4\'\n' +
     'valueset "Diabetes": \'urn:oid:2.16.840.1.113883.3.464.1003.103.12.1001\'\n' +
     'valueset "Encounter Inpatient": \'urn:oid:2.16.840.1.113883.3.666.5.307\'\n' +
@@ -56,11 +56,11 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
     '            dayNumber: EncounterDay.dayNumber,\n' +
     '            dayPeriod: EncounterDay.dayPeriod,\n' +
     '            hasSevereResult: exists ( ["Laboratory Test, Performed": "Glucose Lab Test Mass Per Volume"] GlucoseTest\n' +
-    '                where GlucoseTest.result > 300 \'mg/dL\'\n' +
+    "                where GlucoseTest.result > 300 'mg/dL'\n" +
     '                  and Global."EarliestOf" ( GlucoseTest.relevantDatetime, GlucoseTest.relevantPeriod ) during EncounterDay.dayPeriod\n' +
     '            ),\n' +
     '            hasElevatedResult: exists ( ["Laboratory Test, Performed": "Glucose Lab Test Mass Per Volume"] GlucoseTest\n' +
-    '                where GlucoseTest.result >= 200 \'mg/dL\'\n' +
+    "                where GlucoseTest.result >= 200 'mg/dL'\n" +
     '                  and Global."EarliestOf" ( GlucoseTest.relevantDatetime, GlucoseTest.relevantPeriod ) during EncounterDay.dayPeriod\n' +
     '            ),\n' +
     '            hasNoGlucoseTest: not exists ( ["Laboratory Test, Performed": "Glucose Lab Test Mass Per Volume"] GlucoseTest\n' +
@@ -96,7 +96,7 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
     '  "Encounter with Hospitalization Period" Hospitalization\n' +
     '    with ["Laboratory Test, Performed": "Glucose Lab Test Mass Per Volume"] GlucoseTest\n' +
     '      such that Global."EarliestOf" ( GlucoseTest.relevantDatetime, GlucoseTest.relevantPeriod ) during Hospitalization.hospitalizationPeriod\n' +
-    '        and GlucoseTest.result >= 200 \'mg/dL\'\n' +
+    "        and GlucoseTest.result >= 200 'mg/dL'\n" +
     '    return Hospitalization.encounter\n\n' +
     'define "Encounter with Existing Diabetes Diagnosis":\n' +
     '  "Encounter with Hospitalization Period" Hospitalization\n' +
@@ -151,7 +151,7 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
     '    ["Laboratory Test, Performed": "Glucose Lab Test Mass Per Volume"] GlucoseTest\n' +
     '    let HospitalizationInterval: Global."HospitalizationWithObservation" ( InpatientHospitalization ),\n' +
     '    GlucoseTestTime: Global."EarliestOf" ( GlucoseTest.relevantDatetime, GlucoseTest.relevantPeriod )\n' +
-    '    where GlucoseTest.result >= 1000 \'mg/dL\'\n' +
+    "    where GlucoseTest.result >= 1000 'mg/dL'\n" +
     '      and GlucoseTest.result is not null\n' +
     '      and GlucoseTestTime during Interval[( start of HospitalizationInterval - 1 hour ), ( start of HospitalizationInterval + 6 hours )]\n' +
     '    return GlucoseTest\n\n' +
@@ -159,7 +159,7 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
     '  "Initial Population" InpatientHospitalization\n' +
     '    with "Initial Glucose Greater Than or Equal to 1000 within 1 Hour Prior To and 6 Hours After Encounter Start" FirstGlucoseResult\n' +
     '      such that FirstGlucoseResult.result is not null\n' +
-    '        and FirstGlucoseResult.result >= 1000 \'mg/dL\'\n' +
+    "        and FirstGlucoseResult.result >= 1000 'mg/dL'\n" +
     '        and Global."EarliestOf" ( FirstGlucoseResult.relevantDatetime, FirstGlucoseResult.relevantPeriod ) during Interval[( start of Global."HospitalizationWithObservation" ( InpatientHospitalization ) - 1 hour ), ( start of Global."HospitalizationWithObservation" ( InpatientHospitalization ) + 6 hours )]\n' +
     '    return InpatientHospitalization\n\n' +
     'define "Glucose Tests Earlier Than Glucose Greater Than or Equal to 1000 within 1 Hour Prior To and 6 Hours After Encounter Start":\n' +
@@ -218,10 +218,8 @@ const measureCQL = 'library HospitalHarmHyperglycemiainHospitalizedPatients vers
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', () => {
-
+describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
-
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName
         measureData.measureScoring = scoringValue
@@ -233,20 +231,27 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         measureData.altUser = false
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestCasesPage.CreateQDMTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson, false, false)
-        OktaLogin.Login()
+        return TestData.saveMeasureCql(measureCQL).then(TestData.expectSavedMeasureCql).then(() => {
+            TestCasesPage.CreateQDMTestCaseAPI(
+                testCaseTitle,
+                testCaseSeries,
+                testCaseDescription,
+                testCaseJson,
+                false,
+                false
+            )
+            return OktaLogin.SessionLogin()
+        })
     })
 
     afterEach('Clean up', () => {
-
-        Utilities.deleteMeasure()
+        return Utilities.deleteMeasure()
     })
 
     it('Test Case expected / actual measure observation field aligns with what has been entered in the population criteria and other appropriate fields and sections', () => {
-
         //Click on Edit Measure
+        MeasuresPage.searchForMeasureByName(measureName)
         MeasuresPage.actionCenter('edit', 0, measureData)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //fill out group details
         cy.get(EditMeasurePage.measureGroupsTab).click()
@@ -274,7 +279,10 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         //confirm details were saved
         //validation successful save message
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
-        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
+        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should(
+            'contain.text',
+            'Population details for this group saved successfully.'
+        )
 
         cy.get(EditMeasurePage.testCasesTab).click()
 
@@ -305,11 +313,12 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         cy.get(TestCasesPage.numer2Observation).should('not.exist')
 
         //save test case
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        TestCasesPage.saveTestCaseAndWait()
         cy.get(Toasts.otherSuccessToast).should('contain.text', 'Test Case Updated Successfully')
 
         //navigate to the main measures page and edit the measure
         cy.get(Header.measures).click()
+        MeasuresPage.searchForMeasureByName(measureName)
         MeasuresPage.actionCenter('edit', 0, measureData)
 
         //navigate to the test case and the E/A sub-tab
@@ -336,10 +345,9 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
     })
 
     it('Non-owner of measure cannot edit observation fields', () => {
-
         //Click on Edit Measure
+        MeasuresPage.searchForMeasureByName(measureName)
         MeasuresPage.actionCenter('edit', 0, measureData)
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
 
         //fill out group details
         cy.get(EditMeasurePage.measureGroupsTab).click()
@@ -367,7 +375,10 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         //confirm details were saved
         //validation successful save message
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
-        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
+        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should(
+            'contain.text',
+            'Population details for this group saved successfully.'
+        )
 
         cy.get(EditMeasurePage.testCasesTab).click()
 
@@ -398,7 +409,7 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         cy.get(TestCasesPage.numer2Observation).should('not.exist')
 
         //save test case
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        TestCasesPage.saveTestCaseAndWait()
         cy.get(Toasts.otherSuccessToast).should('contain.text', 'Test Case Updated Successfully')
 
         // //log out of MADiE
@@ -408,6 +419,7 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
         OktaLogin.AltLogin()
         cy.get(MeasuresPage.allMeasuresTab).click()
         Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
 
         //edit the measure
         MeasuresPage.actionCenter('edit', 0, measureData)
@@ -434,10 +446,8 @@ describe('Measure Creation: Ratio ListQDMPositiveEncounterPerformed with MO', ()
     })
 })
 
-describe('QDM Measure: Test Case: with Observations: Expected / Actual results', () => {
-
+describe('QDM Measure: Test Case: with Observations: Expected / Actual results', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
-
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName
         measureData.measureScoring = scoringValue
@@ -449,12 +459,22 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         measureData.altUser = false
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
-        TestData.saveMeasureCql(measureCQL2RunObservations).then(TestData.expectSavedMeasureCql)
-        TestCasesPage.CreateQDMTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, QDMTCJsonwMOElements, false, false)
-        OktaLogin.Login()
-
-        MeasuresPage.actionCenter('edit', 0, measureData)
-        return cy.then(() => undefined)
+        return TestData.saveMeasureCql(measureCQL2RunObservations)
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => {
+                TestCasesPage.CreateQDMTestCaseAPI(
+                    testCaseTitle,
+                    testCaseSeries,
+                    testCaseDescription,
+                    QDMTCJsonwMOElements,
+                    false,
+                    false
+                )
+                return OktaLogin.SessionLogin()
+            })
+            .then(() => {
+                MeasuresPage.actionCenter('edit', 0, measureData)
+            })
     })
 
     afterEach('Clean up', () => {
@@ -462,7 +482,6 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
     })
 
     it('Test Case expected / actual measure observation field aligns with what has been entered in the population criteria and other appropirate fields and sections', () => {
-
         //fill out group details
         cy.get(EditMeasurePage.measureGroupsTab).click()
         cy.get(MeasureGroupPage.QDMPopulationCriteria1).click()
@@ -487,7 +506,10 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         //confirm details were saved
         //validation successful save message
         cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('exist')
-        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should('contain.text', 'Population details for this group saved successfully.')
+        cy.get(MeasureGroupPage.successfulSaveMeasureGroupMsg).should(
+            'contain.text',
+            'Population details for this group saved successfully.'
+        )
 
         cy.get(EditMeasurePage.testCasesTab).click()
 
@@ -515,7 +537,7 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         TestCasesPage.typeExpectedActualValue(TestCasesPage.numer0Observation, '1', { clearFirst: true })
 
         //save test case
-        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        TestCasesPage.saveTestCaseAndWait()
         cy.get(Toasts.otherSuccessToast).should('contain.text', 'Test Case Updated Successfully')
         Utilities.waitForElementToNotExist(Toasts.otherSuccessToast, 30000)
 
@@ -529,7 +551,7 @@ describe('QDM Measure: Test Case: with Observations: Expected / Actual results',
         //click on the Expected / Actual tab
         TestCasesPage.openExpectedActualTab({ readySelector: TestCasesPage.runQDMTestCaseBtn })
 
-        cy.get(TestCasesPage.runQDMTestCaseBtn).click()
+        cy.get(TestCasesPage.runQDMTestCaseBtn).should('be.visible').and('be.enabled').click()
 
         cy.get(TestCasesPage.ippActualCheckBox).should('contain.value', '1')
         cy.get(TestCasesPage.denomActualCheckBox).should('contain.value', '1')

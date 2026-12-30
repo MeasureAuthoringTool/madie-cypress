@@ -18,7 +18,7 @@ const TCSeries = 'SBTestSeries'
 const TCTitle = 'test case title'
 const TCDescription = 'DENOMFail1651609688032'
 
-describe('Read only for measure, measure group, and test cases that user does not own', () => {
+describe('Read only for measure, measure group, and test cases that user does not own', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Measure Group, and Test Case with alt userLogin', () => {
 
@@ -27,17 +27,18 @@ describe('Read only for measure, measure group, and test cases that user does no
             0, true, 'Surgical Absence of Cervix', '', '', 'Surgical Absence of Cervix', '', 'Surgical Absence of Cervix', 'Procedure')
         TestCasesPage.CreateTestCaseAPI(TCTitle, TCSeries, TCDescription, '', false, false, true)
         OktaLogin.AltLogin()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName, 'selectedAltUser')
         MeasuresPage.actionCenter('edit', undefined, { altUser: true })
         CQLEditorPage.saveMonacoCql()
 
         OktaLogin.SessionLogin()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        return cy.get(MeasuresPage.measureListTitles).should('be.visible')
     })
 
     afterEach('Logout and clean up', () => {
 
-        Utilities.deleteMeasure(measureName, cqlLibraryName, false, true)
+        return Utilities.deleteMeasure(measureName, cqlLibraryName, false, true)
     })
 
     it('Measure fields on detail page are not editable', () => {
@@ -45,10 +46,11 @@ describe('Read only for measure, measure group, and test cases that user does no
         //navigate to the all measures tab
         cy.get(LandingPage.allMeasuresTab).should('be.visible')
         cy.get(LandingPage.allMeasuresTab).click()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName, 'selectedAltUser')
 
         //edit the measure that was not created by logged-in user
-        MeasuresPage.actionCenter('edit', undefined, { altUser: true }) // this seems wrong, but is needed to get the right measure
+        MeasuresPage.actionCenter('edit', undefined, { altUser: true })
         cy.get(EditMeasurePage.leftPanelModelAndMeasurementPeriod).click()
 
         cy.get(EditMeasurePage.readOnlyMPStartDt).should('have.attr', 'readonly', 'readonly')
@@ -92,7 +94,8 @@ describe('Read only for measure, measure group, and test cases that user does no
         //navigate to the all measures tab
         cy.get(LandingPage.allMeasuresTab).should('be.visible')
         cy.get(LandingPage.allMeasuresTab).click()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName, 'selectedAltUser')
 
         //edit the measure that was not created by logged-in user
         MeasuresPage.actionCenter('edit', undefined, { altUser: true })
@@ -110,7 +113,8 @@ describe('Read only for measure, measure group, and test cases that user does no
         //navigate to the all measures tab
         cy.get(LandingPage.allMeasuresTab).should('be.visible')
         cy.get(LandingPage.allMeasuresTab).click()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName, 'selectedAltUser')
 
         //edit the measure that was not created by logged-in user
         MeasuresPage.actionCenter('edit', undefined, { altUser: true })
@@ -158,7 +162,8 @@ describe('Read only for measure, measure group, and test cases that user does no
         //navigate to the all measures tab
         cy.get(LandingPage.allMeasuresTab).should('be.visible')
         cy.get(LandingPage.allMeasuresTab).click()
-        Utilities.waitForElementVisible(MeasuresPage.measureListTitles, 45000)
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName, 'selectedAltUser')
 
         //edit the measure that was not created by logged-in user
         MeasuresPage.actionCenter('edit', undefined, { altUser: true })

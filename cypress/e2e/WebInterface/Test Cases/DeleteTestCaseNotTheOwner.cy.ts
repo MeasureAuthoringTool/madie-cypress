@@ -16,7 +16,7 @@ let testCaseTitle: string
 const testCaseDescription = 'DENOMFail test case'
 const testCaseGroup = 'SBTestSeries'
 
-describe('Delete Test Case', () => {
+describe('Delete Test Case', { tags: '@ui' }, () => {
     beforeEach('Create test data and log in as non-owner', () => {
         const scenarioId = Date.now()
         measureName = `DeleteTC${scenarioId}`

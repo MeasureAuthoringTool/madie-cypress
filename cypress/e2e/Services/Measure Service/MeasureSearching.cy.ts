@@ -9,7 +9,7 @@ type MeasureSearchResponse = {
 let measureName = 'TestMeasure' + Date.now()
 let cqlLibraryName = 'TestCql' + Date.now()
 
-describe('Measure List Page Searching', () => {
+describe('Measure List Page Searching', { tags: '@service' }, () => {
 
     beforeEach('Create Measure', () => {
 

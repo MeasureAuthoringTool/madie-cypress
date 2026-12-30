@@ -18,7 +18,7 @@ let testCaseSeries = 'SBTestSeries'
 let secondTestCaseTitle = 'SBPFail GT24beforeAndGT2after'
 const measureCQL = QdmCql.QDMTestCaseCQLFullElementSection
 
-describe('QDM Test Case Excel Export', () => {
+describe('QDM Test Case Excel Export', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 

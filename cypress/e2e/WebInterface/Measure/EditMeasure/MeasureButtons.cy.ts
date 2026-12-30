@@ -26,7 +26,7 @@ let harpUserALT = ''
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Delete measure on the measure edit page', () => {
+describe('Delete measure on the measure edit page', { tags: '@ui' }, () => {
     beforeEach('Create Measure', () => {
         //Create New QDM Measure
         measureQDM = 'QDMMeasure' + Date.now() + randValue + 8 + randValue
@@ -111,7 +111,7 @@ describe('Delete measure on the measure edit page', () => {
     })
 })
 
-describe('Version and Draft QDM Measure on the Edit Measure page', () => {
+describe('Version and Draft QDM Measure on the Edit Measure page', { tags: '@ui' }, () => {
     let updatedMeasureName = ''
 
     beforeEach('Create Measure', () => {
@@ -181,7 +181,7 @@ describe('Version and Draft QDM Measure on the Edit Measure page', () => {
     })
 })
 
-describe('Version and Draft Qi Core Measure on the Edit Measure page', () => {
+describe('Version and Draft Qi Core Measure on the Edit Measure page', { tags: '@ui' }, () => {
     let updatedMeasureName = ''
 
     beforeEach('Create Measure', () => {
@@ -243,7 +243,7 @@ describe('Version and Draft Qi Core Measure on the Edit Measure page', () => {
     })
 })
 
-describe('Export measure on the Edit Measure page', () => {
+describe('Export measure on the Edit Measure page', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeEach()
 
     before(() => {
@@ -327,7 +327,7 @@ describe('Export measure on the Edit Measure page', () => {
     })
 })
 
-describe('Share measure from the Edit Measure page', () => {
+describe('Share measure from the Edit Measure page', { tags: '@ui' }, () => {
     before(() => {
         OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
@@ -507,7 +507,7 @@ describe('Share measure from the Edit Measure page', () => {
     })
 })
 
-describe('Dirty Check Validations', () => {
+describe('Dirty Check Validations', { tags: '@ui' }, () => {
     before('Create Measure', () => {
         //Create New QDM Measure
         measureQDM = 'QDMMeasure' + Date.now() + randValue + 7 + randValue
@@ -592,7 +592,7 @@ describe('Dirty Check Validations', () => {
     })
 })
 
-describe('View measure Human Readable on the Edit Measure page', () => {
+describe('View measure Human Readable on the Edit Measure page', { tags: '@ui' }, () => {
     before(() => {
         const date = Date.now()
         measureQDM = 'QDMExportMeasure' + date

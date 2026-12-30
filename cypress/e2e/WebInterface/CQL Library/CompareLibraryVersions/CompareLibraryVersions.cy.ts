@@ -12,7 +12,7 @@ let CqlLibraryOne: string
 const versionNumber = '1.0.000'
 const validCql = QiCore6Cql.CQL_For_Cohort_Six
 
-describe('CompareLibraryVersions', () => {
+describe('CompareLibraryVersions', { tags: '@ui' }, () => {
 
     beforeEach('Create CQL Library and Login', () => {
 

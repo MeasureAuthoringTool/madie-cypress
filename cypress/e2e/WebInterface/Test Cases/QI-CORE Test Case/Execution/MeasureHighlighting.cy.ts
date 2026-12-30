@@ -1,5 +1,5 @@
 import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
-import { CreateMeasurePage } from '../../../../../Shared/CreateMeasurePage'
+import { CreateMeasurePage, SupportedModels } from '../../../../../Shared/CreateMeasurePage'
 import { OktaLogin } from '../../../../../Shared/OktaLogin'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { EditMeasureActions, EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
@@ -9,6 +9,7 @@ import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
 import { MeasureCQL } from '../../../../../Shared/MeasureCQL'
 import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { TestData } from '../../../../../Shared/TestData'
+import { QiCore6Cql } from '../../../../../Shared/FHIRMeasuresCQL'
 const { deleteDownloadsFolderBeforeAll } = require('cypress-delete-downloads-folder')
 
 const now = Date.now()
@@ -23,6 +24,7 @@ const testCase: TestCase = {
     group: 'SBTestSeries'
 }
 const measureCQLPFTests = MeasureCQL.CQL_Populations
+const measureCQLPFTests6 = QiCore6Cql.CQL_Populations
 const measureCQLDFUTests = MeasureCQL.CQLDFN_value
 const measureCQLResults = MeasureCQL.CQLHLResults_value
 const testCaseJson = TestCaseJson.TestCaseJson_Valid
@@ -1064,7 +1066,7 @@ let tcJson =
     '  ]\n' +
     '}'
 
-describe('Measure Highlighting', () => {
+describe('Measure Highlighting', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
@@ -1146,7 +1148,7 @@ describe('Measure Highlighting', () => {
     })
 })
 
-describe('Highlighting accurately appears for a single PC measure', () => {
+describe('Highlighting accurately appears for a single PC measure', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1240,7 +1242,7 @@ describe('Highlighting accurately appears for a single PC measure', () => {
     })
 })
 
-describe('Highlighting accurately appears for a multiple PC measure', () => {
+describe('Highlighting accurately appears for a multiple PC measure', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1420,7 +1422,7 @@ describe('Highlighting accurately appears for a multiple PC measure', () => {
     })
 })
 
-describe('Verify multiple IPs on the highlighting tab', () => {
+describe('Verify multiple IPs on the highlighting tab', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
         TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
@@ -1500,7 +1502,7 @@ describe('Verify multiple IPs on the highlighting tab', () => {
     })
 })
 
-describe('Highlighting tab shows Results, Definitions, Functions, and Unused sections', () => {
+describe('Highlighting tab shows Results, Definitions, Functions, and Unused sections', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1615,7 +1617,7 @@ describe('Highlighting tab shows Results, Definitions, Functions, and Unused sec
     })
 })
 
-describe('Highlighting tab sub-sections default to expanded but can be collapsed', () => {
+describe('Highlighting tab sub-sections default to expanded but can be collapsed', { tags: '@ui' }, () => {
     deleteDownloadsFolderBeforeAll()
 
     beforeEach('Create measure, measure group, test case and login', () => {
@@ -1757,7 +1759,7 @@ describe('Highlighting tab sub-sections default to expanded but can be collapsed
     })
 })
 
-describe('Highlighting accurately appears for a measure with same Definition in the library', () => {
+describe('Highlighting accurately appears for a measure with same Definition in the library', { tags: '@ui' }, () => {
     beforeEach('Create measure, measure group, test case and login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(
             measureName,
@@ -1847,25 +1849,28 @@ describe('Highlighting accurately appears for a measure with same Definition in 
     })
 })
 
-describe('Verify highlighting occurs on a newly versioned measure', () => {
+describe('Verify highlighting occurs on a newly versioned measure', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
-        CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQLPFTests)
+        CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
+            measureCql: measureCQLPFTests6
+        })
         MeasureGroupPage.CreateCohortMeasureGroupAPI(false, false, 'Initial PopulationOne', 'boolean')
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)
-        OktaLogin.Login()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: false })
+        return TestData.saveCurrentMeasureCql()
+            .then(TestData.expectSavedMeasureCql)
+            .then(() => OktaLogin.Login())
     })
 
     afterEach('Logout and Clean up Measures', () => {
-        OktaLogin.UILogout()
-        Utilities.deleteVersionedMeasure(measureName, CqlLibraryName)
+        return OktaLogin.UILogout().then(() => Utilities.deleteVersionedMeasure(measureName, CqlLibraryName))
     })
 
     it('Execute Test Case on a newly versioned measure; verify Measure highlighting happens', () => {
         OktaLogin.Login()
 
         //Click on Edit Measure
+        MeasuresPage.searchForMeasureByName(measureName)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureName)
         MeasuresPage.actionCenter('edit')
 
         //Create Measure Group
@@ -1938,7 +1943,7 @@ describe('Verify highlighting occurs on a newly versioned measure', () => {
     })
 })
 
-describe('Verify highlighting occurs on an old versioned measure', () => {
+describe('Verify highlighting occurs on an old versioned measure', { tags: '@ui' }, () => {
     /*
     Using measure "Chlamydia Screening in WomenFHIR" version 0.2.000 QI-Core v4.1.1
     */

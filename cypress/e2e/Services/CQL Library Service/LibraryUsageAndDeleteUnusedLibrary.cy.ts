@@ -26,7 +26,7 @@ const deleteAllCqlLibraryVersions = (
     })
 }
 
-describe('Verify Library usage and Delete Library', () => {
+describe('Verify Library usage and Delete Library', { tags: '@service' }, () => {
 
     before('Create CQL Library', () => {
 

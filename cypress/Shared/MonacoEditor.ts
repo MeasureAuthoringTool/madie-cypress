@@ -47,7 +47,7 @@ export class MonacoEditor {
     public static replace(editorSurfaceSelector: string, value: string): void {
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: 'topLeft' })
 
-        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'A'] : ['Control', 'A'])
+        cy.realPress(['Control', 'A'])
         cy.realType(value)
     }
 
@@ -72,8 +72,14 @@ export class MonacoEditor {
         cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'F'] : ['Control', 'F'])
         cy.realType(lineText)
         cy.realPress('Escape')
+        cy.get(editorSurfaceSelector)
+            .closest('.monaco-editor')
+            .find('.native-edit-context:visible')
+            .first()
+            .focus()
+        cy.focused().should('have.class', 'native-edit-context')
         cy.realPress('End')
-        cy.realType(value)
+        this.insertTextViaCdp(value)
     }
 
     public static insertBeforeLineContaining(editorSurfaceSelector: string, lineText: string, value: string): void {
@@ -135,7 +141,7 @@ export class MonacoEditor {
 
         cy.get(editorSurfaceSelector).should('be.visible').realClick({ position: focusPosition })
 
-        cy.realPress(['Control', 'A'])
+        cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'A'] : ['Control', 'A'])
         this.insertTextViaCdp(value)
     }
 

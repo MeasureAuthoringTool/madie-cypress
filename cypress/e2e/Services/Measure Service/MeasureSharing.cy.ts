@@ -10,7 +10,7 @@ const measureCQL = MeasureCQL.SBTEST_CQL
 let harpUserALT = ''
 let harpUser = ''
 
-describe('Measure Sharing Service', () => {
+describe('Measure Sharing Service', { tags: '@service' }, () => {
 
     beforeEach('Create Measure and Set Access Token', () => {
 

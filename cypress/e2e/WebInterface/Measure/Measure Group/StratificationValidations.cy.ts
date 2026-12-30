@@ -11,7 +11,7 @@ const measureName = 'MeasureGroupTabs' + now
 const CqlLibraryName = 'MeasureGroupTabsLib' + now
 const measureCQL = MeasureCQL.SBTEST_CQL.replace('SimpleFhirLibrary', measureName)
 
-describe('Validating Stratification tabs', () => {
+describe('Validating Stratification tabs', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 
@@ -244,7 +244,7 @@ describe('Validating Stratification tabs', () => {
     })
 })
 
-describe('Stratification Validations for Ratio Measure group', () => {
+describe('Stratification Validations for Ratio Measure group', { tags: '@ui' }, () => {
 
     beforeEach('Create measure and login', () => {
 

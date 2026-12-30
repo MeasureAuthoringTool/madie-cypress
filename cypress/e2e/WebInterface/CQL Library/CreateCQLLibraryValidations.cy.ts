@@ -8,7 +8,7 @@ import { MonacoEditor } from '../../../Shared/MonacoEditor'
 
 let CQLLibraryName = 'TestLibrary' + Date.now()
 
-describe('CQL Library Validations', () => {
+describe('CQL Library Validations', { tags: '@ui' }, () => {
     let cleanupCreatedLibrary = false
 
     const openCreateLibraryDialog = (): void => {

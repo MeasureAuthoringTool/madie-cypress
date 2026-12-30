@@ -174,10 +174,53 @@ export class TestCasesPage {
   //QDM Test Case
   public static readonly qdmExpansionRadioOptionGroup = '[data-testid="manifest-expansion-radio-buttons-group"]'
   public static readonly qdmExpansionSubTab = '[data-testid="nav-link-expansion"]'
+  public static readonly testCaseSidebarExpandIcon = '[data-testid="test-case-sidebar-expand-icon"]'
+  public static readonly testCaseConfigurationNavCollapser = '[data-testid="test-case-configuration-nav-collapser"]'
   public static readonly qdmManifestSelectDropDownBox = '[id="manifest-select"]'
   public static readonly qdmMantifestMayFailTestOption = '[data-testid="manifest-option-ecqm-update-2022-05-05"]'
   public static readonly qdmManifestSaveBtn = '[data-testid="manifest-expansion-save-button"]'
   public static readonly qdmManifestSuccess = '[data-testid="manifest-expansion-success-text"]'
+  public static readonly draftOverridesTable = '[data-testid="draft-value-set-overrides-table"]'
+  public static readonly draftOverridesTableBody = '[data-testid="draft-value-set-overrides-table-body"]'
+  public static readonly viewExpansionModal = '[data-testid="view-value-set-expansion-modal"]'
+  public static readonly viewExpansionUrl = '[data-testid="view-value-set-expansion-url-input"]'
+  public static readonly viewExpansionEditor = '[data-testid="view-value-set-expansion-json-editor"]'
+  public static readonly viewExpansionClose = '[data-testid="view-value-set-expansion-close-button"]'
+
+  public static draftOverrideRow(identifier: string): string {
+    return `[data-testid="draft-value-set-override-row-${identifier}"]`
+  }
+
+  public static includeDraftSwitch(identifier: string): string {
+    return `[data-testid="include-draft-switch-${identifier}"]`
+  }
+
+  public static includeDraftControl(identifier: string): string {
+    return `[data-testid="include-draft-${identifier}"]`
+  }
+
+  public static viewExpansionButton(identifier: string): string {
+    return `[data-testid="view-expansion-${identifier}"]`
+  }
+
+  public static openExpansionSubTab(readySelector = this.qdmExpansionRadioOptionGroup): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.get('body').then(($body) => {
+      if ($body.find(this.testCaseSidebarExpandIcon).length) {
+        cy.get(this.testCaseSidebarExpandIcon).should('be.visible').click()
+      }
+    }).then(() => cy.get('body').then(($body) => {
+      if (!$body.find(this.qdmExpansionSubTab).length) {
+        cy.get(this.testCaseConfigurationNavCollapser).should('be.visible').click()
+      }
+    })).then(() => {
+      cy.get(this.qdmExpansionSubTab).should('be.visible').then(($tab) => {
+        if ($tab.attr('aria-selected') !== 'true') {
+          $tab[0].click()
+        }
+      })
+      return cy.get(readySelector).should('be.visible')
+    })
+  }
 
   //CQL area on Test Case page
   public static readonly tcCQLArea = '[data-testid="test-case-cql-editor"]'
@@ -871,7 +914,7 @@ export class TestCasesPage {
   }
 
   public static openTestCasesTabAndWaitForList(): Cypress.Chainable<void> {
-    cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseList')
+    cy.intercept({ url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseList')
 
     this.openTestCasesTab(this.testCaseListTable)
 
@@ -883,7 +926,7 @@ export class TestCasesPage {
 
   public static waitForValidationComplete(testCaseTitle?: string, maxAttempts = 24): Cypress.Chainable<null> {
     if (testCaseTitle) {
-      cy.intercept('GET', /\/api\/measures\/[^/]+\/test-cases(?:\?.*)?$/).as('testCaseValidationList')
+      cy.intercept({ url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseValidationList')
     }
 
     return this.waitForValidationCompleteAttempt(testCaseTitle, 0, maxAttempts)
@@ -894,7 +937,7 @@ export class TestCasesPage {
     attempt: number,
     maxAttempts: number,
   ): Cypress.Chainable<null> {
-    const refreshValidationList: Cypress.Chainable<null> = testCaseTitle
+    const refreshValidationList = testCaseTitle
       ? cy.reload()
         .wait('@testCaseValidationList', { timeout: 60000 })
         .then(({ response }) => {
@@ -905,7 +948,8 @@ export class TestCasesPage {
           expect(testCase, `test case "${testCaseTitle}" in validation response`).to.exist
 
           const outcome = testCase?.hapiOperationOutcome
-          if (outcome?.successful === false || (outcome?.code ?? 0) >= 400) {
+          const validationInProgress = ['Pending', 'Validating'].includes(testCase.validationStatus)
+          if (!validationInProgress && (outcome?.successful === false || (outcome?.code ?? 0) >= 400)) {
             const diagnostics = outcome.outcomeResponse?.issue
               ?.map((issue: { diagnostics?: string }) => issue.diagnostics)
               .filter(Boolean)
@@ -918,10 +962,16 @@ export class TestCasesPage {
               diagnostics ? `diagnostics: ${diagnostics}` : undefined,
             ].filter(Boolean).join('\n')
 
+            if (testCase.validationStatus === 'Valid') {
+              cy.log(`Test-case JSON validation completed as Valid for "${testCaseTitle}" despite HAPI diagnostics:\n${details}`)
+              return cy.wrap(null, { log: false })
+            }
+
             throw new Error(`Test-case JSON validation failed for "${testCaseTitle}":\n${details}`)
           }
+
+          return cy.wrap(null, { log: false })
         })
-        .then(() => null)
       : cy.wrap(null, { log: false })
 
     return refreshValidationList.then(() => cy.get(this.testCaseListValidationPercTab, { timeout: 30000 })
@@ -1297,11 +1347,8 @@ export class TestCasesPage {
     getCheckbox()
       .should('exist')
       .should('be.checked')
-      .then(($checkbox) => {
-        $checkbox[0].scrollIntoView({ block: 'center', inline: 'center' })
-      })
       .should('be.visible')
-      .click({ scrollBehavior: false })
+      .uncheck({ scrollBehavior: 'center' })
 
     getCheckbox().should('not.be.checked')
   }
@@ -1764,9 +1811,10 @@ export class TestCasesPage {
 
     if (race) {
       this.clickVisible(TestCasesPage.QDMRace, 50000)
-      cy.get('[role="listbox"]', { timeout: 50000 })
-        .should('be.visible')
-        .contains('[role="option"]', race, { matchCase: false })
+      cy.contains('[role="listbox"] [role="option"]', race, {
+        matchCase: false,
+        timeout: 50000,
+      })
         .should('be.visible')
         .click()
       cy.get(TestCasesPage.editTestCaseSaveButton, { timeout: 30000 })

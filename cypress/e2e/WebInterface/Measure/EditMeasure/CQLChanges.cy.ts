@@ -34,7 +34,7 @@ const cqlWithBooleanMpopEx = (cql: string): string => {
     return updatedCql
 }
 
-describe('CQL Changes and how that impacts test cases, observations and population criteria', () => {
+describe('CQL Changes and how that impacts test cases, observations and population criteria', { tags: '@ui' }, () => {
     beforeEach('Create Measure, Test Case and login', () => {
         randValue = Math.floor(Math.random() * 1000 + 1)
         newMeasureName = measureName + randValue

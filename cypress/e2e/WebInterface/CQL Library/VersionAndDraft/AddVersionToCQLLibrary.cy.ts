@@ -11,7 +11,7 @@ let CqlLibraryOne: string
 const versionNumber = '1.0.000'
 const validCql = QiCore6Cql.CQL_For_Cohort_Six
 
-describe('Action Center Buttons - Add Version to CQL Library', () => {
+describe('Action Center Buttons - Add Version to CQL Library', { tags: '@ui' }, () => {
 
     beforeEach('Create CQL Library and Login', () => {
 

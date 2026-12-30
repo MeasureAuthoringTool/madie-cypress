@@ -5,22 +5,22 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { MadieObject, PermissionActions, Utilities } from '../../../../Shared/Utilities'
 import { EditMeasurePage } from '../../../../Shared/EditMeasurePage'
 import { SupportedModels } from '../../../../Shared/CreateMeasurePage'
-import { LibraryCQL } from '../../../../Shared/LibraryCQL'
+import { QiCore6Cql } from '../../../../Shared/FHIRMeasuresCQL'
 import { TestData } from '../../../../Shared/TestData'
 
 let harpUserALT = ''
 let CQLLibraryName = ''
 let updatedCQLLibraryName = ''
-const validCql = LibraryCQL.validCQL4QICORELib
+const validCql = QiCore6Cql.CQL_For_Cohort_Six
 
-describe('Unshare CQL Library using Action Center buttons', () => {
+describe('Unshare CQL Library using Action Center buttons', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'UnshareLibrary' + Date.now()
 
         OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
 
-        CQLLibraryPage.createLibraryAPI(CQLLibraryName, SupportedModels.qiCore4)
+        CQLLibraryPage.createLibraryAPI(CQLLibraryName, SupportedModels.qiCore6)
     })
 
     afterEach('Clean up CQL Library', () => {
@@ -180,14 +180,14 @@ describe('Unshare CQL Library using Action Center buttons', () => {
     })
 })
 
-describe('Unshare CQL Library using Action Center buttons - Multiple instances', () => {
+describe('Unshare CQL Library using Action Center buttons - Multiple instances', { tags: '@ui' }, () => {
     beforeEach('Create CQL Library', () => {
         CQLLibraryName = 'UnshareLibrary' + Date.now()
         updatedCQLLibraryName = 'SpecialUnshare' + Date.now()
         OktaLogin.setupUserSession(false)
         harpUserALT = OktaLogin.getUser(true)
 
-        CQLLibraryPage.createLibraryAPI(CQLLibraryName, SupportedModels.qiCore4, { cql: validCql })
+        CQLLibraryPage.createLibraryAPI(CQLLibraryName, SupportedModels.qiCore6, { cql: validCql })
     })
 
     afterEach('Clean up CQL Library', () => {
@@ -207,7 +207,7 @@ describe('Unshare CQL Library using Action Center buttons - Multiple instances',
                 body: {
                     id: cqlLibraryId,
                     cqlLibraryName: updatedCQLLibraryName,
-                    model: 'QI-Core v4.1.1'
+                    model: 'QI-Core v6.0.0'
                 }
             }).then((response) => {
                 expect(response.status).to.eql(201)

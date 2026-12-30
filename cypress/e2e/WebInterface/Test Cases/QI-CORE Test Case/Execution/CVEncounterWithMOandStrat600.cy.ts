@@ -1,0 +1,124 @@
+import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
+import { OktaLogin } from '../../../../../Shared/OktaLogin'
+import { CreateMeasureOptions, CreateMeasurePage, SupportedModels } from '../../../../../Shared/CreateMeasurePage'
+import { TestCase, TestCasesPage } from '../../../../../Shared/TestCasesPage'
+import { Utilities } from '../../../../../Shared/Utilities'
+import { MeasuresPage } from '../../../../../Shared/MeasuresPage'
+import { TestData } from '../../../../../Shared/TestData'
+import {
+    CVGroups,
+    MeasureGroupPage,
+    MeasureGroups,
+    MeasureScoring,
+    MeasureType,
+    PopulationBasis,
+} from '../../../../../Shared/MeasureGroupPage'
+import { QiCore6Cql } from '../../../../../Shared/FHIRMeasuresCQL'
+import { Toasts } from '../../../../../Shared/Toasts'
+import { PopulationType, Stratification } from '@madie/madie-models'
+import { v4 as uuidv4 } from 'uuid'
+
+/*  this test essentially combines the 
+    4.1.1 CVEpisodeWithMO.cy.ts & CVEpisodeWithStratification.cy.ts
+    into a single scenario
+*/
+const now = Date.now()
+const measureName = 'CVPatientWithStrat6' + now
+const libraryName = 'CVPatientWithStrat6Lib' + now
+const testCase: TestCase = {
+    title: 'cv patient with strat',
+    description: 'testing test cases',
+    group: 'IPPass',
+    json: TestCaseJson.fromCMS1272Strata1,
+}
+const opts: CreateMeasureOptions = {
+    measureCql: QiCore6Cql.cqlCMS1272, // test measure based on CMS1272
+    mpStartDate: '2026-01-01',
+    mpEndDate: '2026-12-31',
+}
+// backwards compatability - declare this empty, then in CreateMeasureGroupAPI
+// the CVGroups values will overwrite it all
+const pops: MeasureGroups = {
+    initialPopulation: '',
+    numerator: '',
+    denominator: '',
+}
+const cvPops: CVGroups = {
+    initialPopulation: 'Initial Population',
+    measurePopulation: 'Measure Population',
+    observation: {
+        aggregateMethod: 'Median',
+        definition: 'Measure Observation',
+    },
+}
+const strats: Array<Stratification> = [
+    {
+        id: uuidv4(),
+        description: 'Stratification 1: Pain medication administered via parenteral route',
+        cqlDefinition: 'Stratification 1',
+        associations: [PopulationType.INITIAL_POPULATION, PopulationType.MEASURE_POPULATION],
+    },
+    {
+        id: uuidv4(),
+        description: 'Stratification 2: Pain medication administered via non-parenteral route',
+        cqlDefinition: 'Stratification 2',
+        associations: [PopulationType.INITIAL_POPULATION, PopulationType.MEASURE_POPULATION],
+    },
+]
+
+describe('Measure Creation and Testing: CV Patient Measure With Stratification', { tags: '@ui' }, () => {
+    before('Create Measure, Test Case and Login', () => {
+        CreateMeasurePage.CreateMeasureAPI(measureName, libraryName, SupportedModels.qiCore6, opts)
+        MeasureGroupPage.CreateMeasureGroupAPI(
+            MeasureType.process,
+            PopulationBasis.encounter,
+            MeasureScoring.ContinousVariable,
+            pops,
+            false,
+            undefined,
+            undefined,
+            cvPops,
+        )
+        MeasureGroupPage.addStratificationDataAPI(strats)
+        TestCasesPage.CreateTestCaseAPI(testCase.title, testCase.group, testCase.description, testCase.json)
+        TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
+
+        return OktaLogin.SessionLogin()
+    })
+
+    after('Clean up', () => {
+        return Utilities.deleteMeasure(measureName, libraryName)
+    })
+
+    it('End to End CV Encounter Measure with MO and Stratification, Pass Result', () => {
+        //Click on Edit Button
+        MeasuresPage.actionCenter('edit')
+
+        //Navigate to Test Cases page and add Test Case details
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete(testCase.title)
+
+        TestCasesPage.clickEditforCreatedTestCase()
+
+        TestCasesPage.openExpectedActualTab({ checkboxSelector: TestCasesPage.testCaseIPPExpected })
+        cy.get(TestCasesPage.testCasePopulationList).should('be.visible')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.testCaseIPPExpected, '1')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.testCaseMSRPOPLExpected, '1')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.measureObservationRow, '125', { clearFirst: true })
+
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.initialPopulationStratificationExpectedValue, '1')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.measurePopulationStratificationExpectedValue, '1')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.initialPopulationStrata2ExpectedValue, '0')
+        TestCasesPage.typeExpectedActualValue(TestCasesPage.measurePopulationStrata2ExpectedValue, '0')
+
+        cy.get(TestCasesPage.editTestCaseSaveButton).click()
+        cy.get(Toasts.otherSuccessToast, { timeout: 7500 }).should(
+            'contain.text', 'Test case updated successfully',
+        )
+
+        TestCasesPage.openTestCasesTabAndWaitForList()
+        TestCasesPage.waitForValidationComplete(testCase.title)
+        TestCasesPage.executeTestCasesAndWaitForCompletion()
+        cy.get(TestCasesPage.testCaseStatus).should('contain.text', 'Pass')
+    })
+})

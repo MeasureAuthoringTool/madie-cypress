@@ -12,7 +12,7 @@ let newCQLLibraryName = ''
 let CQLLibraryPublisher = 'SemanticBits'
 let harpUserAlt = ''
 
-describe('CQL Library Locking Validations', () => {
+describe('CQL Library Locking Validations', { tags: '@ui' }, () => {
     const openLockedLibraryInView = (): void => {
         step('Open locked library in view mode')
         CQLLibrariesPage.clickViewforCreatedLibrary()

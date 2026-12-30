@@ -17,7 +17,7 @@ const { deleteDownloadsFolderBeforeEach } = require('cypress-delete-downloads-fo
         version: '0.6.000'
     */
 
-describe('Generate the Overlapping Valueset report for a QDM measure', () => {
+describe('Generate the Overlapping Valueset report for a QDM measure', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeEach()
 

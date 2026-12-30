@@ -9,7 +9,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { TestData } from '../../../../Shared/TestData'
 import { Utilities } from '../../../../Shared/Utilities'
 
-describe('Change Measure Version from the measure list', () => {
+describe('Change Measure Version from the measure list', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
 

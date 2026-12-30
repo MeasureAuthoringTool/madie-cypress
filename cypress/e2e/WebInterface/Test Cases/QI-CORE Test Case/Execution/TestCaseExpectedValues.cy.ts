@@ -16,7 +16,7 @@ const testCaseDescription = 'DENOMFail' + now
 const testCaseSeries = 'SBTestSeries'
 const testCaseJson = TestCaseJson.TestCaseJson_CohortPatientBoolean_PASS
 
-describe('Validate Test Case Expected value updates on Measure Group change', () => {
+describe('Validate Test Case Expected value updates on Measure Group change', { tags: '@ui' }, () => {
     beforeEach('Create measure, measure group, test case and login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore4)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, testCaseJson)

@@ -11,7 +11,7 @@ const mpStartDate = now().subtract('1', 'year').format('YYYY-MM-DD')
 const mpEndDate = now().format('YYYY-MM-DD')
 const eCQMTitle = 'eCQMTitle'
 
-describe('Measure Service: Create Measure', () => {
+describe('Measure Service: Create Measure', { tags: '@service' }, () => {
     beforeEach('Set Access Token', () => {
 
         harpUser = OktaLogin.setupUserSession(false)

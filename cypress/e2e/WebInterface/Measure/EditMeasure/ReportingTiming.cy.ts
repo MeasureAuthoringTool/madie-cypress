@@ -14,7 +14,7 @@ context Patient
 
 define "Initial Population": true`
 
-describe('Reporting Time', () => {
+describe('Reporting Time', { tags: '@ui' }, () => {
     let measureName = ''
     let cqlLibraryName = ''
 

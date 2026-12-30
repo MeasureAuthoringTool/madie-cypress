@@ -11,7 +11,7 @@ let newMeasureName = ''
 let newCqlLibraryName = ''
 const measureCql = QiCore6Cql.cqlCMS125
 
-describe('Validations on Measure Details page', () => {
+describe('Validations on Measure Details page', { tags: '@ui' }, () => {
 
     beforeEach('Create New Measure and Login', () => {
 
@@ -269,7 +269,7 @@ describe('Validations on Measure Details page', () => {
     })
 })
 
-describe('Create Measure validations', () => {
+describe('Create Measure validations', { tags: '@ui' }, () => {
 
     beforeEach('Create New Measure and Login', () => {
 
@@ -444,14 +444,14 @@ describe('Create Measure validations', () => {
 
         //eCQM abbreviated title empty
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleTextbox).focus().blur()
-        cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should('contain.text', 'eCQM Abbreviated Title is required.')
+        cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should('contain.text', 'Measure Abbreviated Title is required.')
 
         //Verify if create measure button is disabled
         cy.get(CreateMeasurePage.createMeasureButton).should('be.disabled')
 
         //eCQM abbreviated title more than 32 characters
         cy.get(CreateMeasurePage.eCQMAbbreviatedTitleTextbox).type('This test is for measure name validation.This test is')
-        cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should('contain.text', 'eCQM Abbreviated Title cannot be more than 32 characters.')
+        cy.get(CreateMeasurePage.eCQMAbbreviatedTitleFieldLevelError).should('contain.text', 'Measure Abbreviated Title cannot be more than 32 characters.')
 
         //Verify if create measure button is disabled
         cy.get(CreateMeasurePage.createMeasureButton).should('be.disabled')
@@ -459,7 +459,7 @@ describe('Create Measure validations', () => {
     })
 })
 
-describe('Measurement Period Validations', () => {
+describe('Measurement Period Validations', { tags: '@ui' }, () => {
 
     let measureName = 'CreateValidationsMP' + Date.now()
     let CqlLibraryName = 'CreateValidationsMPLib' + Date.now()

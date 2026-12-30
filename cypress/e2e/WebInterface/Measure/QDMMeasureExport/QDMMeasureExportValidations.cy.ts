@@ -60,7 +60,7 @@ const openMeasuresList = (refreshAlias: `@${string}`): void => {
     MeasuresPage.waitForMeasureListRefresh(refreshAlias)
 }
 
-describe('Error Message on Measure Export when the Measure does not have Description, Steward and Developers', () => {
+describe('Error Message on Measure Export when the Measure does not have Description, Steward and Developers', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         newMeasureName = `${measureName}${suffix}`
@@ -96,7 +96,7 @@ describe('Error Message on Measure Export when the Measure does not have Descrip
     })
 })
 
-describe('Error Message on Measure Export when the Measure has missing/invalid CQL', () => {
+describe('Error Message on Measure Export when the Measure has missing/invalid CQL', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -129,24 +129,29 @@ describe('Error Message on Measure Export when the Measure has missing/invalid C
     })
 
     it('Verify error message on Measure Export when the Measure CQL has errors', () => {
-        MeasuresPage.searchForMeasureByName(measureData.ecqmTitle)
-        MeasuresPage.assertMeasureSearchRowContains(0, measureData.ecqmTitle)
-        MeasuresPage.actionCenter('edit', undefined, { preventScroll: true })
-        CQLEditorPage.saveMonacoCql({
-            appendText: invalidCqlDefinition.trimStart(),
-            waitForDisabled: true
+        TestData.readMeasure().then((response) => {
+            expect(response.status).to.eq(200)
+            TestData.updateMeasure({
+                ...response.body,
+                cql: `${response.body.cql}${invalidCqlDefinition}`,
+                cqlErrors: true
+            }).then((updateResponse) => {
+                expect(updateResponse.status).to.eq(200)
+                expect(updateResponse.body.cqlErrors).to.eq(true)
+            })
         })
-        cy.get(CQLEditorPage.successfulCQLSaveNoErrors).should('contain.text', 'Error')
 
         cy.intercept('PUT', '/api/measures/searches?*').as('measureListRefreshForInvalidCqlExport')
         openMeasuresList('@measureListRefreshForInvalidCqlExport')
+        MeasuresPage.searchForMeasureByName(measureData.ecqmTitle)
+        MeasuresPage.assertMeasureSearchRowContains(0, measureData.ecqmTitle)
         MeasuresPage.actionCenter('export', undefined, { expectExportSuccess: false })
         cy.get('[class="error-message"]').should('contain.text', 'Unable to Export measure')
         cy.get('[class="error-message"] > ul > :nth-child(1)').should('contain.text', 'CQL Contains Errors')
     })
 })
 
-describe('Error Message on Measure Export when the Measure does not have Population Criteria', () => {
+describe('Error Message on Measure Export when the Measure does not have Population Criteria', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -173,7 +178,7 @@ describe('Error Message on Measure Export when the Measure does not have Populat
     })
 })
 
-describe('Error Message on Measure Export when the Population Criteria does not match', () => {
+describe('Error Message on Measure Export when the Population Criteria does not match', { tags: '@ui' }, () => {
     before('Create New Measure and Login', () => {
         const suffix = nextSetupSuffix()
         measureData.ecqmTitle = `${measureName}${suffix}`
@@ -216,7 +221,7 @@ describe('Error Message on Measure Export when the Population Criteria does not 
     })
 })
 
-describe('Error Message on Measure Export for Publish when measure was versioned before Madie 2.2.0', () => {
+describe('Error Message on Measure Export for Publish when measure was versioned before Madie 2.2.0', { tags: '@ui' }, () => {
     /* 
         this test will rely on PROD data being available in the lower environments
         this measure must have been versioned prior to Madie 2.2.0 (4/9/2025)

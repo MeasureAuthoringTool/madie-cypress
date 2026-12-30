@@ -15,7 +15,7 @@ const CqlLibraryName = 'MinimizeAlertsLib' + now
 const errorCql = QiCore6Cql.intentionalErrorCql
 const tc = TestCaseJson.fromCMS1272Strata1
 
-describe('Minimize Alerts - Measure with a CQL error', () => {
+describe('Minimize Alerts - Measure with a CQL error', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: errorCql
@@ -70,9 +70,8 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
     })
 
     it('Minimize alert when Test Case shift dates failure shows error', () => {
-        //Navigate to Test Cases page
-        cy.get(EditMeasurePage.testCasesTab).should('be.visible')
-        cy.get(EditMeasurePage.testCasesTab).click()
+        // Create the test case from the current editor tab; the helper opens the list and waits for its request.
+        TestCasesPage.createTestCase('empty testcase', 'nothing', 'abc')
 
         // Red error box shows with these 2 error messages
         cy.get(TestCasesPage.testCaseExecutionError).should('be.visible')
@@ -87,9 +86,6 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
                 'have.text',
                 'No Population Criteria is associated with this measure. Please review the Population Criteria tab.'
             )
-
-        // create empty test case
-        TestCasesPage.createTestCase('empty testcase', 'nothing', 'abc')
 
         // shift dates 2 years
         cy.get(TestCasesPage.leftNavExpand).click()
@@ -119,7 +115,7 @@ describe('Minimize Alerts - Measure with a CQL error', () => {
     })
 })
 
-describe('Minimize Alerts - Non-owner can also minimize to review the test cases', () => {
+describe('Minimize Alerts - Non-owner can also minimize to review the test cases', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateMeasureAPI(measureName, CqlLibraryName, SupportedModels.qiCore6, {
             measureCql: errorCql

@@ -15,7 +15,7 @@ let qdmCQLLibrary = ''
 
 const measureData: CreateMeasureOptions = {}
 
-describe('View Human Readable for QDM Measure', () => {
+describe('View Human Readable for QDM Measure', { tags: '@ui' }, () => {
     beforeEach(() => {
         const date = Date.now()
         measureQDM = 'QDMExportMeasure' + date

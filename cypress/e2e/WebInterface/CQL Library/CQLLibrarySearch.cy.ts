@@ -9,7 +9,7 @@ let CQLLibraryPublisher = 'ICFer'
 var CQLLibraryNameAlt = ""
 let CQLLibraryPublisherAlt = 'ICFerALTUser'
 
-describe('CQL Library Search Validations', () => {
+describe('CQL Library Search Validations', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         var randValue = (Math.floor((Math.random() * 1000) + 1))
@@ -136,7 +136,7 @@ describe('CQL Library Search Validations', () => {
     })
 })
 
-describe('CQL Library Search Validations -- User ownership', () => {
+describe('CQL Library Search Validations -- User ownership', { tags: '@ui' }, () => {
 
     beforeEach('Login', () => {
         var randValue = (Math.floor((Math.random() * 1000) + 1))

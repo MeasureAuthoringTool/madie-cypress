@@ -131,7 +131,7 @@ const cqlDefinitionNameKeyword =
     'define fluent function "isFinishedEncounter"(Enc Encounter):\n' +
     "   (Enc E where E.status = 'finished') is not null "
 
-describe('Qi-Core CQL Definitions Builder', () => {
+describe('Qi-Core CQL Definitions Builder', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         const testId = Date.now()
         measureName = 'QiCoreDefinitions' + testId
@@ -321,8 +321,7 @@ describe('Qi-Core CQL Definitions Builder', () => {
         MeasuresPage.actionCenter('edit')
         cy.get(EditMeasurePage.cqlEditorTab).click()
         //Make changes to CQL editor
-        MonacoEditor.appendDocumentText(EditMeasurePage.monacoCqlEditor, '// dirty change')
-        MonacoEditor.append(EditMeasurePage.monacoCqlEditor, '')
+        CQLEditorPage.replaceMonacoCqlDocument(`${currentMeasureCql(measureCQL)}\n// dirty change`)
         cy.get(EditMeasurePage.cqlEditorSaveButton).should('be.enabled')
 
         cy.get(CQLEditorPage.expandCQLBuilder).click()
@@ -438,7 +437,7 @@ describe('Qi-Core CQL Definitions Builder', () => {
     })
 })
 
-describe('Qi-Core CQL Definitions - Expression Editor Name Option Validations', () => {
+describe('Qi-Core CQL Definitions - Expression Editor Name Option Validations', { tags: '@ui' }, () => {
     afterEach('Clean up and Logout', () => {
         return Utilities.deleteMeasure(measureName, CqlLibraryName, false, false, 0)
     })
@@ -505,7 +504,7 @@ describe('Qi-Core CQL Definitions - Expression Editor Name Option Validations', 
     })
 })
 
-describe('Qi-Core CQL Definitions - Measure ownership Validations', () => {
+describe('Qi-Core CQL Definitions - Measure ownership Validations', { tags: '@ui' }, () => {
     beforeEach('Create Measure and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         OktaLogin.SessionAltLogin()

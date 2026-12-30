@@ -21,7 +21,7 @@ Note: this is essentially the same measure set-up from
  .../Smoke Tests/QICORE 6.0.0 End To End Measure and Test Cases/RatioEncounterSingleIPWithMOs600.cy.ts
  with the only difference being this scenario imports the test case instead of enterring the data
  */
-describe('Import test case with 2 MOs using QMIG STU5 group name structures', () => {
+describe('Import test case with 2 MOs using QMIG STU5 group name structures', { tags: '@ui' }, () => {
 
     before('Create Measure', () => {
 

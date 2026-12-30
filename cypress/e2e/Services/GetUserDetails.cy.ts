@@ -1,7 +1,7 @@
 import { OktaLogin } from "../../Shared/OktaLogin"
 import { TestData } from "../../Shared/TestData"
 
-describe('User Details with HARPID', () => {
+describe('User Details with HARPID', { tags: '@service' }, () => {
 
     it('Retrieve User Details with HARPID', () => {
 

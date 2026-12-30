@@ -31,7 +31,7 @@ const pops: MeasureGroups = {
     denominator: 'mpopEx'
 }
 
-describe('Ratio based measure with measure observations', () => {
+describe('Ratio based measure with measure observations', { tags: '@ui' }, () => {
 
     deleteDownloadsFolderBeforeAll()
 
@@ -145,7 +145,7 @@ describe('Ratio based measure with measure observations', () => {
     })
 })
 
-describe('Proportion based measure with no observations', () => {
+describe('Proportion based measure with no observations', { tags: '@ui' }, () => {
 
     beforeEach('Create Measure, Test Case and login', () => {
 

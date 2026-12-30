@@ -17,7 +17,7 @@ const testCase: TestCase = {
     group: 'SBTestSeries'
 }
 
-describe('Fluent Function Capability', () => {
+describe('Fluent Function Capability', { tags: '@ui' }, () => {
 
     before('Create Measure and Test case', () => {
 

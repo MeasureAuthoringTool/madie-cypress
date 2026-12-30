@@ -15,7 +15,7 @@ let mpStartDate = now().subtract('1', 'year').format('YYYY-MM-DD')
 let mpEndDate = now().format('YYYY-MM-DD')
 let harpUser = ''
 
-describe('Measure List Pagination', () => {
+describe('Measure List Pagination', { tags: '@ui' }, () => {
 
     before('Create Measures and Login', () => {
 

@@ -7,7 +7,7 @@ import { MadieObject, Utilities } from "../../../Shared/Utilities"
 const coreLibName = 'AdminTransferLibrary'
 const now = Date.now()
 
-describe('Transfer ownership of library via Admin API', () => {
+describe('Transfer ownership of library via Admin API', { tags: '@service' }, () => {
 
     before('Create many libraries', () => {
 

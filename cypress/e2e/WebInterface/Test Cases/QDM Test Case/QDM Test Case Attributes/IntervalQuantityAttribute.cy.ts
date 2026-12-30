@@ -18,7 +18,7 @@ const measureCQL = MeasureCQL.QDM4TestCaseElementsAttributes
 
 const measureData: CreateMeasureOptions = {}
 
-describe('Quantity Attribute', () => {
+describe('Quantity Attribute', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         measureData.ecqmTitle = measureName
         measureData.cqlLibraryName = CqlLibraryName

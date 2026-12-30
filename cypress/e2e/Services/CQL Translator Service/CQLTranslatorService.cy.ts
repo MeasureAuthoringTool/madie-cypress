@@ -2,7 +2,7 @@ import { OktaLogin } from "../../../Shared/OktaLogin"
 import { MeasureCQL } from "../../../Shared/MeasureCQL"
 import { CqlTranslationResponse, TestData } from "../../../Shared/TestData"
 
-describe('CQL Translation Service', () => {
+describe('CQL Translation Service', { tags: '@service' }, () => {
 
     beforeEach('Set Access Token', () => {
 

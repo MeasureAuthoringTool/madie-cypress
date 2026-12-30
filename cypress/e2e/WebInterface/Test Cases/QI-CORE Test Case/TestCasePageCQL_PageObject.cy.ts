@@ -26,7 +26,7 @@ const testCaseSeries = 'SBTestSeries'
 const testCaseDescription = 'DENOMFail' + Date.now()
 const tcJson = TestCaseJson.TestCaseJson_Valid
 
-describe('Test Case Page CQL page object', () => {
+describe('Test Case Page CQL page object', { tags: '@ui' }, () => {
     beforeEach('Create Measure, TestCase and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, validMeasureCQL)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, tcJson)
@@ -54,7 +54,7 @@ describe('Test Case Page CQL page object', () => {
     })
 })
 
-describe('Test Case Page CQL page object', () => {
+describe('Test Case Page CQL page object', { tags: '@ui' }, () => {
     beforeEach('Create Measure, TestCase and Login', () => {
         CreateMeasurePage.CreateQICoreMeasureAPI(measureName, CqlLibraryName, measureCQL)
         TestCasesPage.CreateTestCaseAPI(testCaseTitle, testCaseDescription, testCaseSeries, tcJson)

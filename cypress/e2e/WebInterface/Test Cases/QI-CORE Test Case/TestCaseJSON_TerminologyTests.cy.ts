@@ -60,7 +60,7 @@ const openApiCreatedTestCase = (): void => {
     TestCasesPage.clickEditforCreatedTestCase()
 }
 
-describe('Warning modal on Test Case JSON Editor', () => {
+describe('Warning modal on Test Case JSON Editor', { tags: '@ui' }, () => {
     beforeEach('Create measure and login', () => {
         const libName = CqlLibraryName + Date.now()
 
@@ -112,7 +112,7 @@ describe('Warning modal on Test Case JSON Editor', () => {
     })
 })
 
-describe('JSON Resource ID tests', () => {
+describe('JSON Resource ID tests', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         const libName = CqlLibraryName + Date.now()
 
@@ -261,7 +261,7 @@ describe('JSON Resource ID tests', () => {
     })
 })
 
-describe('JSON Resource ID tests - Proportion Score Type', () => {
+describe('JSON Resource ID tests - Proportion Score Type', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         const libName = CqlLibraryName + Date.now()
 
@@ -298,7 +298,7 @@ describe('JSON Resource ID tests - Proportion Score Type', () => {
     })
 })
 
-describe('JSON Resource ID tests -- CV', () => {
+describe('JSON Resource ID tests -- CV', { tags: '@ui' }, () => {
     beforeEach('Create measure, login and update CQL, create group, and login', () => {
         const libName = CqlLibraryName + Date.now()
 
@@ -343,7 +343,7 @@ describe('JSON Resource ID tests -- CV', () => {
     })
 })
 
-describe('Tests around cardinality violations', () => {
+describe('Tests around cardinality violations', { tags: '@ui' }, () => {
     beforeEach('Create New Measure and Login', () => {
         const libName = CqlLibraryName + Date.now()
 
