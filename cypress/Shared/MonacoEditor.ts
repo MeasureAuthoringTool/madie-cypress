@@ -72,12 +72,6 @@ export class MonacoEditor {
         cy.realPress(Cypress.platform === 'darwin' ? ['Meta', 'F'] : ['Control', 'F'])
         cy.realType(lineText)
         cy.realPress('Escape')
-        cy.get(editorSurfaceSelector)
-            .closest('.monaco-editor')
-            .find('.native-edit-context:visible')
-            .first()
-            .focus()
-        cy.focused().should('have.class', 'native-edit-context')
         cy.realPress('End')
         this.insertTextViaCdp(value)
     }

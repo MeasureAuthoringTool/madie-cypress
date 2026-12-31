@@ -914,7 +914,7 @@ export class TestCasesPage {
   }
 
   public static openTestCasesTabAndWaitForList(): Cypress.Chainable<void> {
-    cy.intercept({ url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseList')
+    cy.intercept({ method: 'GET', url: /\/api\/measures\/[^/]+\/test-cases(?:\/list)?(?:\?.*)?$/ }).as('testCaseList')
 
     this.openTestCasesTab(this.testCaseListTable)
 

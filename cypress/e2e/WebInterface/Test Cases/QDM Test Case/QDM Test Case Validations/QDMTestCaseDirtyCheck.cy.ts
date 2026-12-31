@@ -7,9 +7,9 @@ import { EditMeasurePage } from '../../../../../Shared/EditMeasurePage'
 import { TestCasesPage } from '../../../../../Shared/TestCasesPage'
 import { MeasureGroupPage } from '../../../../../Shared/MeasureGroupPage'
 import { TestCaseJson } from '../../../../../Shared/TestCaseJson'
-import { CQLEditorPage } from '../../../../../Shared/CQLEditorPage'
 import { CQLLibrariesPage } from '../../../../../Shared/CQLLibrariesPage'
 import { QdmCql } from '../../../../../Shared/QDMMeasuresCQL'
+import { TestData } from '../../../../../Shared/TestData'
 
 let testCaseDescription = 'DENOMFail' + Date.now()
 let QDMTCJson = TestCaseJson.QDMTestCaseJson
@@ -30,6 +30,7 @@ describe('Dirty Check Validations', { tags: '@ui' }, () => {
         measureData.measureCql = measureQDMCQL
 
         CreateMeasurePage.CreateQDMMeasureWithBaseConfigurationFieldsAPI(measureData)
+        TestData.saveCurrentMeasureCql().then(TestData.expectSavedMeasureCql)
         MeasureGroupPage.CreateRatioMeasureGroupAPI(
             false,
             false,
@@ -38,14 +39,14 @@ describe('Dirty Check Validations', { tags: '@ui' }, () => {
             'Initial Population',
         )
         TestCasesPage.CreateQDMTestCaseAPI(testCaseTitle, testCaseSeries, testCaseDescription, QDMTCJson)
-        OktaLogin.Login()
-        MeasuresPage.actionCenter('edit')
-        CQLEditorPage.saveMonacoCql({ collapseEditor: true, waitForDisabled: true })
+        return OktaLogin.SessionLogin().then(() => {
+            MeasuresPage.actionCenter('edit')
+            return cy.get(EditMeasurePage.testCasesTab).should('be.visible').then(() => undefined)
+        })
     })
 
     afterEach('Logout and cleanup', () => {
-        OktaLogin.UILogout()
-        Utilities.deleteMeasure(measureName, CqlLibraryName)
+        return Utilities.deleteMeasure(measureName, CqlLibraryName)
     })
 
     it('Validate dirty check on the test case title, in the test case details tab', () => {
@@ -62,10 +63,11 @@ describe('Dirty Check Validations', { tags: '@ui' }, () => {
         TestCasesPage.clickEditforCreatedTestCase()
 
         //navigate to the details page
-        cy.get(TestCasesPage.detailsTab).click()
+        TestCasesPage.openDetailsTab(TestCasesPage.testCaseTitle)
 
-        cy.get(TestCasesPage.testCaseTitle).click().focus()
-        cy.get(TestCasesPage.testCaseTitle).clear().type('tc01')
+        cy.get(TestCasesPage.testCaseTitle).type('{selectall}tc01')
+        cy.get(TestCasesPage.testCaseTitle).should('have.value', 'tc01')
+        cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
 
         //attempt to navigate away from the test case page
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')
@@ -80,12 +82,11 @@ describe('Dirty Check Validations', { tags: '@ui' }, () => {
         cy.reload()
 
         //navigate to the details page
-        cy.get(TestCasesPage.detailsTab).click()
+        TestCasesPage.openDetailsTab(TestCasesPage.testCaseTitle)
 
-        cy.get(TestCasesPage.testCaseTitle).should('be.visible')
-        cy.get(TestCasesPage.testCaseTitle).should('be.enabled')
-        cy.get(TestCasesPage.testCaseTitle).click().focus()
-        cy.get(TestCasesPage.testCaseTitle).clear().type('tc01')
+        cy.get(TestCasesPage.testCaseTitle).type('{selectall}tc01')
+        cy.get(TestCasesPage.testCaseTitle).should('have.value', 'tc01')
+        cy.get(TestCasesPage.editTestCaseSaveButton).should('be.enabled')
 
         //attempt to navigate away from the test case page
         cy.get(EditMeasurePage.measureGroupsTab).should('exist')

@@ -70,9 +70,9 @@ describe('Validate errors/warnings/success messages on CQL editor component on s
 
         //Add CQL
         CQLEditorPage.openMonacoCqlEditor(30000, false)
-        MonacoEditor.insertText(EditMeasurePage.monacoCqlEditor, measureCQLValid)
+        CQLEditorPage.replaceMonacoCqlDocument(measureCQLValid)
 
-        cy.get(EditMeasurePage.cqlEditorSaveButton).click()
+        CQLEditorPage.saveMonacoCql({ waitForDisabled: true })
         CQLEditorPage.validateSuccessfulCQLUpdate()
     })
 

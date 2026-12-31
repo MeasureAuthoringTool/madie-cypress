@@ -2,7 +2,7 @@ import { OktaLogin } from '../../../../Shared/OktaLogin'
 import { CreateMeasurePage, CreateMeasureOptions } from '../../../../Shared/CreateMeasurePage'
 import { MeasuresPage } from '../../../../Shared/MeasuresPage'
 import { EditMeasurePage, EditMeasureActions } from '../../../../Shared/EditMeasurePage'
-import { Utilities } from '../../../../Shared/Utilities'
+import { MadieObject, Utilities } from '../../../../Shared/Utilities'
 import { CQLEditorPage } from '../../../../Shared/CQLEditorPage'
 import { MeasureCQL } from '../../../../Shared/MeasureCQL'
 import { MeasureGroupPage } from '../../../../Shared/MeasureGroupPage'
@@ -377,6 +377,7 @@ describe('Share measure from the Edit Measure page', { tags: '@ui' }, () => {
         cy.get(EditMeasurePage.saveUserBtn).should('be.enabled').click()
         cy.wait('@shareMeasure').its('response.statusCode').should('eq', 200)
         cy.get(EditMeasurePage.successMessage).should('contain.text', 'The measure(s) were successfully shared')
+        Utilities.releaseAllLocksForCleanup(MadieObject.Measure).its('status').should('eq', 200)
         OktaLogin.UILogout()
 
         //Login as ALT User
@@ -457,6 +458,7 @@ describe('Share measure from the Edit Measure page', { tags: '@ui' }, () => {
         cy.get(EditMeasurePage.saveUserBtn).should('be.enabled').click()
         cy.wait('@shareMeasure').its('response.statusCode').should('eq', 200)
         cy.get(EditMeasurePage.successMessage).should('contain.text', 'The measure(s) were successfully shared')
+        Utilities.releaseAllLocksForCleanup(MadieObject.Measure).its('status').should('eq', 200)
         OktaLogin.UILogout()
 
         //Login as ALT User
