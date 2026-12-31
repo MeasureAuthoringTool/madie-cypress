@@ -78,7 +78,7 @@ describe('QI-Core Measure Export', { tags: '@ui' }, () => {
         OktaLogin.Login()
     })
 
-    it('Validate the zip file Export is downloaded for QI-Core Measure', { tags: '@smoke' }, () => {
+    it('Export, unzip, and verify file types for QI-Core Measure', { tags: '@smoke' }, () => {
         //Add RAV to the Measure
         MeasuresPage.actionCenter('edit')
 
@@ -154,10 +154,6 @@ describe('QI-Core Measure Export', { tags: '@ui' }, () => {
 
         cy.verifyDownload('eCQMTitle4QICore-v1.0.000-FHIR.zip', { timeout: 15000 })
         cy.log('Successfully verified zip file export')
-    })
-
-    it('Unzip the downloaded file and verify file types for QI-Core Measure', () => {
-        cy.verifyDownload('eCQMTitle4QICore-v1.0.000-FHIR.zip', { timeout: 15000 })
 
         // unzipping the Measure Export
         cy.task('unzipFile', { zipFile: 'eCQMTitle4QICore-v1.0.000-FHIR.zip', path: downloadsFolder }).then(

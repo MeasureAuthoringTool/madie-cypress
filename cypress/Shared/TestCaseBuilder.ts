@@ -70,6 +70,28 @@ export class TestCaseBuilder {
     public static readonly observationStatus = '[data-testid="code-selector-Observation.status"]'
     public static readonly dropdownListbox = '[role="listbox"]'
     public static readonly dropdownOption = '[role="option"]'
+    public static readonly codingCodeSystem = '[data-testid="code-system-selector"]'
+    public static readonly codingCode = '[data-testid="code-selector"]'
+
+    public static codeField(path: string): string {
+        return `[data-testid="code-selector-${path}"]`
+    }
+
+    public static codeFieldError(path: string): string {
+        return `[data-testid="code-selector-${path}-helper-text"]`
+    }
+
+    public static valueSetField(path: string): string {
+        return `[data-testid="value-set-${path}"]`
+    }
+
+    public static valueSetFieldError(path: string): string {
+        return `[data-testid="value-set-selector-${path}-helper-text"]`
+    }
+
+    public static valueSetOption(name: string): string {
+        return `[data-testid="value-set-option-${name}"]`
+    }
 
     public static referenceTypeSelect(index = 0): string {
         return `[data-testid="reference-type-select-${index}"]`

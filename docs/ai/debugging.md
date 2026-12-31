@@ -129,6 +129,8 @@ This pattern was proven while upgrading to Cypress 16: returning the chains from
 
 ## API/Data Debugging
 
+When a list-navigation alias unexpectedly receives `201 Created`, check whether its intercept also matches a POST to the same path. Scope the list intercept to `GET` before changing the expected status or adding a retry.
+
 Check:
 
 1. selected user

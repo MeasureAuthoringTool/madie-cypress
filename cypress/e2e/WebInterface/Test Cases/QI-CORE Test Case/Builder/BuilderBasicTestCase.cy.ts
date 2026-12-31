@@ -87,12 +87,32 @@ const strats: Array<Stratification> = [
     }
 ]
 
-const openBuilderAndConfigureEncounterThroughType = (): void => {
+const encounterTypeCoding = 'Encounter.type[0].coding[0]'
+const patientGender = 'Patient.gender'
+const expansionPath = '/api/terminology/value-set/expand'
+
+const openPatientGenderWithExpansionError = (errorCode: string): void => {
+    cy.intercept({
+        method: 'GET',
+        pathname: expansionPath,
+        query: { url: 'http://hl7.org/fhir/ValueSet/administrative-gender' }
+    }, {
+        statusCode: 200,
+        body: { errorCode, valueSetExpansion: null }
+    }).as('patientGenderExpansionError')
+
+    cy.get(EditMeasurePage.testCasesTab).should('be.visible').click()
+    TestCasesPage.clickEditforCreatedTestCase()
+    TestCaseBuilder.addEditNewResource(Profile.Patient)
+    cy.wait('@patientGenderExpansionError')
+}
+
+const openBuilderAndConfigureEncounterThroughType = (beforeType?: () => void): void => {
     cy.get(EditMeasurePage.testCasesTab).should('be.visible').click()
     TestCasesPage.clickEditforCreatedTestCase()
 
     TestCaseBuilder.addEditNewResource(Profile.Patient)
-    cy.get('[data-testid="code-selector-Patient.gender"]').click()
+    cy.get(TestCaseBuilder.codeField(patientGender)).click()
     cy.get(TestCaseBuilder.dropdownListbox)
         .should('be.visible')
         .within(() => {
@@ -101,7 +121,7 @@ const openBuilderAndConfigureEncounterThroughType = (): void => {
             })
         })
     cy.contains(TestCaseBuilder.dropdownOption, 'Female').click()
-    cy.get('[data-testid="code-selector-Patient.gender"]').should('contain.text', 'Female')
+    cy.get(TestCaseBuilder.codeField(patientGender)).should('contain.text', 'Female')
     TestCaseBuilder.applyAndWait()
 
     TestCaseBuilder.selectLeftMenu(' *Identifier')
@@ -151,6 +171,7 @@ const openBuilderAndConfigureEncounterThroughType = (): void => {
     cy.get('[data-value*="Patient/"]').click()
     TestCaseBuilder.applyAndWait()
 
+    beforeType?.()
     TestCaseBuilder.selectLeftMenu(' *Type')
 }
 
@@ -223,20 +244,53 @@ describe('Test Case Builder Basics', { tags: '@ui' }, () => {
         // Encounter.type has a non-required binding. When its primary expansion
         // is unavailable, the Builder must offer the measure CQL value-set fallback.
         cy.contains('Valueset failed to expand').should('not.exist')
-        cy.get('[data-testid="value-set-Encounter.type[0].coding[0]"]').click()
-        cy.get('[data-testid="value-set-option-EncounterInpatient"]').click()
-        Utilities.dropdownSelect('[data-testid="code-system-selector"]', 'http://snomed.info/sct')
-        Utilities.dropdownSelect('[data-testid="code-selector"]', '183452005')
+        cy.get(TestCaseBuilder.valueSetField(encounterTypeCoding)).click()
+        cy.get(TestCaseBuilder.valueSetOption('EncounterInpatient')).click()
+        Utilities.dropdownSelect(TestCaseBuilder.codingCodeSystem, 'http://snomed.info/sct')
+        Utilities.dropdownSelect(TestCaseBuilder.codingCode, '183452005')
+        cy.contains('Unable to Display Expansion. Please use Custom Code or JSON').should('not.exist')
         TestCaseBuilder.applyAndWait()
         addPeriodSaveAndAssertValidJson('"system": "http://snomed.info/sct"', '"code": "183452005"')
     })
 
     it('allows a custom code after a non-required binding expansion fails', () => {
         openBuilderAndConfigureEncounterThroughType()
-        Utilities.dropdownSelect('[data-testid="value-set-Encounter.type[0].coding[0]"]', 'Custom Code')
+        Utilities.dropdownSelect(TestCaseBuilder.valueSetField(encounterTypeCoding), 'Custom Code')
         cy.get('[data-testid="custom-code-system-input"]').type('http://snomed.info/sct')
         cy.get('[data-testid="custom-code-input"]').type('185463005')
         TestCaseBuilder.applyAndWait()
         addPeriodSaveAndAssertValidJson('"system": "http://snomed.info/sct"', '"code": "185463005"')
     })
+
+    it('shows the non-required binding warning when its expansion is too costly', () => {
+        openBuilderAndConfigureEncounterThroughType(() => {
+            cy.intercept({ method: 'GET', pathname: expansionPath }, {
+                statusCode: 200,
+                body: { errorCode: 'TOO_COSTLY', valueSetExpansion: null }
+            }).as('tooCostlyEncounterTypeExpansion')
+        })
+
+        cy.wait('@tooCostlyEncounterTypeExpansion')
+        cy.get(TestCaseBuilder.valueSetFieldError(encounterTypeCoding))
+            .should('be.visible')
+            .and('have.text', 'One or more ValueSet is too large to expand or not found.')
+        cy.get(TestCaseBuilder.codingCodeSystem).should('not.exist')
+        cy.get(TestCaseBuilder.codingCode).should('not.exist')
+        cy.get(TestCaseBuilder.valueSetField(encounterTypeCoding)).click()
+        cy.get(TestCaseBuilder.valueSetOption('custom-code')).should('be.visible')
+        cy.get(TestCaseBuilder.valueSetOption('EncounterInpatient')).should('be.visible')
+    })
+
+    for (const [errorCode, message] of [
+        ['NOT_FOUND', 'ValueSet expansion not found. Please use Custom Code or JSON.'],
+        ['TOO_COSTLY', 'ValueSet is too costly to expand. Please use Custom Code or JSON.'],
+        ['BUSINESS_RULE', 'Unable to Display Expansion. Please use Custom Code or JSON.']
+    ]) {
+        it(`shows ${errorCode} for a code field with a required binding`, () => {
+            openPatientGenderWithExpansionError(errorCode)
+            cy.get(TestCaseBuilder.codeFieldError(patientGender)).should('be.visible').and('have.text', message)
+            cy.get(TestCaseBuilder.codeField(patientGender)).click()
+            cy.get(TestCaseBuilder.dropdownListbox).find(TestCaseBuilder.dropdownOption).should('not.exist')
+        })
+    }
 })
